@@ -1,0 +1,80 @@
+import { test, expect } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
+
+const slug = 'lia';
+const imageFiles = [
+  '02-configuracion-proyecto.webp',
+  '01-mapeo-crm.webp',
+  '03-campana-aprobacion.webp',
+  '04-importacion-consentimiento.webp',
+  '05-conocimiento-proyecto.webp',
+  '06-inventario-unidades.webp',
+];
+
+for (const [locale, prefix, alternate] of [
+  ['es', '/es/proyectos', '/en/projects'],
+  ['en', '/en/projects', '/es/proyectos'],
+]) {
+  test(`${locale}: LÍA metadata, screenshots, accessibility and responsive layout`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', error => errors.push(error.message));
+    for (const width of [320, 390, 768, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      const response = await page.goto(`${prefix}/${slug}/`);
+      expect(response?.status()).toBe(200);
+      await expect(page.locator('main h1')).toHaveText('LÍA');
+      await expect(page.locator('html')).toHaveAttribute('lang', locale === 'es' ? 'es-MX' : 'en-US');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/${slug}/`);
+      await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}/${slug}/`);
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', `https://hecsanchez.com/en/projects/${slug}/`);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://hecsanchez.com/projects/${slug}/${imageFiles[0]}`);
+      await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
+      const images = page.locator(`main img[src^="/projects/${slug}/"]`);
+      await expect(images).toHaveCount(6);
+      for (const [index, image] of (await images.all()).entries()) {
+        await image.scrollIntoViewIfNeeded();
+        await expect(image).toHaveJSProperty('complete', true);
+        await expect(image).toHaveAttribute('src', `/projects/${slug}/${imageFiles[index]}`);
+        expect(await image.getAttribute('alt')).toContain('LÍA');
+        const dimensions = await image.evaluate((img: HTMLImageElement) => ({
+          width: img.naturalWidth, height: img.naturalHeight,
+          declaredWidth: img.width, declaredHeight: img.height,
+          attributeWidth: Number(img.getAttribute('width')), attributeHeight: Number(img.getAttribute('height')),
+        }));
+        expect(dimensions.width).toBeGreaterThan(0);
+        expect(dimensions.attributeWidth).toBe(dimensions.width);
+        expect(dimensions.attributeHeight).toBe(dimensions.height);
+        await expect(image.locator('..').locator('figcaption')).not.toBeEmpty();
+      }
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      if (width === 390) {
+        const accessibility = await new AxeBuilder({ page }).include('body > header').include('body > main').include('body > footer')
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+        expect(accessibility.violations).toEqual([]);
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      await page.addStyleTag({ content: 'astro-dev-toolbar { display: none !important; }' });
+      await page.screenshot({ path: `.context/lia-review/${locale}-${width}.png`, fullPage: true });
+    }
+    expect(errors).toEqual([]);
+  });
+
+  test(`${locale}: LÍA index entry and local navigation resolve, homepage pair stays unchanged`, async ({ page, request }) => {
+    await page.goto(`${prefix}/`);
+    const entry = page.locator(`#${slug}`);
+    await expect(entry.locator('h2 a')).toHaveText('LÍA');
+    await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/${slug}`);
+    await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/${imageFiles[0]}`);
+    await entry.locator('h2 a').click();
+    await expect(page.locator('main h1')).toHaveText('LÍA');
+    const hrefs = await page.locator('a[href^="/"]').evaluateAll(links => [...new Set(links.map(link => link.getAttribute('href')!))]);
+    for (const href of hrefs) {
+      const response = await request.get(href);
+      expect(response.ok(), href).toBe(true);
+    }
+    await page.goto(`/${locale}/`);
+    await expect(page.locator(`main a[href*="${slug}"]`)).toHaveCount(0);
+    await expect(page.locator(`main a[href="${prefix}/the-woods-crm"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing"]`)).toHaveCount(1);
+  });
+}

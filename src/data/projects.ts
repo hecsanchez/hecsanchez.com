@@ -50,6 +50,161 @@ export interface Project {
  */
 export const projects: Project[] = [
   {
+    id: 'lia',
+    title: { en: 'LÍA', es: 'LÍA' },
+    category: { en: 'Product · AI sales agent', es: 'Producto · Agente comercial de IA' },
+    cardDescription: {
+      en: 'An AI sales agent for real-estate developers: WhatsApp replies, qualification, visit booking and human handoff, connected to the existing CRM.',
+      es: 'Un agente comercial de IA para desarrolladores inmobiliarios: atención por WhatsApp, calificación, agenda de visitas y entrega al asesor, conectado al CRM existente.',
+    },
+    body: {
+      en: 'As LÍA’s founder and lead for product and engineering, I lead its product direction, architecture and implementation: an AI agent that handles prospects over WhatsApp and works inside the sales team’s existing CRM.',
+      es: 'Como fundador y responsable de producto e ingeniería, lidero la dirección de producto, la arquitectura y la implementación de LÍA: un agente de IA que atiende prospectos por WhatsApp y trabaja dentro del CRM que el equipo comercial ya utiliza.',
+    },
+    featured: false,
+    draft: false,
+    intro: [
+      {
+        en: 'LÍA is an AI sales agent for real-estate developers. It responds to prospects over WhatsApp, qualifies them against configurable criteria, books site visits and hands the conversation to a human advisor when appropriate. The team continues working in its existing CRM.',
+        es: 'LÍA es un agente comercial de inteligencia artificial para desarrolladores inmobiliarios. Responde a los prospectos por WhatsApp, los califica según criterios configurables, agenda visitas y entrega la conversación a un asesor humano cuando corresponde. El equipo sigue trabajando en su CRM existente.',
+      },
+      {
+        en: 'I am the founder and lead for product and engineering, responsible for product direction, architecture and implementation. The work connects the conversation to project knowledge, lead state and CRM operations, with explicit rules for human intervention and outbound contact.',
+        es: 'Soy el fundador y responsable de producto e ingeniería: lidero la dirección de producto, la arquitectura y la implementación. El trabajo conecta la conversación con el conocimiento del proyecto, el estado del prospecto y las operaciones del CRM, con reglas explícitas para la intervención humana y el contacto saliente.',
+      },
+      {
+        en: 'The screenshots show a local demonstration with fictional project data. They illustrate configuration and operating controls.',
+        es: 'Las capturas muestran una demostración local con datos ficticios de un proyecto. Ilustran la configuración y los controles de operación.',
+      },
+    ],
+    hero: {
+      file: 'lia/02-configuracion-proyecto.webp',
+      alt: {
+        en: 'LÍA fictional project configuration with identity, location, selling points and permitted claims',
+        es: 'Configuración de un proyecto ficticio de LÍA con identidad, ubicación, argumentos de venta y afirmaciones permitidas',
+      },
+      caption: {
+        en: 'Project configuration. Local demonstration with fictional data.',
+        es: 'Configuración del proyecto. Demostración local con datos ficticios.',
+      },
+    },
+    sections: [
+      {
+        title: { en: 'A conversation configured for each project', es: 'Una conversación configurada por proyecto' },
+        body: [
+          {
+            en: 'Qualification criteria belong to the project. LÍA uses that configuration to handle the prospect, arrange a visit and determine when a human should take over. The product is multi-tenant, organized into workspaces and projects, with WhatsApp numbers assigned per project.',
+            es: 'Los criterios de calificación pertenecen al proyecto. LÍA usa esa configuración para atender al prospecto, coordinar una visita y determinar cuándo debe intervenir una persona. El producto es multi-inquilino, organizado en espacios de trabajo y proyectos, con números de WhatsApp por proyecto.',
+          },
+        ],
+      },
+      {
+        title: { en: 'Working inside the existing CRM', es: 'Trabajar dentro del CRM existente' },
+        body: [
+          {
+            en: 'LÍA integrates with HubSpot and HighLevel. CRM writeback covers more than twenty operation types. Echo suppression prevents its own writes from being treated as new external changes, and a per-operation idempotency ledger keeps retries from repeating the same operation.',
+            es: 'LÍA se integra con HubSpot y HighLevel. La escritura al CRM cubre más de veinte tipos de operación. La supresión de eco evita que sus propias escrituras se interpreten como cambios externos nuevos, y un libro mayor de idempotencia por operación impide repetir la misma operación al reintentar.',
+          },
+        ],
+        image: {
+          file: 'lia/01-mapeo-crm.webp',
+          alt: { en: 'LÍA CRM mapping editor with demonstration project, owner and qualification fields', es: 'Editor de mapeo de CRM de LÍA con campos de proyecto, responsable y calificación de demostración' },
+          caption: { en: 'CRM mapping using fictional demonstration data.', es: 'Mapeo del CRM con datos ficticios de demostración.' },
+        },
+      },
+      {
+        title: { en: 'One authority for lead state', es: 'Una sola autoridad para el estado del prospecto' },
+        body: [
+          {
+            en: 'Lead stage lives in a state machine with a single writer. Row locking serializes changes to the same lead, while idempotency handles repeated requests. Each transition and its evidence are audited, so the record includes how the lead reached its current state.',
+            es: 'La etapa del prospecto vive en una máquina de estados con un único escritor. El bloqueo de fila serializa los cambios sobre el mismo prospecto y la idempotencia resuelve las solicitudes repetidas. Cada transición y su evidencia quedan auditadas, de modo que el registro incluye cómo llegó el prospecto a su estado actual.',
+          },
+        ],
+      },
+      {
+        title: { en: 'Two people approve an outbound campaign', es: 'Dos personas aprueban una campaña saliente' },
+        body: [
+          {
+            en: 'Outbound campaigns require two-person approval. That requirement is part of the campaign workflow: the decision to contact prospects has an explicit human approval step.',
+            es: 'Las campañas salientes requieren la aprobación de dos personas. Ese requisito forma parte del flujo de campaña: la decisión de contactar prospectos pasa por una aprobación humana explícita.',
+          },
+        ],
+        image: {
+          file: 'lia/03-campana-aprobacion.webp',
+          alt: { en: 'LÍA visit campaign awaiting approval, with review controls and WhatsApp disconnected', es: 'Campaña de visitas de LÍA pendiente de aprobación, con controles de revisión y WhatsApp desconectado' },
+          caption: { en: 'Campaign approval. Local demonstration with fictional data.', es: 'Aprobación de campaña. Demostración local con datos ficticios.' },
+        },
+      },
+      {
+        title: { en: 'Explicit consent at import', es: 'Consentimiento explícito al importar' },
+        body: [
+          {
+            en: 'Contact import requires explicit WhatsApp consent and never infers it. Importing a contact and having permission to message that person are separate facts; the import workflow requires the latter to be explicit.',
+            es: 'La importación de contactos exige consentimiento explícito para WhatsApp y nunca lo infiere. Importar un contacto y tener permiso para escribirle son hechos distintos; el flujo de importación exige que el segundo sea explícito.',
+          },
+        ],
+        image: {
+          file: 'lia/04-importacion-consentimiento.webp',
+          alt: { en: 'LÍA contact import with a WhatsApp consent column and permission evidence', es: 'Importación de contactos de LÍA con columna de consentimiento de WhatsApp y evidencia del permiso' },
+          caption: { en: 'Consent-aware contact import using fictional data.', es: 'Importación de contactos con consentimiento y datos ficticios.' },
+        },
+      },
+      {
+        title: { en: 'Project knowledge with sources', es: 'Conocimiento del proyecto con fuentes' },
+        body: [
+          {
+            en: 'The agent retrieves project knowledge through tools: documents, FAQs and facts with a source and date. Open questions have an owner, so unresolved information remains visible alongside what is already documented.',
+            es: 'El agente consulta el conocimiento del proyecto mediante herramientas: documentos, preguntas frecuentes y datos con fuente y fecha. Las preguntas pendientes tienen un responsable, para que la información sin resolver siga visible junto a lo que ya está documentado.',
+          },
+        ],
+        image: {
+          file: 'lia/05-conocimiento-proyecto.webp',
+          alt: { en: 'LÍA demonstration project documents with published versions and a document awaiting review', es: 'Documentos del proyecto de demostración de LÍA con versiones publicadas y un documento pendiente de revisión' },
+          caption: { en: 'Project knowledge using fictional demonstration data.', es: 'Conocimiento del proyecto con datos ficticios de demostración.' },
+        },
+      },
+      {
+        title: { en: 'Inventory the agent can consult', es: 'Inventario que el agente puede consultar' },
+        body: [
+          {
+            en: 'Project inventory includes unit prices and availability, retrieved through tools. It gives the conversation a structured source for the units the prospect is asking about.',
+            es: 'El inventario del proyecto incluye precios y disponibilidad de unidades, consultados mediante herramientas. La conversación tiene así una fuente estructurada para las unidades por las que pregunta el prospecto.',
+          },
+        ],
+        image: {
+          file: 'lia/06-inventario-unidades.webp',
+          alt: { en: 'LÍA fictional unit inventory with floor area, price, availability and verification status', es: 'Inventario de unidades ficticias de LÍA con superficie, precio, disponibilidad y estado de verificación' },
+          caption: { en: 'Unit inventory. All prices and availability shown are fictional.', es: 'Inventario de unidades. Los precios y la disponibilidad mostrados son ficticios.' },
+        },
+      },
+      {
+        title: { en: 'Architecture and delivery', es: 'Arquitectura y despliegue' },
+        body: [
+          {
+            en: 'The implementation is a TypeScript Nx monorepo with a React web app, PostgreSQL and Prisma, and Redis. It uses Anthropic Claude Sonnet and Haiku for different purposes, OpenAI for voice, and the Meta WhatsApp API. An MCP server exposes tools with OAuth 2.1 authorization. Coolify deploys on push.',
+            es: 'La implementación es un monorepo de TypeScript con Nx, una aplicación web en React, PostgreSQL y Prisma, y Redis. Utiliza Anthropic Claude Sonnet y Haiku según la tarea, OpenAI para voz y la API de WhatsApp de Meta. Un servidor MCP expone herramientas con autorización OAuth 2.1. Coolify despliega al recibir un push.',
+          },
+        ],
+      },
+    ],
+    stack: [
+      'TypeScript',
+      'Nx',
+      'PostgreSQL',
+      'Prisma',
+      'Redis',
+      'React',
+      'Coolify',
+      'Anthropic Claude Sonnet / Haiku',
+      'OpenAI · Voice',
+      'Meta WhatsApp API',
+      'HubSpot',
+      'HighLevel',
+      'MCP · OAuth 2.1',
+    ],
+    related: ['hubspot-lead-routing'],
+  },
+  {
     id: 'the-woods-crm',
     title: { en: 'The Woods CRM', es: 'CRM de The Woods' },
     category: { en: 'Client work', es: 'Proyecto para cliente' },

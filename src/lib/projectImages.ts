@@ -28,7 +28,7 @@ function readDimensions(buf: Buffer): { width: number; height: number } | null {
     return { width: buf.readUInt16LE(6), height: buf.readUInt16LE(8) };
   }
 
-  // WebP: only the extended (VP8X) and lossy (VP8 ) chunks are worth parsing.
+  // WebP: extended (VP8X), lossy (VP8 ) and lossless (VP8L) headers.
   if (buf.length > 30 && buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP') {
     const chunk = buf.toString('ascii', 12, 16);
     if (chunk === 'VP8X') {
@@ -39,6 +39,10 @@ function readDimensions(buf: Buffer): { width: number; height: number } | null {
     }
     if (chunk === 'VP8 ' && buf.length > 30) {
       return { width: buf.readUInt16LE(26) & 0x3fff, height: buf.readUInt16LE(28) & 0x3fff };
+    }
+    if (chunk === 'VP8L' && buf[20] === 0x2f) {
+      const packed = buf.readUInt32LE(21);
+      return { width: 1 + (packed & 0x3fff), height: 1 + ((packed >>> 14) & 0x3fff) };
     }
   }
 

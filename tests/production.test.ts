@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { aiConfig } from '../src/features/ai/config.ts';
 import { readdirSync } from 'node:fs';
+import { resolveProjectImage } from '../src/lib/projectImages.ts';
 
 test('production preserves existing professional pages, feeds and newsletter form', () => {
   for (const route of ['es', 'en', 'es/automatizacion-comercial', 'es/contacto', 'en/contact', 'es/privacidad', 'en/privacy', 'es/como-trabajo', 'en/how-i-work', 'es/proyectos/the-woods-crm', 'en/projects/the-woods-crm', 'es/escritos', 'en/writing']) {
@@ -63,6 +64,49 @@ test('Yepkey replaces current portfolio routes and preserves permanent Zaplink r
       assert.equal(rule.destination, `/${prefix}/yepkey/`);
       assert.equal(rule.permanent, true);
     }
+  }
+});
+
+test('LÍA builds both public case studies with reciprocal metadata, six measured images and index entries', () => {
+  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const files = ['02-configuracion-proyecto', '01-mapeo-crm', '03-campana-aprobacion',
+    '04-importacion-consentimiento', '05-conocimiento-proyecto', '06-inventario-unidades'];
+  for (const [locale, prefix, alternate] of [
+    ['es', 'es/proyectos', 'en/projects'], ['en', 'en/projects', 'es/proyectos'],
+  ]) {
+    const url = `https://hecsanchez.com/${prefix}/lia/`;
+    const page = readFileSync(`dist/${prefix}/lia/index.html`, 'utf8');
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+    assert.ok(page.includes(`<link rel="canonical" href="${url}"`));
+    assert.ok(page.includes(`hreflang="${locale === 'es' ? 'en' : 'es'}" href="https://hecsanchez.com/${alternate}/lia/"`));
+    assert.ok(page.includes('hreflang="x-default" href="https://hecsanchez.com/en/projects/lia/"'));
+    assert.ok(page.includes('property="og:image" content="https://hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
+    assert.ok(page.includes('name="twitter:image" content="https://hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
+    assert.equal(page.includes('noindex'), false);
+    const graph = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
+    assert.equal(webPage.url, url);
+    assert.equal(webPage.inLanguage, locale === 'es' ? 'es-MX' : 'en-US');
+    assert.ok(webPage.name.includes('LÍA'));
+    for (const file of files) {
+      const image = resolveProjectImage(`lia/${file}.webp`);
+      assert.ok(image, file);
+      assert.equal(image.width, file === '01-mapeo-crm' ? 1112 : 1920);
+      assert.equal(image.height, 1200);
+      assert.ok(existsSync(`dist${image.src}`));
+      const tag = page.match(new RegExp(`<img[^>]+src="${image.src}"[^>]*>`))?.[0];
+      assert.ok(tag, file);
+      assert.ok(tag.includes(`width="${image.width}"`));
+      assert.ok(tag.includes(`height="${image.height}"`));
+      assert.match(tag, /alt="[^"]*LÍA[^"]*"/);
+    }
+    const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
+    assert.ok(index.includes('id="lia"'));
+    assert.ok(index.includes(`href="/${prefix}/lia"`));
+    const listGraph = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const collection = listGraph.find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
+    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'LÍA' && entry.url === `https://hecsanchez.com/${prefix}/#lia`));
+    assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/lia`), false);
   }
 });
 
