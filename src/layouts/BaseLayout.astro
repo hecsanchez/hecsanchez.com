@@ -26,6 +26,7 @@ interface Props {
   ogImage?: string;
   ogImageAlt?: string;
   aiPage?: boolean;
+  preloadEditorialFonts?: boolean;
   analyticsEnabled?: boolean;
   /** og:type — use `'article'` for blog posts. Defaults to `'website'`. */
   type?: 'website' | 'article';
@@ -59,6 +60,7 @@ const {
   ogImage,
   ogImageAlt = 'Hec Sánchez',
   aiPage = false,
+  preloadEditorialFonts = false,
   analyticsEnabled = !import.meta.env.DEV,
   type = 'website',
   articleDate,
@@ -101,8 +103,8 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
     <link rel="alternate" type="application/rss+xml" title={dict.siteName} href={dict.routes.rss} />
 
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
-    {aiPage && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />}
-    {aiPage && <link rel="preload" href="https://use.typekit.net/af/c9b150/00000000000000007735d880/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3" as="font" type="font/woff2" crossorigin />}
+    {(aiPage || preloadEditorialFonts) && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />}
+    {(aiPage || preloadEditorialFonts) && <link rel="preload" href="https://use.typekit.net/af/c9b150/00000000000000007735d880/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3" as="font" type="font/woff2" crossorigin />}
     <link rel="stylesheet" href="https://use.typekit.net/ujh3wif.css" />
 
     <meta property="og:type" content={type} />

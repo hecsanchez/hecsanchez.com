@@ -153,7 +153,7 @@ secret, stored as sensitive/non-retrievable. Reuse it in place. Pinned CLI
 environment deployment without assigning public domains, overriding only
 `AGENCY_INTEGRATION_VERIFIED=true`. Keep `.context` and other private/cache files
 excluded by `.vercelignore`. Before promotion, prove durable dummy persistence,
-protected retrieval, both notification API acceptances/delivery and cleanup.
+protected retrieval, both notification API acceptances and cleanup.
 Use only `hi+engineering-engine-test@hecsanchez.com` as applicant. Verify retry
 semantics without sending to unrelated recipients or changing shared sender
 credentials. Configure the project production integration flag for future
@@ -168,6 +168,17 @@ variable or credential is replaced.
 
 The hero reserves the verified-offer status line before the offer response and
 uses identical static/runtime founding terms to avoid shifting content on load.
+Both agency routes preload the existing Inter and Caslon font files, preventing
+the cold mobile hero from reflowing when its fonts arrive after first paint.
+
+The controlled production application persisted with the correct founding offer
+and privacy version. Resend accepted owner and applicant notifications with
+distinct provider IDs. The authorized send-only credential returns HTTP 403 for
+delivery-event reads, so this proves provider acceptance, not mailbox delivery.
+Replaying the same application key returned the original successful result; a
+forced due owner notification retried with the same Resend provider ID at attempt
+two. The controlled application and cascading notification rows were erased,
+with founding grants and both active-capacity counters still zero.
 
 Campaign URL: `https://hecsanchez.com/en/for-agencies/?utm_source=linkedin&utm_medium=organic&utm_campaign=engineering_engine_founding`.
 Outbound email uses `utm_source=email&utm_medium=outbound` with the same campaign.
