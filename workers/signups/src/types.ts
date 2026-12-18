@@ -9,6 +9,9 @@ export interface Database {
   batch(statements: Statement[]): Promise<unknown[]>;
 }
 export interface Env {
+  AGENCY_ENABLED?: string;
+  AGENCY_PRIVACY_REVIEWED?: string;
+  AGENCY_NOTIFICATION_TO?: string;
   DB?: Database;
   SIGNUPS_ENABLED?: string;
   RESOURCE_ENABLED?: string;

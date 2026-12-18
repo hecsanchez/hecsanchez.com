@@ -36,14 +36,14 @@
     "discussProduct": "Discuss your product",
     "exploreMyWork": "Explore my work",
     "workWithMe": "Work with me",
-    "exploreAgencySupport": "Explore agency support",
+    "exploreAgencySupport": "Explore Engineering Engine",
     "exploreFounderSupport": "Explore founder support",
     "seeAllProjects": "See all projects",
     "readAllArticles": "Read all articles",
     "readHowIWork": "Read how I work",
     "seeRelevantWork": "See relevant work",
     "exploreMyProjects": "Explore my projects",
-    "forAgencies": "For agencies",
+    "forAgencies": "Engineering Engine for agencies",
     "forFounders": "For founders",
     "moreAboutHec": "More about Hec",
     "readMyWriting": "Read my writing"
@@ -59,7 +59,7 @@
     "workIntro": "Products and business systems I've built, with a particular interest in the technology behind sales, marketing, and customer communication.",
     "workWithMeTitle": "Work with me",
     "agenciesTitle": "For agencies",
-    "agenciesBody": "Bring me into a client project that needs custom software, integrations, or experienced technical direction. I help define the work and build the parts your team needs to deliver.",
+    "agenciesBody": "A white-label, asynchronous engineering partnership for custom software, AI solutions and integrations. First five companies: $2,000 USD/month with an initial three-month commitment. Next five: $4,000/month. One active request at a time.",
     "foundersTitle": "For founders",
     "foundersBody": "Get help deciding what to build, improving an existing product, or leading the engineering work. We can start with a focused problem and shape the engagement around what your business needs.",
     "writingTitle": "Latest writing",
@@ -318,7 +318,7 @@
         "body": "For work that needs continuing engineering or leadership. This can include architecture decisions, implementation, team support, or a fractional CTO role. We define the time allocation and responsibilities in the proposal."
       }
     ],
-    "processTitle": "What the process looks like",
+    "processTitle": "The process for bespoke engagements",
     "process": [
       { "step": "1", "label": "Initial conversation.", "body": "Understand the business goal, current situation, and constraints." },
       { "step": "2", "label": "Proposal.", "body": "Agree the scope, deliverables, responsibilities, timing, and fee before starting." },
@@ -326,7 +326,7 @@
       { "step": "4", "label": "Handover or continuation.", "body": "Document the delivered work and agree whether there is a useful next engagement." }
     ],
     "routeTitle": "Which route fits your situation?",
-    "routeBody": "Agencies can bring me into client delivery. Founders can engage me for product engineering or ongoing technical direction."
+    "routeBody": "Agencies can apply to Engineering Engine for an asynchronous partnership. Founders can engage me for product engineering or ongoing technical direction."
   },
   "fractionalCto": {
     "metaTitle": "What Is a Fractional CTO? | Hec Sánchez",

@@ -7,6 +7,9 @@
   "preview_urls": false,
   "observability": { "enabled": false },
   "vars": {
+    "AGENCY_ENABLED": "false",
+    "AGENCY_PRIVACY_REVIEWED": "false",
+    "AGENCY_NOTIFICATION_TO": "hi@hecsanchez.com",
     "SIGNUPS_ENABLED": "false",
     "RESOURCE_ENABLED": "false",
     "NEWSLETTER_CAPTURE_ENABLED": "false",

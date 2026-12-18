@@ -1,15 +1,15 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import AgenciesPage from '../../components/sections/AgenciesPage.astro';
-import { t } from '../../i18n';
-const dict = t('es');
+import { agencyCopy } from '../../features/agencies/content';
+const c = agencyCopy.es;
 ---
 <BaseLayout
   locale="es"
-  title={dict.agencies.metaTitle}
-  description={dict.agencies.metaDescription}
+  title={c.metaTitle}
+  description={c.metaDescription}
   altLocaleHref="/en/for-agencies"
-  service={{ name: dict.agencies.serviceName, description: dict.agencies.metaDescription }}
+  service={{ name: "Hec's Engineering Engine", description: c.metaDescription }}
 >
   <AgenciesPage locale="es" />
 </BaseLayout>

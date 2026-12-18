@@ -6,6 +6,7 @@ import type { Receipt } from '../../../src/features/ai/provider.ts';
 import type { Database, Env, Execution } from './types.ts';
 import { contactsReady, drainContacts, drainRights } from './contacts.ts';
 import { kitAsset } from '../../../src/features/signups/kit.ts';
+import { acceptAgency, readAgencyOffer, drainAgencyNotifications } from './agencies.ts';
 
 const origins = new Set(['https://hecsanchez.com', 'https://www.hecsanchez.com']);
 const hash = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -44,7 +45,7 @@ async function body(request: Request): Promise<Record<string, unknown>> {
     const part = await reader.read();
     if (part.done) break;
     length += part.value.byteLength;
-    if (length > 4096) { await reader.cancel(); throw new BoundaryError(413, 'too_large'); }
+    if (length > (new URL(request.url).pathname === '/v1/agency-applications' ? 12000 : 4096)) { await reader.cancel(); throw new BoundaryError(413, 'too_large'); }
     chunks.push(part.value);
   }
   try {
@@ -168,6 +169,7 @@ export async function cleanup(env: Env, now = Date.now()): Promise<void> {
     env.DB.prepare('DELETE FROM resource_contexts WHERE expires_at <= ?').bind(now),
     env.DB.prepare('DELETE FROM rate_buckets WHERE expires_at <= ?').bind(now),
     env.DB.prepare('DELETE FROM contact_locks WHERE lease_until <= ?').bind(now),
+    env.DB.prepare('DELETE FROM agency_rate_buckets WHERE expires_at <= ?').bind(now),
   ]);
 }
 
@@ -192,8 +194,17 @@ export async function handle(request: Request, env: Env, execution?: Execution):
     if (path.startsWith('/v1/admin/')) {
       if (!env.SIGNUPS_ADMIN_TOKEN || env.SIGNUPS_ADMIN_TOKEN.length < 32 || env.SIGNUPS_ADMIN_TOKEN === env.SIGNUPS_SERVICE_TOKEN) throw new BoundaryError(503, 'unavailable');
       authenticate(request, env.SIGNUPS_ADMIN_TOKEN);
+    } else if (path === '/v1/agency-offer' || path === '/v1/agency-applications') {
+      if (!env.SIGNUPS_SERVICE_TOKEN || env.SIGNUPS_SERVICE_TOKEN.length < 32) throw new BoundaryError(503, 'unavailable');
+      authenticate(request, env.SIGNUPS_SERVICE_TOKEN);
     } else { ready(env); authenticate(request, env.SIGNUPS_SERVICE_TOKEN); }
     const data = await body(request);
+    if (path === '/v1/agency-offer') return respond(200, { ok: true, offer: await readAgencyOffer(env) });
+    if (path === '/v1/agency-applications') {
+      const result = await acceptAgency(data, env);
+      if (execution) execution.waitUntil(drainAgencyNotifications(env).catch(() => {}));
+      return respond(200, { ok: true, ...result });
+    }
     if (path === '/v1/resource' || path === '/v1/newsletter') {
       ready(env);
       const result = await accept(data, env, path === '/v1/resource' ? 'resource' : 'newsletter', Date.now());
@@ -232,6 +243,7 @@ export async function handle(request: Request, env: Env, execution?: Execution):
         next_attempt_at = MAX(rights_jobs.next_attempt_at, excluded.next_attempt_at)`).bind(
         crypto.randomUUID(), input.email.toLowerCase(), erase ? 'erase' : 'withdraw', erase ? null : data.purpose, contact?.contact_id ?? null, Date.now() + 120000)];
       if (erase) {
+        jobs.push(env.DB.prepare('DELETE FROM agency_applications WHERE lower(email)=lower(?)').bind(input.email));
         jobs.push(env.DB.prepare('DELETE FROM signup_requests WHERE lower(email) = lower(?)').bind(input.email));
         jobs.push(env.DB.prepare('DELETE FROM provider_contacts WHERE lower(email) = lower(?)').bind(input.email));
       } else {
@@ -255,6 +267,7 @@ export default {
     // A provider failure must not starve erasure or expired-context cleanup.
     execution.waitUntil(Promise.allSettled([
       cleanup(env), drainRights(env.DB, env),
+      ...(env.AGENCY_ENABLED === 'true' ? [drainAgencyNotifications(env)] : []),
       ...(env.SIGNUPS_ENABLED === 'true' && env.RESOURCE_ENABLED === 'true' ? [drainOutbox(env)] : []),
       ...(env.SIGNUPS_ENABLED === 'true' && env.NEWSLETTER_CAPTURE_ENABLED === 'true' ? [drainContacts(env.DB, env)] : []),
     ]));

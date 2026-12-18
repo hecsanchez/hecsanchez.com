@@ -17,7 +17,7 @@ async function invoke(method) {
   return { status, body };
 }
 // Context supports GET; its unsupported POST must also reach method validation.
-assert.equal((await invoke(name === 'ai-context' ? 'POST' : 'GET')).status, 405);
+assert.equal((await invoke(name === 'ai-context' ? 'POST' : name === 'agency-applications' ? 'DELETE' : 'GET')).status, 405);
 if (name === 'ai-context') {
   const result = await invoke('GET');
   assert.equal(result.status, mode === 'published' ? 401 : 404);

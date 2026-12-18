@@ -1,0 +1,68 @@
+---
+import type { Locale } from '../../i18n';
+import { agencyOptions } from '../../features/agencies/contracts';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const es = locale === 'es';
+const labels = es ? {
+  fullName: 'Nombre completo', email: 'Correo de trabajo', agencyName: 'Nombre de la agencia', agencyWebsite: 'Sitio de la agencia',
+  role: 'Tu función', agencyType: 'Tipo de agencia', engineeringNeeds: '¿Qué trabajo de ingeniería necesitas?', firstRequest: 'Primer proyecto o prioridad (opcional)',
+  startTimeline: '¿Cuándo quieres comenzar?', hasPointOfContact: '¿Tienes una sola persona de contacto en la agencia?', communicationPreference: 'Preferencia de comunicación',
+} : {
+  fullName: 'Full name', email: 'Work email', agencyName: 'Agency name', agencyWebsite: 'Agency website',
+  role: 'Your role', agencyType: 'Agency type', engineeringNeeds: 'What engineering work do you need?', firstRequest: 'First project or priority (optional)',
+  startTimeline: 'When would you like to start?', hasPointOfContact: 'Do you have a single agency point of contact?', communicationPreference: 'Communication preference',
+};
+const options = es ? {
+  role: ['Fundador/a o propietario/a', 'Operaciones o entregas', 'Líder técnico', 'Otro'],
+  agencyType: ['Digital o marketing', 'Creatividad o diseño', 'Web o producto', 'CRM o automatización', 'Consultoría', 'Otra'],
+  startTimeline: ['Ahora o en 30 días', 'En 1–3 meses', 'Explorando'],
+  communicationPreference: ['La comunicación totalmente asíncrona nos funciona', 'Necesitamos reuniones recurrentes', 'Necesitamos llamadas con clientes finales', 'Necesitamos disponibilidad en vivo o guardias'],
+} : {
+  role: ['Founder/Owner', 'Operations/Delivery Lead', 'Technical Lead', 'Other'],
+  agencyType: ['Digital/Marketing', 'Creative/Design', 'Web/Product', 'CRM/Automation', 'Consultancy', 'Other'],
+  startTimeline: ['Now/Within 30 days', '1–3 months', 'Exploring'],
+  communicationPreference: ['Entirely async works for us', 'Need recurring agency meetings', 'Need direct end-client calls', 'Need live/on-call availability'],
+};
+---
+<div data-offer-loading class="engine-form-status" role="status">{es ? 'Consultando el estado de solicitudes…' : 'Checking application status…'}</div>
+<div data-offer-unavailable class="engine-form-status" hidden>
+  <p><span data-unavailable-message>{es ? 'El formulario no está disponible en este momento. Puedes escribir a' : 'The application form is unavailable right now. You can email'}</span> <a href="mailto:hi@hecsanchez.com">hi@hecsanchez.com</a>.</p>
+  <button type="button" data-retry-offer class="engine-text-link">{es ? 'Volver a consultar' : 'Check again'}</button>
+</div>
+<noscript><p>{es ? 'Para solicitar una colaboración, escribe a' : 'To apply for a partnership, email'} <a href="mailto:hi@hecsanchez.com">hi@hecsanchez.com</a>.</p></noscript>
+<div data-application-success role="status" tabindex="-1" class="engine-form-status" hidden></div>
+<form class="engine-form" data-agency-form hidden novalidate>
+  <p class="engine-small" id="agency-required">{es ? 'Todos los campos son obligatorios salvo los marcados como opcionales.' : 'All fields are required unless marked optional.'}</p>
+  <div data-error-summary class="engine-error-summary" role="alert" tabindex="-1" hidden></div>
+  <div class="engine-honeypot" aria-hidden="true"><label for="agency-trap">Website</label><input id="agency-trap" name="websiteTrap" tabindex="-1" autocomplete="off" /></div>
+  <div class="engine-fields mt-6">
+    {(['fullName', 'email', 'agencyName', 'agencyWebsite'] as const).map(key => <div class="engine-field">
+      <label for={`agency-${key}`}>{labels[key]}</label>
+      <input id={`agency-${key}`} name={key} required type={key === 'email' ? 'email' : 'text'}
+        minlength={key === 'fullName' || key === 'agencyName' ? 2 : undefined}
+        maxlength={{ fullName: 100, email: 254, agencyName: 150, agencyWebsite: 500 }[key]}
+        autocomplete={{fullName: 'name', email: 'email', agencyName: 'organization', agencyWebsite: 'url'}[key]}
+        placeholder={key === 'agencyWebsite' ? 'agency.com' : undefined} aria-describedby={`error-${key}`} />
+      <p id={`error-${key}`} class="engine-error" hidden></p>
+    </div>)}
+    {(['role', 'agencyType'] as const).map(key => <div class="engine-field"><label for={`agency-${key}`}>{labels[key]}</label>
+      <select id={`agency-${key}`} name={key} required aria-describedby={`error-${key}`}><option value="">{es ? 'Selecciona una opción' : 'Choose an option'}</option>{agencyOptions[key].map((value, i) => <option value={value}>{options[key][i]}</option>)}</select><p id={`error-${key}`} class="engine-error" hidden></p>
+    </div>)}
+    {(['engineeringNeeds','firstRequest'] as const).map(key => <div class="engine-field engine-field-wide"><label for={`agency-${key}`}>{labels[key]}</label>
+      <textarea id={`agency-${key}`} name={key} required={key === 'engineeringNeeds'} minlength={key === 'engineeringNeeds' ? 20 : undefined} maxlength={key === 'engineeringNeeds' ? 2000 : 1500}
+        aria-describedby={`agency-brief-help error-${key}`} rows="4"></textarea><p id={`error-${key}`} class="engine-error" hidden></p>
+    </div>)}
+    <p id="agency-brief-help" class="engine-small engine-field-wide">{es ? 'Describe el primer proyecto, necesidades técnicas y frecuencia esperada. No compartas credenciales, información confidencial ni datos personales de clientes.' : 'Describe your first project, technical needs and expected frequency. Do not share credentials, confidential information or personal client data.'}</p>
+    <div class="engine-field"><label for="agency-startTimeline">{labels.startTimeline}</label><select id="agency-startTimeline" name="startTimeline" required aria-describedby="error-startTimeline"><option value="">{es ? 'Selecciona una opción' : 'Choose an option'}</option>{agencyOptions.startTimeline.map((v,i) => <option value={v}>{options.startTimeline[i]}</option>)}</select><p id="error-startTimeline" class="engine-error" hidden></p></div>
+    <div class="engine-field"><label for="agency-hasPointOfContact">{labels.hasPointOfContact}</label><select id="agency-hasPointOfContact" name="hasPointOfContact" required aria-describedby="error-hasPointOfContact"><option value="">{es ? 'Selecciona una opción' : 'Choose an option'}</option><option value="yes">{es ? 'Sí' : 'Yes'}</option><option value="no">No</option></select><p id="error-hasPointOfContact" class="engine-error" hidden></p></div>
+    <div class="engine-field engine-field-wide"><label for="agency-communicationPreference">{labels.communicationPreference}</label><select id="agency-communicationPreference" name="communicationPreference" required aria-describedby="agency-fit-help error-communicationPreference"><option value="">{es ? 'Selecciona una opción' : 'Choose an option'}</option>{agencyOptions.communicationPreference.map((v,i) => <option value={v}>{options.communicationPreference[i]}</option>)}</select><p id="error-communicationPreference" class="engine-error" hidden></p></div>
+  </div>
+  <p id="agency-fit-help" class="engine-small">{es ? 'La colaboración requiere un contacto de agencia y comunicación asíncrona. Si necesitas reuniones o guardias, esta oferta puede no corresponder a tus necesidades; puedes escribir por correo para consultar.' : 'The partnership requires an agency contact and asynchronous communication. If you need meetings or on-call availability, this offer may not fit; you can email to discuss your needs.'}</p>
+  <div class="engine-checks">
+    <div data-offer-check><label class="engine-check"><input type="checkbox" name="acceptsOffer" id="agency-acceptsOffer" required aria-describedby="error-acceptsOffer" /><span data-terms-ack></span></label><p id="error-acceptsOffer" class="engine-error" hidden></p></div>
+    <label class="engine-check"><input type="checkbox" name="privacyAcknowledged" id="agency-privacyAcknowledged" required aria-describedby="error-privacyAcknowledged" /><span>{es ? 'Entiendo cómo se usará la información de mi solicitud para evaluarla y responderme.' : 'I understand how my application information will be used to evaluate and respond to this request.'} <a href={es ? '/es/privacidad/' : '/en/privacy/'}>{es ? 'Aviso de privacidad' : 'Privacy notice'}</a></span></label><p id="error-privacyAcknowledged" class="engine-error" hidden></p>
+  </div>
+  <button type="submit" class="engine-button" data-submit-application>{es ? 'Enviar solicitud' : 'Submit application'} <span aria-hidden="true">↗</span></button>
+  <p class="engine-small">{es ? 'Sin inscripción a marketing. Sin reserva de calendario.' : 'No marketing enrollment. No calendar booking.'} <a class="underline" href="mailto:hi@hecsanchez.com">hi@hecsanchez.com</a></p>
+</form>

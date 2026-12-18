@@ -16,6 +16,22 @@ test('production preserves existing professional pages, feeds and newsletter for
   }
 });
 
+test('agency pages preserve commercial invariants, approved proof and reciprocal locale routes', () => {
+  for (const [route, alternate] of [['en/for-agencies','es/para-agencias'],['es/para-agencias','en/for-agencies']]) {
+    const html = readFileSync(`dist/${route}/index.html`, 'utf8');
+    assert.ok(html.includes(`https://hecsanchez.com/${route}/`));
+    assert.ok(html.includes(`https://hecsanchez.com/${alternate}/`));
+    for (const price of ['$2,000','$4,000','$6,000']) assert.ok(html.includes(price));
+    for (const slug of ['lia','the-woods-crm','beni','estateflow']) assert.ok(html.includes(`/${route.startsWith('en')?'en/projects':'es/proyectos'}/${slug}`));
+    assert.ok(html.includes('https://github.com/RinDig/Interpretable-Context-Methodology'));
+    assert.ok(html.includes('https://arxiv.org/abs/2603.16021'));
+    assert.ok(html.includes('data-agency-form'));
+    assert.ok(html.includes('mailto:hi@hecsanchez.com'));
+    assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html),false);
+    assert.ok(readFileSync('dist/sitemap-0.xml','utf8').includes(`/${route}/`));
+  }
+});
+
 test('only published AI routes and entries can exist in a production build', () => {
   const published = aiConfig.journey === 'published';
   assert.equal(existsSync('dist/es/ia/index.html'), published);

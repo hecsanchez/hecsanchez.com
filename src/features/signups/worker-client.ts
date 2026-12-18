@@ -19,12 +19,12 @@ export async function workerCall(path: string, body: unknown, send: typeof fetch
   const response = await send(new URL(path, process.env.SIGNUPS_WORKER_URL), {
     method: 'POST', signal: AbortSignal.timeout(10000),
     headers: { 'Content-Type': 'application/json', Origin: 'https://hecsanchez.com', Authorization: `Bearer ${process.env.SIGNUPS_SERVICE_TOKEN}` },
-    body: JSON.stringify({ ...(body as Record<string, unknown>), privacyVersion: SIGNUPS_PRIVACY_VERSION }),
+    body: JSON.stringify({ ...(body as Record<string, unknown>), ...(!path.startsWith('/v1/agency-') ? { privacyVersion: SIGNUPS_PRIVACY_VERSION } : {}) }),
   });
   const result = await response.json() as Record<string, unknown>;
   if (!response.ok || result.ok !== true) {
-    const codes = ['expired', 'idempotency_conflict', 'rate_limited', 'email', 'invalid'];
-    throw new WorkerError([400, 401, 409, 429].includes(response.status) ? response.status : 503,
+    const codes = ['expired', 'idempotency_conflict', 'rate_limited', 'email', 'invalid', 'offer_changed', 'duplicate', 'fit', 'paused'];
+    throw new WorkerError([400, 401, 409, 422, 429].includes(response.status) ? response.status : 503,
       typeof result.code === 'string' && codes.includes(result.code) ? result.code : 'unavailable');
   }
   return result;

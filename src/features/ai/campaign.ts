@@ -1,3 +1,4 @@
+import { agencyAttribution } from '../agencies/campaign.ts';
 export type Campaign = Partial<Record<'utm_source' | 'utm_medium' | 'utm_campaign' | 'utm_content', string>>;
 export interface Attribution { first: Campaign | null; latest: Campaign | null }
 
@@ -28,7 +29,8 @@ export function advanceAttribution(previous: Attribution, incoming: Campaign | n
 
 export function sanitizedAnalyticsUrl(raw: string): string {
   const url = new URL(raw, 'https://hecsanchez.com');
-  const campaign = boundedCampaign(url.searchParams);
+  const campaign = /^\/(en\/for-agencies|es\/para-agencias)\/?$/.test(url.pathname)
+    ? agencyAttribution(Object.fromEntries(url.searchParams)) : boundedCampaign(url.searchParams);
   url.search = '';
   url.hash = '';
   url.username = '';

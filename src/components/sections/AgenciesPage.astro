@@ -1,93 +1,104 @@
 ---
 import { t, type Locale } from '../../i18n';
-import { getProject } from '../../data/projects';
-import ContactCta from '../ContactCta.astro';
+import { agencyCopy } from '../../features/agencies/content';
+import { agencyPublicWork } from '../../features/agencies/portfolio';
+import AgencyApplication from '../agencies/AgencyApplication.astro';
 import ArrowLink from '../ArrowLink.astro';
-import ProjectCard from '../ProjectCard.astro';
-import Faq from '../Faq.astro';
-
+import '../../styles/agencies.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const c = agencyCopy[locale];
 const dict = t(locale);
-const page = dict.agencies;
-
-const work = page.work.map((entry) => ({ project: getProject(entry.project), body: entry.body }));
+const es = locale === 'es';
 ---
-
-<!-- Hero + primary CTA -->
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-12">
-  <h1 class="font-serif text-4xl leading-tight text-balance md:text-5xl">{page.h1}</h1>
-  {page.intro.map((paragraph) => (
-    <p class="mt-5 text-[var(--color-fg-muted)]">{paragraph}</p>
-  ))}
-  <div class="mt-10 flex flex-wrap items-center gap-5">
-    <ContactCta locale={locale} audience="agency" label={dict.cta.discussClientProject} placement="agencies_hero" />
-    <ArrowLink href="#relevant-work">{dict.cta.seeRelevantWork}</ArrowLink>
-  </div>
-</section>
-
-<!-- Recognizable situations -->
-<section class="border-y border-[var(--color-border)] bg-[var(--color-bg-soft)]/40">
-  <div class="mx-auto max-w-3xl px-6 py-14">
-    <h2 class="font-serif text-3xl">{page.situationsTitle}</h2>
-    {page.situations.map((paragraph) => (
-      <p class="mt-5 text-[var(--color-fg-muted)]">{paragraph}</p>
-    ))}
-  </div>
-</section>
-
-<!-- Services -->
-<section class="mx-auto max-w-3xl px-6 py-14">
-  <h2 class="font-serif text-3xl">{page.servicesTitle}</h2>
-  <div class="mt-8 grid gap-6 sm:grid-cols-2">
-    {page.services.map((service) => (
-      <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-7">
-        <h3 class="font-serif text-xl">{service.title}</h3>
-        <p class="mt-3 text-base text-[var(--color-fg-muted)]">{service.body}</p>
-      </article>
-    ))}
-  </div>
-</section>
-
-<!-- Relevant work -->
-<section id="relevant-work" class="mx-auto max-w-5xl scroll-mt-16 px-6 py-14">
-  <h2 class="font-serif text-3xl">{page.workTitle}</h2>
-  <div class="mt-8 grid gap-6 md:grid-cols-3">
-    {work.map((entry) => (
-      <ProjectCard locale={locale} project={entry.project} description={entry.body} />
-    ))}
-  </div>
-</section>
-
-<!-- Engagement approach -->
-<section class="border-y border-[var(--color-border)] bg-[var(--color-bg-soft)]/40">
-  <div class="mx-auto max-w-3xl px-6 py-14">
-    <h2 class="font-serif text-3xl">{page.processTitle}</h2>
-    <ol class="mt-8 space-y-8 border-l border-[var(--color-border)] pl-6">
-      {page.process.map((step) => (
-        <li class="relative">
-          <span class="absolute -left-[31px] top-1 inline-flex h-4 w-4 rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-bg)]" aria-hidden="true" />
-          <h3 class="font-serif text-xl">{step.title}</h3>
-          <p class="mt-2 text-[var(--color-fg-muted)]">{step.body}</p>
-        </li>
-      ))}
-    </ol>
-    <p class="mt-8">
-      <ArrowLink href={dict.routes.howIWork}>{dict.cta.readHowIWork}</ArrowLink>
-    </p>
-  </div>
-</section>
-
-<!-- Practical questions -->
-<Faq title={page.faqTitle} items={page.faq} />
-
-<!-- Final CTA -->
-<section class="mx-auto max-w-3xl px-6 pb-20">
-  <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-8 py-12 text-center">
-    <h2 class="font-serif text-3xl">{page.finalCtaTitle}</h2>
-    <p class="mx-auto mt-3 max-w-[52ch] text-[var(--color-fg-muted)]">{page.finalCtaBody}</p>
-    <div class="mt-6 flex justify-center">
-      <ContactCta locale={locale} audience="agency" label={dict.cta.discussClientProject} placement="agencies_footer" />
+<div class="engine" data-agency-page data-locale={locale}>
+  <section class="engine-section engine-hero">
+    <div class="engine-identity"><span>{c.label}</span><span>{c.endorsement}</span></div>
+    <p class="engine-eyebrow" data-open-eyebrow hidden>{es ? 'Oferta fundadora · Solo las primeras cinco empresas' : 'Founding offer · Limited to the first five companies'}</p>
+    <h1>{c.h1}</h1>
+    <p class="engine-lead">{c.intro}</p>
+    <p class="engine-support">{c.support}</p>
+    <div class="engine-hero-price">
+      <p><strong data-current-price>$2,000 USD</strong> <span>{es ? '/ mes' : '/ month'}</span></p>
+      <p class="engine-small" data-current-label>{c.founding}</p>
+      <p class="engine-small" data-current-terms>{c.terms}</p>
+      <p class="engine-small engine-next">{c.next}</p>
     </div>
-  </div>
-</section>
+    <div class="engine-actions">
+      <a class="engine-button" href="#apply" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a>
+      <a class="engine-text-link" href="#work" data-agency-work>{c.seeWork}<span aria-hidden="true">↓</span></a>
+    </div>
+    <p class="engine-small engine-credibility">{c.experience}</p>
+    <p class="engine-tagline">{c.tagline}</p>
+  </section>
+
+  <section class="engine-band">
+    <div class="engine-section engine-split">
+      <div><p class="engine-kicker">01 / {es ? 'Para tu agencia' : 'For your agency'}</p><h2>{c.outcomesTitle}</h2><p>{c.outcomesBody}</p></div>
+      <ul class="engine-benefits">{c.outcomes.map((item, index) => <li><span aria-hidden="true">0{index+1}</span>{item}</li>)}</ul>
+    </div>
+  </section>
+
+  <section id="work" class="engine-section">
+    <p class="engine-kicker">02 / {es ? 'Trabajo real' : 'Selected work'}</p>
+    <h2>{c.workTitle}</h2><p class="engine-intro">{c.workBody}</p>
+    <figure class="engine-proof-image">
+      <img src="/projects/lia/02-configuracion-proyecto.webp" alt={es ? 'Configuración de proyecto en la aplicación real de LÍA con datos ficticios' : 'Project configuration in the real LÍA application with fictional data'} width="1920" height="1200" loading="lazy" decoding="async" />
+      <figcaption>{es ? 'LÍA · Aplicación real en entorno local, con datos de demostración ficticios y proveedores desconectados.' : 'LÍA · Real application in a local environment, with fictional demonstration data and disconnected providers.'}</figcaption>
+    </figure>
+    <div class="engine-work-grid">{agencyPublicWork.map((project) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
+      <p class="engine-kicker">{project.category[locale]}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>
+      <span class="engine-case-link">{es ? 'Leer el proyecto' : 'Read the case study'} <span aria-hidden="true">↗</span></span>
+    </a>)}</div>
+    <p class="mt-7"><ArrowLink href={dict.routes.projects}>{c.allWork}</ArrowLink></p>
+  </section>
+
+  <section class="engine-band"><div class="engine-section">
+    <p class="engine-kicker">03 / {es ? 'El sistema' : 'The system'}</p><h2>{c.processTitle}</h2><p class="engine-intro">{c.processBody}</p>
+    <ol class="engine-workflow">{c.steps.map(([title, body], index) => <li><span class="engine-step-number" aria-hidden="true">0{index+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+    <div class="engine-context"><h3>{c.contextTitle}</h3><p>{c.contextBody}</p></div>
+    <details class="engine-method"><summary>{c.methodologyTitle}</summary><p>{c.methodology}</p><p><a href="https://github.com/RinDig/Interpretable-Context-Methodology">Interpretable Context Methodology ↗</a> · <a href="https://arxiv.org/abs/2603.16021">{es ? 'Artículo de investigación' : 'Research paper'} ↗</a></p></details>
+  </div></section>
+
+  <section class="engine-section">
+    <p class="engine-kicker">04 / {es ? 'Qué construir' : 'What we can build'}</p><h2>{c.buildTitle}</h2>
+    <div class="engine-capabilities">{c.categories.map(([title, body]) => <article><h3>{title}</h3><p>{body}</p></article>)}</div>
+    <p class="engine-callout">{c.scope}</p>
+  </section>
+
+  <section id="pricing" class="engine-band"><div class="engine-section">
+    <p class="engine-kicker">05 / {es ? 'La colaboración' : 'The partnership'}</p><h2>{c.pricingTitle}</h2>
+    <div class="engine-pricing-grid">
+      <article class="engine-price-card engine-founding"><h3>{c.firstFive}</h3><p class="engine-price">$2,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{c.initialTotal}</p><p>{c.foundingRetention}</p><p class="engine-small" data-offer-status>{es ? 'El estado de solicitudes se confirma en el formulario.' : 'Application status is confirmed in the form below.'}</p></article>
+      <article class="engine-price-card"><h3>{c.nextFive}</h3><p class="engine-price">$4,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{es ? 'Tarifa estándar de la siguiente cohorte.' : 'The future standard partnership rate.'}</p><p data-standard-status>{c.standardStatus}</p></article>
+    </div>
+    <p class="engine-callout">{c.permanent}</p>
+    <div class="engine-split engine-inclusions"><div><h3>{c.includedTitle}</h3><ul>{c.included.map(item => <li>{item}</li>)}</ul></div><div><h3>{c.excludedTitle}</h3><ul>{c.excluded.map(item => <li>{item}</li>)}</ul></div></div>
+    <p class="engine-renewal">{c.renewal}</p><a href="#apply" class="engine-button" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a>
+  </div></section>
+
+  <section class="engine-section">
+    <p class="engine-kicker">06 / {es ? 'Cómo colaborar' : 'Working together'}</p><h2>{c.rulesTitle}</h2><p class="engine-intro">{c.rulesBody}</p>
+    <ul class="engine-rules">{c.rules.map(item => <li>{item}</li>)}</ul><p class="engine-callout">{c.fit}</p>
+  </section>
+
+  <section class="engine-band"><div class="engine-section engine-founder">
+    <img src="/hecsanchez.png" alt="Hec Sánchez" width="240" height="240" loading="lazy" decoding="async" />
+    <div><h2>{c.founderTitle}</h2><p>{c.founderBody}</p><p>{c.accountability}</p><p><ArrowLink href={dict.routes.about}>{c.about}</ArrowLink></p></div>
+  </div></section>
+
+  <section class="engine-section engine-faq"><h2>{c.faqTitle}</h2>
+    {c.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+  </section>
+
+  <section id="apply" class="engine-band"><div class="engine-section engine-application">
+    <p class="engine-kicker">07 / {es ? 'Siguiente paso' : 'Your next step'}</p><h2 data-apply-title>{c.applyTitle}</h2><p data-apply-body>{c.applyBody}</p>
+    <p class="engine-callout" data-application-price>{c.initialTotal}. {c.permanent}</p>
+    <p class="engine-small">{c.noContract}</p>
+    <AgencyApplication locale={locale} />
+  </div></section>
+</div>
+<script>
+  import { initializeAgencyPage } from '../../features/agencies/client';
+  initializeAgencyPage();
+</script>

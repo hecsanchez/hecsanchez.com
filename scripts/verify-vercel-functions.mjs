@@ -10,7 +10,7 @@ const root = process.cwd();
 await mkdir('.context/vercel-functions', { recursive: true });
 const outputRoot = await mkdtemp(path.join(root, '.context/vercel-functions/run-'));
 let failures = 0;
-for (const name of ['subscribe', 'ai-resource', 'ai-context', 'ai-profile']) {
+for (const name of ['subscribe', 'ai-resource', 'ai-context', 'ai-profile', 'agency-applications']) {
   const entrypoint = `api/${name}.ts`;
   // Exercise Vercel's production tracer/transpiler, not Astro or Node's TS loader.
   // Sources/dependencies are already installed; skip download/install and use a

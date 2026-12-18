@@ -16,6 +16,15 @@ const page = dict.howIWork;
   <p class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.intro}</p>
 </section>
 
+<section class="mx-auto max-w-3xl px-6 py-8">
+  <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-7">
+    <h2 class="font-serif text-3xl">{locale === 'en' ? 'Engineering Engine for agencies' : 'Engineering Engine para agencias'}</h2>
+    <p class="mt-4 text-[var(--color-fg-muted)]">{dict.home.agenciesBody}</p>
+    <p class="mt-4 text-[var(--color-fg-muted)]">{locale === 'en' ? 'This subscription uses written onboarding, weekly written updates and a prioritized backlog. No client-facing calls, recurring meetings or reserved personal hours. The bespoke process below applies to separately scoped engagements.' : 'Esta suscripción utiliza incorporación escrita, actualizaciones semanales escritas y una lista priorizada. Sin llamadas con clientes, reuniones recurrentes ni horas personales reservadas. El proceso a continuación corresponde a colaboraciones con alcance independiente.'}</p>
+    <p class="mt-5"><ArrowLink href={dict.routes.agencies}>{dict.cta.exploreAgencySupport}</ArrowLink></p>
+  </div>
+</section>
+
 <section class="mx-auto max-w-3xl px-6 py-10">
   <h2 class="font-serif text-3xl">{page.waysTitle}</h2>
   <div class="mt-8 space-y-6">
