@@ -30,7 +30,9 @@ export function initializeAgencyPage() {
     offer = next;
     const active = next.mode === 'founding' || next.mode === 'standard';
     const founding = next.mode === 'founding';
-    root!.querySelector<HTMLElement>('[data-open-eyebrow]')!.hidden = !founding;
+    const eyebrow = root!.querySelector<HTMLElement>('[data-open-eyebrow]')!;
+    eyebrow.style.visibility = founding ? 'visible' : 'hidden';
+    eyebrow.setAttribute('aria-hidden', String(!founding));
     form.hidden = next.mode === 'paused';
     unavailable.hidden = next.mode !== 'paused';
     setText('[data-unavailable-message]', next.mode === 'paused' ? (es ? 'Las solicitudes están pausadas. Puedes escribir a' : 'Applications are paused. You can email') : (es ? 'El formulario no está disponible en este momento. Puedes escribir a' : 'The application form is unavailable right now. You can email'));

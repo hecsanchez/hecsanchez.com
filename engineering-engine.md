@@ -160,6 +160,15 @@ credentials. Configure the project production integration flag for future
 deployments after that verification; then promote the verified deployment.
 Check the live same-origin endpoint, both languages and preserved routes.
 
+The legacy Vercel project must expose its standard system environment variables
+(`autoExposeSystemEnvs=true`) so the API can recognize only its own provider-supplied
+`VERCEL_URL` in a production-target staging deployment. Arbitrary preview origins
+and client-supplied hostnames remain rejected. No existing explicit environment
+variable or credential is replaced.
+
+The hero reserves the verified-offer status line before the offer response and
+uses identical static/runtime founding terms to avoid shifting content on load.
+
 Campaign URL: `https://hecsanchez.com/en/for-agencies/?utm_source=linkedin&utm_medium=organic&utm_campaign=engineering_engine_founding`.
 Outbound email uses `utm_source=email&utm_medium=outbound` with the same campaign.
 

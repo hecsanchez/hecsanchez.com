@@ -14,7 +14,7 @@ const es = locale === 'es';
 <div class="engine" data-agency-page data-locale={locale}>
   <section class="engine-section engine-hero">
     <div class="engine-identity"><span>{c.label}</span><span>{c.endorsement}</span></div>
-    <p class="engine-eyebrow" data-open-eyebrow hidden>{es ? 'Oferta fundadora · Solo las primeras cinco empresas' : 'Founding offer · Limited to the first five companies'}</p>
+    <p class="engine-eyebrow" data-open-eyebrow style="visibility:hidden" aria-hidden="true">{es ? 'Oferta fundadora · Solo las primeras cinco empresas' : 'Founding offer · Limited to the first five companies'}</p>
     <h1>{c.h1}</h1>
     <p class="engine-lead">{c.intro}</p>
     <p class="engine-support">{c.support}</p>

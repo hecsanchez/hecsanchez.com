@@ -35,6 +35,7 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       await expect(page.locator('main h1')).toHaveCount(1);
       await expect(page.locator('[data-current-price]')).toHaveText('$2,000 USD');
       await expect(page.locator('[data-current-terms]')).toContainText('$6,000');
+      await expect(page.locator('[data-open-eyebrow]')).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const smallText=await page.locator('body').evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el=>el.checkVisibility() && el.getAttribute('aria-hidden')!=='true' && !el.closest('astro-dev-toolbar') && el.childElementCount===0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<14).map(el=>({tag:el.tagName,text:el.textContent?.slice(0,50),size:getComputedStyle(el).fontSize})));
       expect(smallText).toEqual([]);
