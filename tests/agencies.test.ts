@@ -12,6 +12,18 @@ import { parseAgencyApplication } from '../src/features/agencies/contracts.ts';
 import type { Env } from '../workers/signups/src/types.ts';
 import handler, { assertAgencyOrigin } from '../api/agency-applications.ts';
 
+test('Beni publishes live production status throughout shared bilingual portfolio copy', () => {
+  const beni = getProject('beni');
+  assert.equal(beni.url, 'https://beni.mx');
+  assert.equal(beni.draft, false);
+  assert.doesNotMatch(JSON.stringify(beni), /in development|under development|en desarrollo|\bbeta\b|prototyp[eo]|prototipo|unlaunched|not yet launched|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|I'm building|Estoy desarrollando/i);
+  for (const locale of ['en', 'es'] as const) {
+    for (const copy of [beni.category[locale], beni.cardDescription[locale], beni.body[locale], beni.intro[0][locale]]) {
+      assert.match(copy, locale === 'en' ? /live/i : /en producción/i);
+    }
+  }
+});
+
 test('agency copy uses first-person ownership without en dashes or third-person possessives', () => {
   const files = [
     ...readdirSync('src/features/agencies').map(name => `src/features/agencies/${name}`),

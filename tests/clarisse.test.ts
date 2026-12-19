@@ -5,7 +5,7 @@ import { resolveProjectImage } from '../src/lib/projectImages.ts';
 
 const clarisse = getProject('clarisse');
 
-test('Clarisse publishes the approved live-beta scope and seeded screenshot disclosure in both languages', () => {
+test('Clarisse publishes its live production status and seeded screenshot disclosure in both languages', () => {
   assert.equal(clarisse.url, 'https://holaclarisse.com');
   assert.equal(clarisse.draft, false);
   assert.equal(clarisse.featured, false);
@@ -13,8 +13,13 @@ test('Clarisse publishes the approved live-beta scope and seeded screenshot disc
   const copy = JSON.stringify(clarisse);
   assert.doesNotMatch(copy, /\u2013|\bhec[’']s\s+engineering\s+engine/i);
   assert.doesNotMatch(copy, /paid plans?|paying customers|revenue|FPS|infrastructure|security fixes|planes de pago|ingresos|infraestructura/i);
-  assert.match(clarisse.category.en, /Live beta/);
-  assert.match(clarisse.category.es, /En producción y en beta/);
+  assert.doesNotMatch(copy, /\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
+  assert.match(clarisse.category.en, /Live/);
+  assert.match(clarisse.category.es, /En producción/);
+  assert.match(clarisse.cardDescription.en, /live/);
+  assert.match(clarisse.cardDescription.es, /en producción/);
+  assert.match(clarisse.intro[0].en, /live/);
+  assert.match(clarisse.intro[0].es, /en producción/);
   assert.match(clarisse.intro.map(p => p.en).join(' '), /fictional seeded demo data in the current production code/);
   assert.match(clarisse.intro.map(p => p.es).join(' '), /datos de demostración ficticios.*código actual de producción/);
   assert.match(copy, /Founder and product lead of Clarisse\. He leads product direction, design and engineering\./);

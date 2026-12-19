@@ -10,9 +10,11 @@ The approved source is publishable brief `njpufvxbon7kzbrl3m7npcg7`, version 2,
 including `captions-4-7.md`. The screenshots are image series
 `o1lmfgs7zfg9cbufv1tkcy05`, version 2, supplied by the Clarisse product bot.
 
-The case study describes a live wedding-planning workspace, in beta with wedding
-planners. It leads with the seat planner and explains guest RSVPs, printable
-seating, wedding oversight, timeline and the private couple portal. Role wording
+The case study describes a wedding-planning workspace that is live in production
+for professional wedding planners. It leads with the seat planner and explains
+guest RSVPs, printable seating, wedding oversight, timeline and the private couple
+portal. The owner confirms the production status; the shared bilingual copy,
+agency card, metadata and source documents reflect that correction. Role wording
 is limited to the approved founder and product lead statement covering product
 direction, design and engineering. Paid-plan status, optional technical and
 integration lists, private metrics and infrastructure details are omitted.
@@ -69,4 +71,6 @@ both locales, the five-card agency layout and existing LÍA coverage. Desktop an
 mobile Clarisse captures and the desktop agency layout were visually reviewed.
 Worker dry-run exited 0 at 44.57 KiB (11.74 KiB gzip); `git diff --check` passed.
 
-Publication remains on hold for the coordinated release.
+The case study is published. The owner-confirmed production status is reflected
+in the shared copy and regression assertions; screenshot provenance remains
+unchanged. This copy correction does not require a Worker deployment.

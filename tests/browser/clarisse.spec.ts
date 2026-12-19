@@ -17,7 +17,9 @@ for (const [locale, prefix, alternate] of [
       await page.setViewportSize({ width, height: 1000 });
       expect((await page.goto(`${prefix}/clarisse/`))?.status()).toBe(200);
       await expect(page.locator('main h1')).toHaveText('Clarisse');
-      await expect(page.locator('main')).toContainText(locale === 'en' ? 'live and in beta' : 'en producción y en beta');
+      await expect(page.locator('main')).toContainText(locale === 'en' ? 'live wedding-planning workspace' : 'espacio de trabajo en producción');
+      const publicContent = await page.locator('main, head meta, head script[type="application/ld+json"]').evaluateAll(elements => elements.map(element => element.outerHTML).join(' '));
+      expect(publicContent).not.toMatch(/\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
       await expect(page.locator('main')).toContainText(locale === 'en' ? 'fictional seeded demo data in the current production code' : 'datos de demostración ficticios cargados en el código actual de producción');
       await expect(page.locator('main')).toContainText(locale === 'en' ? 'Founder and product lead of Clarisse.' : 'Fundador y líder de producto de Clarisse.');
       await expect(page.getByRole('heading', { name: locale === 'en' ? 'Built with' : 'Desarrollado con' })).toHaveCount(0);
@@ -57,6 +59,8 @@ for (const [locale, prefix, alternate] of [
   test(`${locale}: Clarisse index entry, structured list and same-origin navigation resolve`, async ({ page, request }) => {
     await page.goto(`${prefix}/`);
     const entry = page.locator('#clarisse');
+    await expect(entry).toContainText(locale === 'en' ? 'Product · Live' : 'Producto · En producción');
+    expect(await entry.innerText()).not.toMatch(/\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
     await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/clarisse`);
     await expect(entry.locator('img')).toHaveAttribute('src', `/projects/clarisse/${files[0]}.webp`);
     await expect(entry.locator('img')).toHaveAttribute('srcset', /640w.*960w.*1440w/);

@@ -54,10 +54,10 @@ export const projects: Project[] = [
   {
     id: 'clarisse',
     title: { en: 'Clarisse', es: 'Clarisse' },
-    category: { en: 'Product · Live beta', es: 'Producto · En producción y en beta' },
+    category: { en: 'Product · Live', es: 'Producto · En producción' },
     cardDescription: {
-      en: 'A live wedding-planning workspace with a visual seat planner, guest RSVPs and a private portal for the couple. In beta with wedding planners.',
-      es: 'Un espacio de trabajo para organizar bodas, con plano de mesas, RSVP y portal privado para los novios. En producción y en beta con wedding planners.',
+      en: 'A live wedding-planning workspace with a visual seat planner, guest RSVPs and a private portal for the couple.',
+      es: 'Un espacio de trabajo en producción para organizar bodas, con plano de mesas, RSVP y portal privado para los novios.',
     },
     body: {
       en: 'Clarisse brings the guest list, seating plan and the rest of a wedding into one workspace for independent wedding planners and small studios in Mexico. The couple follows progress and collaborates through a private portal.',
@@ -69,8 +69,8 @@ export const projects: Project[] = [
     draft: false,
     intro: [
       {
-        en: 'Clarisse is a wedding-planning workspace for professional wedding planners. It is live and in beta with planners. Each wedding has its guest list, seating plan, vendors, budget and timeline in one place, alongside a private portal for the couple.',
-        es: 'Clarisse es un espacio de trabajo para wedding planners profesionales. Está en producción y en beta con planners. Cada boda tiene su lista de invitados, plano de mesas, proveedores, presupuesto y cronograma en un solo lugar, junto con un portal privado para los novios.',
+        en: 'Clarisse is a live wedding-planning workspace for professional wedding planners. Each wedding has its guest list, seating plan, vendors, budget and timeline in one place, alongside a private portal for the couple.',
+        es: 'Clarisse es un espacio de trabajo en producción para wedding planners profesionales. Cada boda tiene su lista de invitados, plano de mesas, proveedores, presupuesto y cronograma en un solo lugar, junto con un portal privado para los novios.',
       },
       {
         en: 'A wedding often gets spread across spreadsheets, chat threads and design tools. Clarisse gives the planner one place to update the work and the couple one place to follow it.',
@@ -612,14 +612,14 @@ export const projects: Project[] = [
   {
     id: 'beni',
     title: { en: 'Beni', es: 'Beni' },
-    category: { en: 'Product · In development', es: 'Producto · En desarrollo' },
+    category: { en: 'Product · Live', es: 'Producto · En producción' },
     cardDescription: {
-      en: 'A loyalty platform built on Apple and Google Wallet, with no app for customers to install.',
-      es: 'Una plataforma de lealtad sobre Apple y Google Wallet, sin app que el cliente tenga que instalar.',
+      en: 'A live loyalty platform built on Apple and Google Wallet, with no app for customers to install.',
+      es: 'Una plataforma de lealtad en producción sobre Apple y Google Wallet, sin app que el cliente tenga que instalar.',
     },
     body: {
-      en: "I'm building Beni, a loyalty platform for small businesses. Customers add a card to the wallet already on their phone, and staff credit a visit by scanning it.",
-      es: 'Estoy desarrollando Beni, una plataforma de lealtad para negocios pequeños. El cliente agrega una tarjeta a la cartera que ya trae en el teléfono, y el personal acredita la visita escaneándola.',
+      en: 'Beni is a live loyalty platform for small businesses. Customers add a card to the wallet already on their phone, and staff credit a visit by scanning it.',
+      es: 'Beni es una plataforma de lealtad en producción para negocios pequeños. El cliente agrega una tarjeta a la cartera que ya trae en el teléfono, y el personal acredita la visita escaneándola.',
     },
     featured: false,
     draft: false,
@@ -627,8 +627,8 @@ export const projects: Project[] = [
     urlLabel: { en: 'Visit beni.mx', es: 'Conoce beni.mx' },
     intro: [
       {
-        en: 'Beni is a loyalty platform for small businesses — cafés, salons, the places you go back to. A customer signs up on a web page, adds a card to Apple Wallet or Google Wallet, and that is the whole install. There is no app to download and no account to remember.',
-        es: 'Beni es una plataforma de lealtad para negocios pequeños: cafeterías, salones, los lugares a los que uno vuelve. El cliente se registra en una página web, agrega una tarjeta a Apple Wallet o Google Wallet, y esa es toda la instalación. No hay app que descargar ni cuenta que recordar.',
+        en: 'Beni is a live loyalty platform for small businesses — cafés, salons, the places you go back to. A customer signs up on a web page, adds a card to Apple Wallet or Google Wallet, and that is the whole install. There is no app to download and no account to remember.',
+        es: 'Beni es una plataforma de lealtad en producción para negocios pequeños: cafeterías, salones, los lugares a los que uno vuelve. El cliente se registra en una página web, agrega una tarjeta a Apple Wallet o Google Wallet, y esa es toda la instalación. No hay app que descargar ni cuenta que recordar.',
       },
       {
         en: 'Staff credit a visit by scanning the QR code on that card. The scan is the location signal, which means no GPS permission, no check-in flow, and nothing for the customer to do but hand over their phone.',

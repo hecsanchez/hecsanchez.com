@@ -22,6 +22,8 @@ template, related CTAs and the shared LÍA project data.
 
 `src/features/agencies/portfolio.ts` accounts for all ten supplied project groups.
 The five public case studies are The Woods CRM, LÍA, Beni, Estateflow and Clarisse.
+The owner confirms Beni is live in production; its bilingual case study, project
+indexes, agency Work card and metadata use that status.
 Their existing descriptions and statuses are reused. The owner confirms that
 LÍA is in production and serves real clients. Public proof copy describes its
 WhatsApp sales agent and existing CRM integration. Screenshot capture provenance
@@ -35,7 +37,7 @@ form validation are unchanged.
 
 Clarisse uses the approved seat-planner lead from the current production code,
 captured with fictional seeded demo data. Its card caption and case-study intro
-disclose those capture conditions; the product itself is live and in beta. See
+disclose those capture conditions; the product itself is live in production. See
 `clarisse-portfolio.md` for the approved brief, image provenance and checks.
 
 Drafts (not rendered or linked as invented case studies):

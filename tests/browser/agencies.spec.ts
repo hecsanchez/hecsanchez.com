@@ -38,6 +38,10 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       await expect(page.locator('.engine-identity')).toContainText('Engineering Engine');
       await expect(page.locator('.engine-lead')).toContainText(locale === 'en' ? 'My Engineering Engine' : 'Mi Engineering Engine');
       await expect(page.locator('[data-agency-portfolio="lia"]')).toContainText(locale === 'en' ? 'in production and serving real clients' : 'en producción y atendiendo a clientes reales');
+      const beni = page.locator('[data-agency-portfolio="beni"]');
+      await expect(beni).toContainText(locale === 'en' ? 'Product · Live' : 'Producto · En producción');
+      await expect(beni).toContainText(locale === 'en' ? 'live loyalty platform' : 'plataforma de lealtad en producción');
+      expect(await beni.innerText()).not.toMatch(/in development|under development|en desarrollo|\bbeta\b|prototyp[eo]|prototipo|unlaunched|early[ -]access|acceso anticipado/i);
       const funnel = await page.locator('[data-agency-page]').innerText();
       expect(funnel).not.toMatch(/\u2013|\bhec[’']s\s+engineering\s+engine/i);
       await expect(page.locator('[data-open-eyebrow]')).toBeVisible();
@@ -46,6 +50,8 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       expect(smallText).toEqual([]);
       expect(await page.locator('[data-agency-portfolio]').count()).toBe(5);
       const clarisse = page.locator('[data-agency-portfolio="clarisse"]');
+      await expect(clarisse).toContainText(locale === 'en' ? 'live wedding-planning workspace' : 'espacio de trabajo en producción');
+      expect(await clarisse.innerText()).not.toMatch(/\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
       await expect(clarisse.locator('img')).toHaveAttribute('src', '/projects/clarisse/01-mesas-overview-iniciales-1440.webp');
       await expect(clarisse.locator('img')).toHaveAttribute('srcset', /640w.*960w.*1440w.*2880w/);
       await expect(clarisse.locator('figcaption')).toContainText(locale === 'en' ? 'Fictional seeded demo data' : 'Datos de demostración ficticios');

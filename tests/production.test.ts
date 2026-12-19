@@ -160,7 +160,8 @@ test('Clarisse builds bilingual case studies with approved proof, responsive ass
     const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
     assert.equal(webPage.url, url);
     assert.equal(webPage.inLanguage, locale === 'en' ? 'en-US' : 'es-MX');
-    assert.match(webPage.description, locale === 'en' ? /live.*beta/ : /producción.*beta/);
+    assert.match(webPage.description, locale === 'en' ? /live/ : /en producción/);
+    assert.doesNotMatch(page, /\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
     for (const file of files) {
       const image = resolveProjectImage(`clarisse/${file}.webp`, [640, 960, 1440])!;
       assert.ok(image, file);
@@ -172,10 +173,36 @@ test('Clarisse builds bilingual case studies with approved proof, responsive ass
     }
     const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
     assert.ok(index.includes('id="clarisse"') && index.includes(`href="/${prefix}/clarisse"`));
+    const agency = readFileSync(`dist/${locale}/${locale === 'en' ? 'for-agencies' : 'para-agencias'}/index.html`, 'utf8');
+    for (const surface of [index, agency]) {
+      assert.ok(surface.includes(locale === 'en' ? 'Product · Live' : 'Producto · En producción'));
+      assert.doesNotMatch(surface, /\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
+    }
     const collection = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph']
       .find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
     assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'Clarisse' && entry.url === `https://hecsanchez.com/${prefix}/#clarisse`));
     assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/clarisse`), false);
+  }
+});
+
+test('Beni builds live production copy in both languages across pages, cards and metadata', () => {
+  for (const [locale, prefix] of [['en', 'en/projects'], ['es', 'es/proyectos']]) {
+    const page = readFileSync(`dist/${prefix}/beni/index.html`, 'utf8');
+    const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
+    const agency = readFileSync(`dist/${locale}/${locale === 'en' ? 'for-agencies' : 'para-agencias'}/index.html`, 'utf8');
+    const indexCard = index.match(/<article id="beni"[^>]*>.*?<\/article>/s)?.[0];
+    const agencyCard = agency.match(/<a[^>]*data-agency-portfolio="beni"[^>]*>.*?<\/a>/s)?.[0];
+    assert.ok(indexCard && agencyCard);
+    for (const surface of [page, indexCard, agencyCard]) {
+      assert.match(surface, locale === 'en' ? /Product · Live/ : /Producto · En producción/);
+      assert.match(surface, locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
+      assert.doesNotMatch(surface, /in development|under development|en desarrollo|\bbeta\b|prototyp[eo]|prototipo|unlaunched|not yet launched|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|I'm building|Estoy desarrollando/i);
+    }
+    const graph = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
+    assert.equal(webPage.url, `https://hecsanchez.com/${prefix}/beni/`);
+    assert.match(webPage.description, locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
+    assert.ok(readFileSync('dist/sitemap-0.xml', 'utf8').includes(`<loc>https://hecsanchez.com/${prefix}/beni/</loc>`));
   }
 });
 

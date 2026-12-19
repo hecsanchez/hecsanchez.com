@@ -53,7 +53,7 @@ See [capture provenance and verification](../../yepkey-portfolio.md).
 LÍA is in production and serves real clients. These images show its configuration
 and operating controls. See [capture provenance and verification](../../lia-portfolio.md).
 
-Clarisse is live and in beta with wedding planners. Its screenshots use fictional
+Clarisse is live in production for wedding planners. Its screenshots use fictional
 seeded demo data from current production code, with no customer data. The full
 WebP images preserve the source pixels. Siblings ending in `-640`, `-960` and
 `-1440` are responsive derivatives; image sizes are selected for the card,
