@@ -15,7 +15,7 @@ const page = dict.projects;
 // Each entry previews its hero. Projects without one render text-only.
 const entries = publishedProjects.map((project) => ({
   project,
-  preview: resolveProjectImage(project.hero?.file),
+  preview: resolveProjectImage(project.hero?.file, project.hero?.responsiveWidths),
 }));
 ---
 
@@ -40,6 +40,8 @@ const entries = publishedProjects.map((project) => ({
           >
             <img
               src={preview.src}
+              srcset={preview.srcset}
+              sizes={preview.srcset ? '(min-width: 640px) 224px, calc(100vw - 48px)' : undefined}
               alt=""
               width={preview.width}
               height={preview.height}

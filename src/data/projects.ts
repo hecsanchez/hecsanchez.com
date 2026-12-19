@@ -8,6 +8,8 @@ export interface ProjectImage {
   file: string;
   alt: LocalizedString;
   caption?: LocalizedString;
+  /** Optional resized siblings named `basename-WIDTH.ext`, plus the original. */
+  responsiveWidths?: number[];
 }
 
 export interface ProjectSection {
@@ -49,6 +51,150 @@ export interface Project {
  * declared here but render only once the file exists in `public/projects/`.
  */
 export const projects: Project[] = [
+  {
+    id: 'clarisse',
+    title: { en: 'Clarisse', es: 'Clarisse' },
+    category: { en: 'Product · Live beta', es: 'Producto · En producción y en beta' },
+    cardDescription: {
+      en: 'A live wedding-planning workspace with a visual seat planner, guest RSVPs and a private portal for the couple. In beta with wedding planners.',
+      es: 'Un espacio de trabajo para organizar bodas, con plano de mesas, RSVP y portal privado para los novios. En producción y en beta con wedding planners.',
+    },
+    body: {
+      en: 'Clarisse brings the guest list, seating plan and the rest of a wedding into one workspace for independent wedding planners and small studios in Mexico. The couple follows progress and collaborates through a private portal.',
+      es: 'Clarisse reúne la lista de invitados, el plano de mesas y el resto de la boda en un espacio de trabajo para wedding planners independientes y estudios pequeños en México. Los novios siguen el avance y colaboran desde un portal privado.',
+    },
+    url: 'https://holaclarisse.com',
+    urlLabel: { en: 'Visit Clarisse', es: 'Visitar Clarisse' },
+    featured: false,
+    draft: false,
+    intro: [
+      {
+        en: 'Clarisse is a wedding-planning workspace for professional wedding planners. It is live and in beta with planners. Each wedding has its guest list, seating plan, vendors, budget and timeline in one place, alongside a private portal for the couple.',
+        es: 'Clarisse es un espacio de trabajo para wedding planners profesionales. Está en producción y en beta con planners. Cada boda tiene su lista de invitados, plano de mesas, proveedores, presupuesto y cronograma en un solo lugar, junto con un portal privado para los novios.',
+      },
+      {
+        en: 'A wedding often gets spread across spreadsheets, chat threads and design tools. Clarisse gives the planner one place to update the work and the couple one place to follow it.',
+        es: 'Una boda suele llevarse entre hojas de cálculo, chats y herramientas de diseño. Clarisse le da al planner un lugar para actualizar el trabajo y a los novios un lugar para seguirlo.',
+      },
+      {
+        en: 'These screenshots use fictional seeded demo data in the current production code, running locally. The planner, couple and guests shown are invented. No customer data appears.',
+        es: 'Estas capturas usan datos de demostración ficticios cargados en el código actual de producción, ejecutado localmente. El planner, los novios y los invitados que aparecen son inventados. No se muestran datos de clientes.',
+      },
+    ],
+    hero: {
+      file: 'clarisse/01-mesas-overview-iniciales-1440.webp',
+      responsiveWidths: [640, 960, 1440],
+      alt: {
+        en: 'Clarisse visual seat planner with a head table, dance floor and guests shown by initials',
+        es: 'Plano visual de mesas de Clarisse con mesa de honor, pista e invitados por iniciales',
+      },
+      caption: {
+        en: 'The seat planner: head table, dance floor, and round and rectangular tables, with guests shown by initials and colour-coded by side. Fictional seeded demo data from current production code.',
+        es: 'El plano de mesas: mesa de honor, pista y mesas redondas y rectangulares, con invitados por iniciales y colores por lado. Datos de demostración ficticios del código actual de producción.',
+      },
+    },
+    sections: [
+      {
+        title: { en: 'Seat guests on a visual floor plan', es: 'Sentar a los invitados en un plano visual' },
+        body: [
+          {
+            en: 'The planner lays out round, rectangular and head tables, plus a dance floor, areas and notes. Drop a guest onto a table to use its next free seat, or drop them on an exact seat. Guests can be moved, swapped or removed as the plan changes.',
+            es: 'El planner distribuye mesas redondas, rectangulares y de honor, además de pista, áreas y notas. Al soltar un invitado sobre una mesa ocupa el siguiente lugar libre; también se puede soltar en un asiento exacto. Los invitados se pueden mover, intercambiar o quitar cuando cambia el plano.',
+          },
+          {
+            en: 'Selecting a table opens its details so the planner can rename it, change its shape or capacity and review who is seated. The plan shows initials by default, full names on demand, colours by side and markers for special diets.',
+            es: 'Al seleccionar una mesa se abre su detalle para renombrarla, cambiar su forma o capacidad y revisar quién está sentado. El plano muestra iniciales por defecto, nombres completos a elección, colores por lado y marcas de dieta especial.',
+          },
+        ],
+        image: {
+          file: 'clarisse/02-mesas-drag-to-seat-1440.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse showing a highlighted seat while a guest is dragged to a table', es: 'Clarisse muestra un asiento resaltado al arrastrar un invitado hacia una mesa' },
+          caption: { en: 'Drag a guest onto any table, and Clarisse shows exactly which seat they’ll take.', es: 'Arrastra a un invitado a cualquier mesa y Clarisse muestra exactamente qué asiento ocupará.' },
+        },
+      },
+      {
+        title: { en: 'Arrange seats on iPad', es: 'Asignar lugares en iPad' },
+        body: [
+          {
+            en: 'On iPad, the planner can drag a guest or tap the guest and then a table or a free seat. The floating toolbar keeps fit-to-screen and undo/redo within reach.',
+            es: 'En iPad, el planner puede arrastrar a un invitado o tocar al invitado y luego una mesa o un asiento libre. La barra flotante permite ajustar el plano a la pantalla, deshacer y rehacer.',
+          },
+        ],
+        image: {
+          file: 'clarisse/03-mesas-ipad-tap-to-assign-1024.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse on iPad with a guest selected and free seats highlighted', es: 'Clarisse en iPad con un invitado seleccionado y los asientos libres resaltados' },
+          caption: { en: 'On iPad, tap a guest, then a table or a free seat.', es: 'En iPad, toca un invitado y luego una mesa o un asiento libre.' },
+        },
+      },
+      {
+        title: { en: 'Give the venue a printable plan', es: 'Entregar un plano al lugar de la boda' },
+        body: [
+          {
+            en: 'The planner can print the floor plan and a per-table list, or export the list for the venue. The printed layout comes from the same seating plan used in the app.',
+            es: 'El planner puede imprimir el plano y una lista por mesa, o exportar la lista para el lugar. La distribución impresa sale del mismo plano de mesas que se usa en la app.',
+          },
+        ],
+        image: {
+          file: 'clarisse/07-imprimir-plano-pdf-a4.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse A4 landscape seating plan with tables and a dance floor ready to print', es: 'Plano de mesas de Clarisse en A4 horizontal con mesas y pista listo para imprimir' },
+          caption: { en: 'A print-ready seating plan for the venue, generated from the same plan.', es: 'Un plano de mesas listo para imprimir y entregar al lugar, generado desde el mismo plano.' },
+        },
+      },
+      {
+        title: { en: 'Keep track of guests and RSVPs', es: 'Dar seguimiento a invitados y RSVP' },
+        body: [
+          {
+            en: 'The guest list supports groups and parties, personal RSVP links and the couple’s invitation website. Search and filters help the planner find a guest, check their response and see the number of passes assigned.',
+            es: 'La lista de invitados permite organizar grupos y acompañantes, compartir enlaces de RSVP personales y publicar la invitación web de los novios. La búsqueda y los filtros ayudan al planner a encontrar a un invitado, revisar su respuesta y ver los pases asignados.',
+          },
+        ],
+        image: {
+          file: 'clarisse/04-invitados-rsvp-1440.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse guest list with RSVP filters, response counts and guest status', es: 'Lista de invitados de Clarisse con filtros de RSVP, conteo de respuestas y estado de cada invitado' },
+          caption: { en: 'Track every guest and RSVP in one list, with search, filters and live response counts.', es: 'Da seguimiento a cada invitado y su RSVP en una sola lista, con búsqueda, filtros y conteo de respuestas en vivo.' },
+        },
+      },
+      {
+        title: { en: 'Keep the rest of the wedding together', es: 'Llevar el resto de la boda en el mismo espacio' },
+        body: [
+          {
+            en: 'The workspace also covers vendors, budget, payments, the day-of timeline and tasks. The couple has a private portal to follow progress, comment and share files.',
+            es: 'El espacio de trabajo también reúne proveedores, presupuesto, pagos, cronograma del día y tareas. Los novios tienen un portal privado para seguir el avance, comentar y compartir archivos.',
+          },
+        ],
+        image: {
+          file: 'clarisse/05-resumen-boda-1440.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse wedding overview showing guests, budget, pending tasks and upcoming payments', es: 'Resumen de boda de Clarisse con invitados, presupuesto, tareas pendientes y próximos pagos' },
+          caption: { en: 'The wedding at a glance: countdown, confirmed guests, budget, pending tasks and upcoming payments.', es: 'La boda de un vistazo: cuenta regresiva, invitados confirmados, presupuesto, tareas pendientes y próximos pagos.' },
+        },
+      },
+      {
+        title: { en: 'Plan the wedding day minute by minute', es: 'Planear el día de la boda minuto a minuto' },
+        body: [
+          {
+            en: 'The day-of timeline brings the schedule into the same workspace. Clarisse flags moments with no buffer, and the couple can comment as the planner works through the plan.',
+            es: 'El cronograma del día lleva los horarios al mismo espacio de trabajo. Clarisse marca los momentos sin margen y los novios pueden comentar mientras el planner organiza el día.',
+          },
+        ],
+        image: {
+          file: 'clarisse/06-cronograma-1440.webp', responsiveWidths: [640, 960, 1440],
+          alt: { en: 'Clarisse wedding-day timeline with times, buffer warnings and comments', es: 'Cronograma del día de la boda en Clarisse con horarios, avisos de margen y comentarios' },
+          caption: { en: 'Plan the day minute by minute; Clarisse flags moments with no buffer, and the couple can comment.', es: 'Planea el día minuto a minuto; Clarisse marca los momentos sin margen y los novios pueden comentar.' },
+        },
+      },
+      {
+        title: { en: 'Product, design and engineering', es: 'Producto, diseño e ingeniería' },
+        body: [
+          {
+            en: 'Founder and product lead of Clarisse. He leads product direction, design and engineering.',
+            es: 'Fundador y líder de producto de Clarisse. Dirige el producto, el diseño y la ingeniería.',
+          },
+        ],
+      },
+    ],
+    stack: [],
+    related: [],
+  },
   {
     id: 'lia',
     title: { en: 'LÍA', es: 'LÍA' },

@@ -9,6 +9,13 @@ section's `image`). Current slots:
 
 | File | Where it shows |
 |---|---|
+| `clarisse/01-mesas-overview-iniciales-1440.webp` | Clarisse: seat-planner hero, index preview, agency card and social image |
+| `clarisse/02-mesas-drag-to-seat-1440.webp` | Clarisse: dragging a guest to a seat |
+| `clarisse/03-mesas-ipad-tap-to-assign-1024.webp` | Clarisse: assigning seats on iPad |
+| `clarisse/07-imprimir-plano-pdf-a4.webp` | Clarisse: printable seating plan |
+| `clarisse/04-invitados-rsvp-1440.webp` | Clarisse: guest list and RSVP status |
+| `clarisse/05-resumen-boda-1440.webp` | Clarisse: wedding overview |
+| `clarisse/06-cronograma-1440.webp` | Clarisse: wedding-day timeline |
 | `lia/02-configuracion-proyecto.webp` | LÍA: project configuration hero, index preview and social image |
 | `lia/01-mapeo-crm.webp` | LÍA: CRM mapping |
 | `lia/03-campana-aprobacion.webp` | LÍA: campaign approval |
@@ -45,3 +52,9 @@ See [capture provenance and verification](../../yepkey-portfolio.md).
 
 LÍA is in production and serves real clients. These images show its configuration
 and operating controls. See [capture provenance and verification](../../lia-portfolio.md).
+
+Clarisse is live and in beta with wedding planners. Its screenshots use fictional
+seeded demo data from current production code, with no customer data. The full
+WebP images preserve the source pixels. Siblings ending in `-640`, `-960` and
+`-1440` are responsive derivatives; image sizes are selected for the card,
+project index or case-study column. See [provenance](../../clarisse-portfolio.md).

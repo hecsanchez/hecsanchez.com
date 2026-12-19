@@ -11,7 +11,7 @@ const { locale } = Astro.props;
 const c = agencyCopy[locale];
 const dict = t(locale);
 const es = locale === 'es';
-const work = agencyPublicWork.map(project => ({ project, image: resolveProjectImage(project.hero?.file) }));
+const work = agencyPublicWork.map(project => ({ project, image: resolveProjectImage(project.hero?.file, project.hero?.responsiveWidths) }));
 ---
 <div class="engine" data-agency-page data-locale={locale}>
   <section class="engine-section engine-hero">
@@ -46,7 +46,7 @@ const work = agencyPublicWork.map(project => ({ project, image: resolveProjectIm
     <h2>{c.workTitle}</h2><p class="engine-intro">{c.workBody}</p>
     <div class="engine-work-grid">{work.map(({ project, image }) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
       {image && project.hero && <figure class="engine-project-image">
-        <img src={image.src} alt={project.hero.alt[locale]} width={image.width} height={image.height} loading="lazy" decoding="async" />
+        <img src={image.src} srcset={image.srcset} sizes={image.srcset ? '(min-width: 1100px) 514px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 50px)' : undefined} alt={project.hero.alt[locale]} width={image.width} height={image.height} loading="lazy" decoding="async" />
         <figcaption>{project.hero.caption?.[locale] ?? project.hero.alt[locale]}</figcaption>
       </figure>}
       <div class="engine-project-content"><p class="engine-kicker">{project.category[locale]}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>

@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "check": "astro check && tsc --noEmit",
-    "test": "node --experimental-sqlite --experimental-strip-types --test tests/ai.test.ts tests/signups.test.ts tests/published-api.test.ts tests/agencies.test.ts",
+    "test": "node --experimental-sqlite --experimental-strip-types --test tests/ai.test.ts tests/signups.test.ts tests/published-api.test.ts tests/agencies.test.ts tests/clarisse.test.ts",
     "test:browser": "playwright test",
     "test:build": "npm run test:vercel && node --experimental-strip-types scripts/verify-production.mjs",
     "test:vercel": "node scripts/verify-vercel-functions.mjs"

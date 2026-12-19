@@ -7,6 +7,7 @@ export interface ResolvedImage {
   height: number;
   /** Portrait shots get a height cap instead of stretching to the column. */
   portrait: boolean;
+  srcset?: string;
 }
 
 const PUBLIC_DIR = 'public';
@@ -71,7 +72,7 @@ function readDimensions(buf: Buffer): { width: number; height: number } | null {
  * absent, so a page renders text-only until a real image is dropped in — no
  * placeholders, no broken images.
  */
-export function resolveProjectImage(file: string | undefined): ResolvedImage | null {
+export function resolveProjectImage(file: string | undefined, responsiveWidths?: number[]): ResolvedImage | null {
   if (!file) return null;
 
   const path = join(process.cwd(), PUBLIC_DIR, PROJECT_IMAGE_DIR, file);
@@ -80,10 +81,20 @@ export function resolveProjectImage(file: string | undefined): ResolvedImage | n
   const size = readDimensions(readFileSync(path));
   if (!size || !size.width || !size.height) return null;
 
+  const src = `/${PROJECT_IMAGE_DIR}/${file}`;
+  const variants = [...new Set(responsiveWidths ?? [])].filter(width => Number.isInteger(width) && width > 0 && width < size.width).sort((a, b) => a - b).flatMap(width => {
+    const candidate = file.replace(/(\.[^.]+)$/, `-${width}$1`);
+    const candidatePath = join(process.cwd(), PUBLIC_DIR, PROJECT_IMAGE_DIR, candidate);
+    if (!existsSync(candidatePath)) return [];
+    const dimensions = readDimensions(readFileSync(candidatePath));
+    return dimensions?.width === width ? [`/${PROJECT_IMAGE_DIR}/${candidate} ${width}w`] : [];
+  });
+
   return {
-    src: `/${PROJECT_IMAGE_DIR}/${file}`,
+    src,
     width: size.width,
     height: size.height,
     portrait: size.height > size.width,
+    ...(variants.length ? { srcset: [...variants, `${src} ${size.width}w`].join(', ') } : {}),
   };
 }

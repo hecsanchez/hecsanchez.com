@@ -22,7 +22,7 @@ test('agency pages preserve commercial invariants, approved proof and reciprocal
     assert.ok(html.includes(`https://hecsanchez.com/${route}/`));
     assert.ok(html.includes(`https://hecsanchez.com/${alternate}/`));
     for (const price of ['$2,000','$4,000','$6,000']) assert.ok(html.includes(price));
-    for (const slug of ['lia','the-woods-crm','beni','estateflow']) assert.ok(html.includes(`/${route.startsWith('en')?'en/projects':'es/proyectos'}/${slug}`));
+    for (const slug of ['lia','the-woods-crm','beni','estateflow','clarisse']) assert.ok(html.includes(`/${route.startsWith('en')?'en/projects':'es/proyectos'}/${slug}`));
     assert.ok(html.includes('https://github.com/RinDig/Interpretable-Context-Methodology'));
     assert.ok(html.includes('https://arxiv.org/abs/2603.16021'));
     assert.ok(html.includes('data-agency-form'));
@@ -34,8 +34,8 @@ test('agency pages preserve commercial invariants, approved proof and reciprocal
     assert.equal(service.name, 'Engineering Engine');
     assert.ok(html.includes('class="engine-price-card engine-future" aria-disabled="true"'));
     assert.ok(html.includes('class="engine-unavailable-button" disabled'));
-    assert.equal((html.match(/class="engine-project-image"/g) ?? []).length, 4);
-    for (const path of ['the-woods-crm/hero.png', 'lia/02-configuracion-proyecto.webp', 'beni/hero.jpg', 'estateflow/hero.png']) {
+    assert.equal((html.match(/class="engine-project-image"/g) ?? []).length, 5);
+    for (const path of ['the-woods-crm/hero.png', 'lia/02-configuracion-proyecto.webp', 'beni/hero.jpg', 'estateflow/hero.png', 'clarisse/01-mesas-overview-iniciales-1440.webp']) {
       assert.ok(html.includes(`/projects/${path}`), path);
     }
     assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html),false);
@@ -136,6 +136,46 @@ test('LÍA builds both public case studies with reciprocal metadata, six measure
     const collection = listGraph.find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
     assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'LÍA' && entry.url === `https://hecsanchez.com/${prefix}/#lia`));
     assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/lia`), false);
+  }
+});
+
+test('Clarisse builds bilingual case studies with approved proof, responsive assets and portfolio metadata', () => {
+  const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
+  const files = ['01-mesas-overview-iniciales-1440', '02-mesas-drag-to-seat-1440',
+    '03-mesas-ipad-tap-to-assign-1024', '07-imprimir-plano-pdf-a4',
+    '04-invitados-rsvp-1440', '05-resumen-boda-1440', '06-cronograma-1440'];
+  for (const [locale, prefix, alternate] of [['en', 'en/projects', 'es/proyectos'], ['es', 'es/proyectos', 'en/projects']]) {
+    const url = `https://hecsanchez.com/${prefix}/clarisse/`;
+    const page = readFileSync(`dist/${prefix}/clarisse/index.html`, 'utf8');
+    assert.ok(sitemap.includes(`<loc>${url}</loc>`));
+    assert.ok(page.includes(`<link rel="canonical" href="${url}"`));
+    assert.ok(page.includes(`hreflang="${locale === 'en' ? 'es' : 'en'}" href="https://hecsanchez.com/${alternate}/clarisse/"`));
+    assert.ok(page.includes('hreflang="x-default" href="https://hecsanchez.com/en/projects/clarisse/"'));
+    assert.ok(page.includes(`property="og:image" content="https://hecsanchez.com/projects/clarisse/${files[0]}.webp"`));
+    assert.ok(page.includes('href="https://holaclarisse.com"'));
+    assert.ok(page.includes(locale === 'en' ? 'fictional seeded demo data in the current production code' : 'datos de demostración ficticios cargados en el código actual de producción'));
+    assert.doesNotMatch(page, /\u2013|paid plans?|paying customers|revenue|FPS|planes de pago|ingresos/i);
+    assert.equal(page.includes('noindex'), false);
+    const graph = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
+    assert.equal(webPage.url, url);
+    assert.equal(webPage.inLanguage, locale === 'en' ? 'en-US' : 'es-MX');
+    assert.match(webPage.description, locale === 'en' ? /live.*beta/ : /producción.*beta/);
+    for (const file of files) {
+      const image = resolveProjectImage(`clarisse/${file}.webp`, [640, 960, 1440])!;
+      assert.ok(image, file);
+      const tag = page.match(new RegExp(`<img[^>]+src="${image.src}"[^>]*>`))?.[0];
+      assert.ok(tag, file);
+      assert.ok(tag.includes(`width="${image.width}"`) && tag.includes(`height="${image.height}"`));
+      assert.ok(tag.includes('srcset=') && tag.includes('sizes='));
+      for (const width of [640, 960, 1440]) assert.ok(existsSync(`dist/projects/clarisse/${file}-${width}.webp`));
+    }
+    const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
+    assert.ok(index.includes('id="clarisse"') && index.includes(`href="/${prefix}/clarisse"`));
+    const collection = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph']
+      .find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
+    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'Clarisse' && entry.url === `https://hecsanchez.com/${prefix}/#clarisse`));
+    assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/clarisse`), false);
   }
 });
 

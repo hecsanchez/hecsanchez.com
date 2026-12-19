@@ -44,7 +44,11 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const smallText=await page.locator('body').evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el=>el.checkVisibility() && el.getAttribute('aria-hidden')!=='true' && !el.closest('astro-dev-toolbar') && el.childElementCount===0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<14).map(el=>({tag:el.tagName,text:el.textContent?.slice(0,50),size:getComputedStyle(el).fontSize})));
       expect(smallText).toEqual([]);
-      expect(await page.locator('[data-agency-portfolio]').count()).toBe(4);
+      expect(await page.locator('[data-agency-portfolio]').count()).toBe(5);
+      const clarisse = page.locator('[data-agency-portfolio="clarisse"]');
+      await expect(clarisse.locator('img')).toHaveAttribute('src', '/projects/clarisse/01-mesas-overview-iniciales-1440.webp');
+      await expect(clarisse.locator('img')).toHaveAttribute('srcset', /640w.*960w.*1440w.*2880w/);
+      await expect(clarisse.locator('figcaption')).toContainText(locale === 'en' ? 'Fictional seeded demo data' : 'Datos de demostración ficticios');
       const cardLayouts = await page.locator('[data-agency-portfolio]').evaluateAll(cards => cards.map(card => ({
         children: Array.from(card.children, child => child.tagName),
         figure: Array.from(card.querySelector('figure')!.children, child => child.tagName),
@@ -52,8 +56,8 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
         ratio: getComputedStyle(card.querySelector('img')!).aspectRatio,
         fit: getComputedStyle(card.querySelector('img')!).objectFit,
       })));
-      expect(cardLayouts).toEqual(Array(4).fill({ children: ['FIGURE', 'DIV'], figure: ['IMG', 'FIGCAPTION'], content: ['P', 'H3', 'P', 'SPAN'], ratio: '16 / 10', fit: 'contain' }));
-      await expect(page.locator('[data-agency-portfolio] figcaption')).toHaveCount(4);
+      expect(cardLayouts).toEqual(Array(5).fill({ children: ['FIGURE', 'DIV'], figure: ['IMG', 'FIGCAPTION'], content: ['P', 'H3', 'P', 'SPAN'], ratio: '16 / 10', fit: 'contain' }));
+      await expect(page.locator('[data-agency-portfolio] figcaption')).toHaveCount(5);
       const future = page.locator('.engine-future');
       await expect(future).toHaveAttribute('aria-disabled', 'true');
       await expect(future).toHaveAccessibleName(locale === 'en' ? 'Next cohort · next five companies' : 'Siguiente cohorte · siguientes cinco empresas');

@@ -21,7 +21,7 @@ template, related CTAs and the shared LÍA project data.
 ## Public evidence and owner content checklist
 
 `src/features/agencies/portfolio.ts` accounts for all ten supplied project groups.
-The four existing public case studies are The Woods CRM, LÍA, Beni and Estateflow.
+The five public case studies are The Woods CRM, LÍA, Beni, Estateflow and Clarisse.
 Their existing descriptions and statuses are reused. The owner confirms that
 LÍA is in production and serves real clients. Public proof copy describes its
 WhatsApp sales agent and existing CRM integration. Screenshot capture provenance
@@ -33,6 +33,11 @@ explicit unavailable wording, an `aria-disabled` container and a native disabled
 button. It has no selection link or keyboard target. Backend offer modes and
 form validation are unchanged.
 
+Clarisse uses the approved seat-planner lead from the current production code,
+captured with fictional seeded demo data. Its card caption and case-study intro
+disclose those capture conditions; the product itself is live and in beta. See
+`clarisse-portfolio.md` for the approved brief, image provenance and checks.
+
 Drafts (not rendered or linked as invented case studies):
 
 | Project | Still needed |
@@ -42,7 +47,6 @@ Drafts (not rendered or linked as invented case studies):
 | Nord | Purpose, role, functions, status and permission |
 | Lomas News backend | Actual backend deliverables and role; authorized sanitized evidence |
 | Convometry | Implemented WhatsApp analytics features, role, status and assets |
-| Clarisse | Purpose, role, functions, status and publication permission |
 
 No project-specific speed, ROI, adoption, sole ownership or exact AI method claim
 has been added. Existing HubSpot and Yepkey remain discoverable on Work.

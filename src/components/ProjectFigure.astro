@@ -13,13 +13,15 @@ interface Props {
 const { locale, image, variant = 'section' } = Astro.props;
 
 // Renders nothing until a real file exists in public/projects/ — no placeholders.
-const resolved = resolveProjectImage(image?.file);
+const resolved = resolveProjectImage(image?.file, image?.responsiveWidths);
 ---
 
 {resolved && image && (
   <figure class={variant === 'hero' ? 'mt-10' : 'mt-8'}>
     <img
       src={resolved.src}
+      srcset={resolved.srcset}
+      sizes={resolved.srcset ? '(min-width: 768px) 720px, calc(100vw - 48px)' : undefined}
       alt={image.alt[locale]}
       width={resolved.width}
       height={resolved.height}

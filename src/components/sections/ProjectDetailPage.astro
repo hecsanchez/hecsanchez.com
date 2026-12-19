@@ -72,7 +72,7 @@ const consultingFit = locale === 'es' && ['the-woods-crm', 'hubspot-lead-routing
   </section>
 ))}
 
-<section class="mx-auto max-w-3xl px-6 py-10">
+{project.stack.length > 0 && <section class="mx-auto max-w-3xl px-6 py-10">
   <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.builtWith}</h2>
   <ul class="mt-4 flex flex-wrap gap-2">
     {project.stack.map((item) => (
@@ -81,7 +81,7 @@ const consultingFit = locale === 'es' && ['the-woods-crm', 'hubspot-lead-routing
       </li>
     ))}
   </ul>
-</section>
+</section>}
 
 {related.length > 0 && (
   <section class="mx-auto max-w-3xl px-6 py-10">
