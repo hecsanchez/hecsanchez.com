@@ -35,11 +35,35 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       await expect(page.locator('main h1')).toHaveCount(1);
       await expect(page.locator('[data-current-price]')).toHaveText('$2,000 USD');
       await expect(page.locator('[data-current-terms]')).toContainText('$6,000');
+      await expect(page.locator('.engine-identity')).toContainText('Engineering Engine');
+      await expect(page.locator('.engine-lead')).toContainText(locale === 'en' ? 'My Engineering Engine' : 'Mi Engineering Engine');
+      await expect(page.locator('[data-agency-portfolio="lia"]')).toContainText(locale === 'en' ? 'in production and serving real clients' : 'en producción y atendiendo a clientes reales');
+      const funnel = await page.locator('[data-agency-page]').innerText();
+      expect(funnel).not.toMatch(/\u2013|\bhec[’']s\s+engineering\s+engine/i);
       await expect(page.locator('[data-open-eyebrow]')).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const smallText=await page.locator('body').evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el=>el.checkVisibility() && el.getAttribute('aria-hidden')!=='true' && !el.closest('astro-dev-toolbar') && el.childElementCount===0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<14).map(el=>({tag:el.tagName,text:el.textContent?.slice(0,50),size:getComputedStyle(el).fontSize})));
       expect(smallText).toEqual([]);
       expect(await page.locator('[data-agency-portfolio]').count()).toBe(4);
+      const cardLayouts = await page.locator('[data-agency-portfolio]').evaluateAll(cards => cards.map(card => ({
+        children: Array.from(card.children, child => child.tagName),
+        figure: Array.from(card.querySelector('figure')!.children, child => child.tagName),
+        content: Array.from(card.querySelector('.engine-project-content')!.children, child => child.tagName),
+        ratio: getComputedStyle(card.querySelector('img')!).aspectRatio,
+        fit: getComputedStyle(card.querySelector('img')!).objectFit,
+      })));
+      expect(cardLayouts).toEqual(Array(4).fill({ children: ['FIGURE', 'DIV'], figure: ['IMG', 'FIGCAPTION'], content: ['P', 'H3', 'P', 'SPAN'], ratio: '16 / 10', fit: 'contain' }));
+      await expect(page.locator('[data-agency-portfolio] figcaption')).toHaveCount(4);
+      const future = page.locator('.engine-future');
+      await expect(future).toHaveAttribute('aria-disabled', 'true');
+      await expect(future).toHaveAccessibleName(locale === 'en' ? 'Next cohort · next five companies' : 'Siguiente cohorte · siguientes cinco empresas');
+      await expect(future).toContainText(locale === 'en' ? 'Future pricing, not available yet.' : 'Precio futuro, aún no disponible.');
+      const disabledTier = future.getByRole('button');
+      await expect(disabledTier).toBeDisabled();
+      await disabledTier.evaluate(button => button.focus());
+      await expect(disabledTier).not.toBeFocused();
+      await expect(future.locator('a,input,select,[tabindex="0"]')).toHaveCount(0);
+      await expect(page.locator('.engine-hero [data-agency-apply]')).toHaveAttribute('href', '#apply');
       for (const image of await page.locator('img:visible').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(()=>image.evaluate(img=>(img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -111,7 +135,9 @@ test('approved standard mode uses the server-approved commitment throughout ackn
   await expect(page.locator('[data-current-terms]')).toContainText('4-month');
   await expect(page.locator('[data-terms-ack]')).toContainText('$4,000');
   await expect(page.locator('[data-terms-ack]')).toContainText('4-month');
-  await expect(page.locator('[data-standard-status]')).toContainText('Standard applications open');
+  await expect(page.locator('.engine-future')).toHaveAttribute('aria-disabled', 'true');
+  await expect(page.locator('[data-standard-status]')).toContainText('future pricing context only');
+  await expect(page.locator('[data-standard-status]')).not.toContainText('applications open');
   await fill(page); await page.getByRole('button',{name:'Submit application'}).click();
   await expect(page.locator('[data-application-success]')).toContainText('approved initial 4-month');
   await expect(page.locator('[data-application-success]')).not.toContainText('subject to approval');

@@ -12,14 +12,26 @@ remaining-count claim is published. The next cohort stays closed; its proposed
 three-month commitment is not accepted as an approved contract. No milestone
 guarantee is published. Applications never reserve capacity or authorize a charge.
 
+Public copy uses first-person ownership, “my Engineering Engine” / “mi Engineering
+Engine,” with the standalone offer name in headings and structured data. The
+copy describes the workflow directly and uses no en dashes. Copy regression
+checks cover the agency components, runtime messages, routes, notification
+template, related CTAs and the shared LÍA project data.
+
 ## Public evidence and owner content checklist
 
 `src/features/agencies/portfolio.ts` accounts for all ten supplied project groups.
 The four existing public case studies are The Woods CRM, LÍA, Beni and Estateflow.
-Their existing descriptions and statuses are reused. LÍA's real local application
-screenshot has approved fictional demonstration data and disconnected providers;
-see `lia-portfolio.md`. No new screenshot permission or project-specific AI
-history is inferred. Other case-study images are not copied to this landing page.
+Their existing descriptions and statuses are reused. The owner confirms that
+LÍA is in production and serves real clients. Public proof copy describes its
+WhatsApp sales agent and existing CRM integration. Screenshot capture provenance
+remains in `lia-portfolio.md`; captions describe the controls shown. At the
+owner’s request, each agency Work card reuses its approved local portfolio hero
+in the same image/figure/caption layout with a 16:10 frame. No project-specific
+AI history is inferred. The $4,000 tier is gray future pricing context, with
+explicit unavailable wording, an `aria-disabled` container and a native disabled
+button. It has no selection link or keyboard target. Backend offer modes and
+form validation are unchanged.
 
 Drafts (not rendered or linked as invented case studies):
 
@@ -214,3 +226,14 @@ dry-run bundle is 44.56 KiB / 11.74 KiB gzip. EN/ES screenshots at 375, 768 and
 1440px were generated and desktop/mobile layouts visually reviewed. The page
 font audit includes the shared navigation/footer, with 14px minimum visible text
 and only decorative aria-hidden step numbers excluded. `git diff --check` passes.
+
+Copy and presentation follow-up: 49/49 unit/API/SQLite tests pass, including
+first-person branding, no en dashes and LÍA production/booking assertions.
+Astro/TypeScript reports zero errors and warnings (13 existing hints). All ten
+isolated Vercel startup checks and both 54/56-page builds pass, with 8/8 artifact
+checks each. The full browser suite passes 34/34 after the pricing and image-card
+changes; after the final booking wording, all nine affected agency/LÍA browser
+tests pass again. Both locales were visually reviewed on mobile and desktop.
+The disabled tier’s text and button contrast ratios are 5.60:1 and 5.46:1. The
+Worker dry-run builds 44.57 KiB / 11.74 KiB gzip. No backend schema, offer terms
+or security logic changes are included. This follow-up has not been published.

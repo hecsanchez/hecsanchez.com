@@ -16,12 +16,12 @@ const labels = es ? {
 const options = es ? {
   role: ['Fundador/a o propietario/a', 'Operaciones o entregas', 'Líder técnico', 'Otro'],
   agencyType: ['Digital o marketing', 'Creatividad o diseño', 'Web o producto', 'CRM o automatización', 'Consultoría', 'Otra'],
-  startTimeline: ['Ahora o en 30 días', 'En 1–3 meses', 'Explorando'],
+  startTimeline: ['Ahora o en 30 días', 'En 1 a 3 meses', 'Estoy explorando opciones'],
   communicationPreference: ['La comunicación totalmente asíncrona nos funciona', 'Necesitamos reuniones recurrentes', 'Necesitamos llamadas con clientes finales', 'Necesitamos disponibilidad en vivo o guardias'],
 } : {
   role: ['Founder/Owner', 'Operations/Delivery Lead', 'Technical Lead', 'Other'],
   agencyType: ['Digital/Marketing', 'Creative/Design', 'Web/Product', 'CRM/Automation', 'Consultancy', 'Other'],
-  startTimeline: ['Now/Within 30 days', '1–3 months', 'Exploring'],
+  startTimeline: ['Now or within 30 days', '1 to 3 months', 'I’m exploring options'],
   communicationPreference: ['Entirely async works for us', 'Need recurring agency meetings', 'Need direct end-client calls', 'Need live/on-call availability'],
 };
 ---
@@ -64,5 +64,5 @@ const options = es ? {
     <label class="engine-check"><input type="checkbox" name="privacyAcknowledged" id="agency-privacyAcknowledged" required aria-describedby="error-privacyAcknowledged" /><span>{es ? 'Entiendo cómo se usará la información de mi solicitud para evaluarla y responderme.' : 'I understand how my application information will be used to evaluate and respond to this request.'} <a href={es ? '/es/privacidad/' : '/en/privacy/'}>{es ? 'Aviso de privacidad' : 'Privacy notice'}</a></span></label><p id="error-privacyAcknowledged" class="engine-error" hidden></p>
   </div>
   <button type="submit" class="engine-button" data-submit-application>{es ? 'Enviar solicitud' : 'Submit application'} <span aria-hidden="true">↗</span></button>
-  <p class="engine-small">{es ? 'Sin inscripción a marketing. Sin reserva de calendario.' : 'No marketing enrollment. No calendar booking.'} <a class="underline" href="mailto:hi@hecsanchez.com">hi@hecsanchez.com</a></p>
+  <p class="engine-small">{es ? 'Esta solicitud no te inscribe a correos de marketing ni agenda una llamada.' : 'This application does not sign you up for marketing emails or book a call.'} <a class="underline" href="mailto:hi@hecsanchez.com">hi@hecsanchez.com</a></p>
 </form>

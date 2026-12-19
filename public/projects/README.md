@@ -9,12 +9,12 @@ section's `image`). Current slots:
 
 | File | Where it shows |
 |---|---|
-| `lia/02-configuracion-proyecto.webp` | LÍA — project configuration hero, index preview and social image |
-| `lia/01-mapeo-crm.webp` | LÍA — CRM mapping |
-| `lia/03-campana-aprobacion.webp` | LÍA — campaign approval |
-| `lia/04-importacion-consentimiento.webp` | LÍA — explicit WhatsApp consent at import |
-| `lia/05-conocimiento-proyecto.webp` | LÍA — project knowledge |
-| `lia/06-inventario-unidades.webp` | LÍA — fictional unit inventory |
+| `lia/02-configuracion-proyecto.webp` | LÍA: project configuration hero, index preview and social image |
+| `lia/01-mapeo-crm.webp` | LÍA: CRM mapping |
+| `lia/03-campana-aprobacion.webp` | LÍA: campaign approval |
+| `lia/04-importacion-consentimiento.webp` | LÍA: explicit WhatsApp consent at import |
+| `lia/05-conocimiento-proyecto.webp` | LÍA: project knowledge |
+| `lia/06-inventario-unidades.webp` | LÍA: unit inventory |
 | `beni/hero.jpg` | Beni — full width, below the intro |
 | `beni/dashboard.png` | Beni — "What the owner sees" section |
 | `estateflow/hero.png` | Estateflow — full width, below the intro |
@@ -43,6 +43,5 @@ account before committing it.
 The Yepkey captures show the public site, not a private console or a live login.
 See [capture provenance and verification](../../yepkey-portfolio.md).
 
-The LÍA images show the real application running locally with synthetic demo
-data and disconnected providers. They contain no production account or customer
-data. See [capture provenance and verification](../../lia-portfolio.md).
+LÍA is in production and serves real clients. These images show its configuration
+and operating controls. See [capture provenance and verification](../../lia-portfolio.md).

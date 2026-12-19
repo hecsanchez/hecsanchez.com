@@ -30,12 +30,12 @@ body:has([data-agency-page]) :is(footer h2, header .text-xs) { font-size: .875re
 .engine-benefits li { display: flex; gap: 1.25rem; padding: 1.25rem 0; border-bottom: 1px solid var(--color-border); }
 .engine-benefits span { color: var(--color-accent); font-size: .75rem; padding-top: .25rem; }
 .engine-intro { max-width: 760px; }
-.engine-proof-image { margin-top: 2.5rem; }
-.engine-proof-image img { width: 100%; border: 1px solid var(--color-border); border-radius: .75rem; }
-.engine-proof-image figcaption { font-size: .875rem; line-height: 1.6; color: var(--engine-muted); margin-top: .75rem; }
 .engine-work-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; margin-top: 2.5rem; }
-.engine-project { padding: 2rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-bg-soft); display: flex; flex-direction: column; }
+.engine-project { overflow: hidden; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-bg-soft); display: flex; flex-direction: column; }
 .engine-project:hover { border-color: var(--color-accent); }
+.engine-project-image img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: contain; background: var(--color-bg); border-bottom: 1px solid var(--color-border); }
+.engine-project-image figcaption { padding: 1.25rem 2rem 0; font-size: .875rem; line-height: 1.6; color: var(--engine-muted); }
+.engine-project-content { display: flex; flex-direction: column; flex: 1; padding: 1.5rem 2rem 2rem; }
 .engine-project p { font-size: 1rem; }
 .engine-project .engine-kicker { color: var(--color-fg-muted); }
 .engine-case-link { font-size: .875rem; color: var(--color-accent); margin-top: auto; padding-top: 1.5rem; }
@@ -60,6 +60,9 @@ body:has([data-agency-page]) :is(footer h2, header .text-xs) { font-size: .875re
 .engine .engine-price { font-family: var(--font-serif); font-size: 3rem; color: var(--color-fg); }
 .engine-price span { font-family: var(--font-sans); font-size: .875rem; }
 .engine-price-card p { font-size: 1rem; }
+.engine-future { background: #eeecee; border-color: #b7b1b7; color: #625b62; }
+.engine .engine-future p { color: #625b62; }
+.engine-unavailable-button { margin-top: 1.5rem; min-height: 48px; padding: .75rem 1.25rem; border: 1px solid #aaa1aa; border-radius: 999px; background: #d8d3d8; color: #554e55; font-size: .875rem; cursor: not-allowed; }
 .engine-inclusions { margin-top: 3rem; }
 .engine-inclusions ul { margin-top: 1rem; }
 .engine-inclusions li { padding: .65rem 0 .65rem 1.25rem; position: relative; color: var(--engine-muted); font-size: .95rem; }
@@ -103,7 +106,9 @@ body:has([data-agency-page]) :is(footer h2, header .text-xs) { font-size: .875re
   .engine-workflow p { margin-top: .5rem; }
   .engine-founder { grid-template-columns: 1fr; gap: 2rem; }
   .engine-founder img { width: 120px; height: 120px; }
-  .engine-price-card,.engine-project { padding: 1.5rem; }
+  .engine-price-card { padding: 1.5rem; }
+  .engine-project-image figcaption { padding-inline: 1.5rem; }
+  .engine-project-content { padding: 1.5rem; }
 }
 @media(max-width: 399px) { .engine-capabilities { grid-template-columns: 1fr; } }
 @media(prefers-reduced-motion: reduce) { .engine *, .engine *::before { scroll-behavior: auto !important; transition: none !important; } }

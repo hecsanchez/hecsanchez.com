@@ -54,38 +54,38 @@ export const projects: Project[] = [
     title: { en: 'LÍA', es: 'LÍA' },
     category: { en: 'Product · AI sales agent', es: 'Producto · Agente comercial de IA' },
     cardDescription: {
-      en: 'An AI sales agent for real-estate developers: WhatsApp replies, qualification, visit booking and human handoff, connected to the existing CRM.',
-      es: 'Un agente comercial de IA para desarrolladores inmobiliarios: atención por WhatsApp, calificación, agenda de visitas y entrega al asesor, conectado al CRM existente.',
+      en: 'An AI sales agent for real-estate developers, in production and serving real clients. It handles WhatsApp enquiries and visit booking, connected to the team’s CRM.',
+      es: 'Un agente comercial de IA para desarrolladores inmobiliarios, en producción y atendiendo a clientes reales. Atiende por WhatsApp y agenda visitas, conectado al CRM del equipo.',
     },
     body: {
-      en: 'As LÍA’s founder and lead for product and engineering, I lead its product direction, architecture and implementation: an AI agent that handles prospects over WhatsApp and works inside the sales team’s existing CRM.',
-      es: 'Como fundador y responsable de producto e ingeniería, lidero la dirección de producto, la arquitectura y la implementación de LÍA: un agente de IA que atiende prospectos por WhatsApp y trabaja dentro del CRM que el equipo comercial ya utiliza.',
+      en: 'I founded LÍA and lead its product and engineering. It is in production, serving real clients: the agent responds to prospects over WhatsApp, qualifies them and books visits while the sales team keeps working in its existing CRM.',
+      es: 'Fundé LÍA y dirijo su producto e ingeniería. Está en producción y atiende a clientes reales: el agente responde a prospectos por WhatsApp, los califica y agenda visitas mientras el equipo comercial sigue trabajando en su CRM.',
     },
     featured: false,
     draft: false,
     intro: [
       {
-        en: 'LÍA is an AI sales agent for real-estate developers. It responds to prospects over WhatsApp, qualifies them against configurable criteria, books site visits and hands the conversation to a human advisor when appropriate. The team continues working in its existing CRM.',
-        es: 'LÍA es un agente comercial de inteligencia artificial para desarrolladores inmobiliarios. Responde a los prospectos por WhatsApp, los califica según criterios configurables, agenda visitas y entrega la conversación a un asesor humano cuando corresponde. El equipo sigue trabajando en su CRM existente.',
+        en: 'LÍA is an AI sales agent for real-estate developers. It is in production and serves real clients. It responds to prospects over WhatsApp, qualifies them against configurable criteria, books site visits and hands the conversation to a human advisor when appropriate. The team continues working in its existing CRM.',
+        es: 'LÍA es un agente comercial de inteligencia artificial para desarrolladores inmobiliarios. Está en producción y atiende a clientes reales. Responde a los prospectos por WhatsApp, los califica según criterios configurables, agenda visitas y entrega la conversación a un asesor humano cuando corresponde. El equipo sigue trabajando en su CRM existente.',
       },
       {
         en: 'I am the founder and lead for product and engineering, responsible for product direction, architecture and implementation. The work connects the conversation to project knowledge, lead state and CRM operations, with explicit rules for human intervention and outbound contact.',
         es: 'Soy el fundador y responsable de producto e ingeniería: lidero la dirección de producto, la arquitectura y la implementación. El trabajo conecta la conversación con el conocimiento del proyecto, el estado del prospecto y las operaciones del CRM, con reglas explícitas para la intervención humana y el contacto saliente.',
       },
       {
-        en: 'The screenshots show a local demonstration with fictional project data. They illustrate configuration and operating controls.',
-        es: 'Las capturas muestran una demostración local con datos ficticios de un proyecto. Ilustran la configuración y los controles de operación.',
+        en: 'The screens below show how the team configures each development, maps CRM fields and reviews outbound campaigns.',
+        es: 'Las pantallas muestran cómo el equipo configura cada desarrollo, mapea campos del CRM y revisa las campañas salientes.',
       },
     ],
     hero: {
       file: 'lia/02-configuracion-proyecto.webp',
       alt: {
-        en: 'LÍA fictional project configuration with identity, location, selling points and permitted claims',
-        es: 'Configuración de un proyecto ficticio de LÍA con identidad, ubicación, argumentos de venta y afirmaciones permitidas',
+        en: 'LÍA project configuration with identity, location, selling points and permitted claims',
+        es: 'Configuración de un proyecto de LÍA con identidad, ubicación, argumentos de venta y afirmaciones permitidas',
       },
       caption: {
-        en: 'Project configuration. Local demonstration with fictional data.',
-        es: 'Configuración del proyecto. Demostración local con datos ficticios.',
+        en: 'Project details and the claims the agent is allowed to make.',
+        es: 'Información del proyecto y afirmaciones que el agente tiene permitido usar.',
       },
     },
     sections: [
@@ -108,8 +108,8 @@ export const projects: Project[] = [
         ],
         image: {
           file: 'lia/01-mapeo-crm.webp',
-          alt: { en: 'LÍA CRM mapping editor with demonstration project, owner and qualification fields', es: 'Editor de mapeo de CRM de LÍA con campos de proyecto, responsable y calificación de demostración' },
-          caption: { en: 'CRM mapping using fictional demonstration data.', es: 'Mapeo del CRM con datos ficticios de demostración.' },
+          alt: { en: 'LÍA CRM mapping editor with project, owner and qualification fields', es: 'Editor de mapeo de CRM de LÍA con campos de proyecto, responsable y calificación' },
+          caption: { en: 'Field mapping connects the agent’s information to the CRM.', es: 'El mapeo de campos conecta la información del agente con el CRM.' },
         },
       },
       {
@@ -122,17 +122,17 @@ export const projects: Project[] = [
         ],
       },
       {
-        title: { en: 'Two people approve an outbound campaign', es: 'Dos personas aprueban una campaña saliente' },
+        title: { en: 'Booking a site visit', es: 'Agendar una visita' },
         body: [
           {
-            en: 'Outbound campaigns require two-person approval. That requirement is part of the campaign workflow: the decision to contact prospects has an explicit human approval step.',
-            es: 'Las campañas salientes requieren la aprobación de dos personas. Ese requisito forma parte del flujo de campaña: la decisión de contactar prospectos pasa por una aprobación humana explícita.',
+            en: 'LÍA reads real availability and books the visit through HubSpot Meetings, Calendly, or Cal.com, inside the same WhatsApp conversation. A meeting is recorded only after the calendar confirms it.',
+            es: 'LÍA consulta la disponibilidad real y agenda la visita mediante HubSpot Meetings, Calendly o Cal.com, dentro de la misma conversación de WhatsApp. Una cita solo queda registrada cuando el calendario la confirma.',
           },
         ],
         image: {
           file: 'lia/03-campana-aprobacion.webp',
-          alt: { en: 'LÍA visit campaign awaiting approval, with review controls and WhatsApp disconnected', es: 'Campaña de visitas de LÍA pendiente de aprobación, con controles de revisión y WhatsApp desconectado' },
-          caption: { en: 'Campaign approval. Local demonstration with fictional data.', es: 'Aprobación de campaña. Demostración local con datos ficticios.' },
+          alt: { en: 'LÍA visit campaign awaiting approval, with review controls', es: 'Campaña de visitas de LÍA pendiente de aprobación, con controles de revisión' },
+          caption: { en: 'Visit campaign settings and review controls.', es: 'Configuración de la campaña de visitas y controles de revisión.' },
         },
       },
       {
@@ -146,7 +146,7 @@ export const projects: Project[] = [
         image: {
           file: 'lia/04-importacion-consentimiento.webp',
           alt: { en: 'LÍA contact import with a WhatsApp consent column and permission evidence', es: 'Importación de contactos de LÍA con columna de consentimiento de WhatsApp y evidencia del permiso' },
-          caption: { en: 'Consent-aware contact import using fictional data.', es: 'Importación de contactos con consentimiento y datos ficticios.' },
+          caption: { en: 'Contact import records WhatsApp consent and its supporting evidence.', es: 'La importación registra el consentimiento para WhatsApp y su evidencia.' },
         },
       },
       {
@@ -159,8 +159,8 @@ export const projects: Project[] = [
         ],
         image: {
           file: 'lia/05-conocimiento-proyecto.webp',
-          alt: { en: 'LÍA demonstration project documents with published versions and a document awaiting review', es: 'Documentos del proyecto de demostración de LÍA con versiones publicadas y un documento pendiente de revisión' },
-          caption: { en: 'Project knowledge using fictional demonstration data.', es: 'Conocimiento del proyecto con datos ficticios de demostración.' },
+          alt: { en: 'LÍA project documents with published versions and a document awaiting review', es: 'Documentos del proyecto de LÍA con versiones publicadas y un documento pendiente de revisión' },
+          caption: { en: 'Published documents and pending reviews in the project’s knowledge base.', es: 'Documentos publicados y revisiones pendientes en la base de conocimiento del proyecto.' },
         },
       },
       {
@@ -173,8 +173,8 @@ export const projects: Project[] = [
         ],
         image: {
           file: 'lia/06-inventario-unidades.webp',
-          alt: { en: 'LÍA fictional unit inventory with floor area, price, availability and verification status', es: 'Inventario de unidades ficticias de LÍA con superficie, precio, disponibilidad y estado de verificación' },
-          caption: { en: 'Unit inventory. All prices and availability shown are fictional.', es: 'Inventario de unidades. Los precios y la disponibilidad mostrados son ficticios.' },
+          alt: { en: 'LÍA unit inventory with floor area, price, availability and verification status', es: 'Inventario de unidades de LÍA con superficie, precio, disponibilidad y estado de verificación' },
+          caption: { en: 'The agent can consult unit prices and availability from the project inventory.', es: 'El agente puede consultar precios y disponibilidad en el inventario del proyecto.' },
         },
       },
       {

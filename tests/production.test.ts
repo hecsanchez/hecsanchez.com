@@ -27,6 +27,17 @@ test('agency pages preserve commercial invariants, approved proof and reciprocal
     assert.ok(html.includes('https://arxiv.org/abs/2603.16021'));
     assert.ok(html.includes('data-agency-form'));
     assert.ok(html.includes('mailto:hi@hecsanchez.com'));
+    assert.doesNotMatch(html, /\u2013|\bhec(?:\s+s[aá]nchez)?(?:[’']|&#39;|&#x27;)s\s+engineering\s+engine/i);
+    assert.ok(html.includes(route.startsWith('en') ? 'My Engineering Engine' : 'Mi Engineering Engine'));
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const service = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage').mainEntity;
+    assert.equal(service.name, 'Engineering Engine');
+    assert.ok(html.includes('class="engine-price-card engine-future" aria-disabled="true"'));
+    assert.ok(html.includes('class="engine-unavailable-button" disabled'));
+    assert.equal((html.match(/class="engine-project-image"/g) ?? []).length, 4);
+    for (const path of ['the-woods-crm/hero.png', 'lia/02-configuracion-proyecto.webp', 'beni/hero.jpg', 'estateflow/hero.png']) {
+      assert.ok(html.includes(`/projects/${path}`), path);
+    }
     assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html),false);
     assert.ok(readFileSync('dist/sitemap-0.xml','utf8').includes(`/${route}/`));
   }
@@ -104,6 +115,8 @@ test('LÍA builds both public case studies with reciprocal metadata, six measure
     assert.equal(webPage.url, url);
     assert.equal(webPage.inLanguage, locale === 'es' ? 'es-MX' : 'en-US');
     assert.ok(webPage.name.includes('LÍA'));
+    assert.match(webPage.description, locale === 'en' ? /in production.*real clients/ : /en producción.*clientes reales/);
+    assert.doesNotMatch(page, /\u2013|fictional|fictitious|fictici[oa]s?|demostraci[oó]n|local demonstration|prototyp[eo]|prototipo/i);
     for (const file of files) {
       const image = resolveProjectImage(`lia/${file}.webp`);
       assert.ok(image, file);

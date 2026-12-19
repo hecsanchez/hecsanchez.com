@@ -86,7 +86,7 @@ export async function drainAgencyNotifications(env: Env, now = Date.now(), send:
           subject: row.audience === 'owner' ? 'Engineering Engine application received' : 'Your Engineering Engine request',
           // Plain text only. No public URLs containing application data.
           text: row.audience === 'owner' ? `Application ${row.application_id}\n${fields.agencyName}\n${fields.fullName} <${fields.email}>\n${fields.agencyWebsite}\n${terms}\nFlags: ${row.flags_json}\nRetrieve the full application through the protected D1 owner workflow.`
-            : `Thanks — I've received your ${offer.mode === 'waitlist' ? 'waitlist request' : 'application'}. I'll review it and contact you by email.\n\n${terms}\nOne active engineering request at a time. Asynchronous delivery.\nSubmitting this form does not reserve a partnership, start a subscription or authorize a charge.\n\nHec Sánchez\nhi@hecsanchez.com`,
+            : `Thanks, I've received your ${offer.mode === 'waitlist' ? 'waitlist request' : 'application'}. I'll review it and contact you by email.\n\n${terms}\nI work on one active engineering request at a time, with asynchronous delivery.\nSubmitting this form does not reserve a partnership, start a subscription or authorize a charge.\n\nHec Sánchez\nhi@hecsanchez.com`,
         }),
       });
       sent = response.ok;

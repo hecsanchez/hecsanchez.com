@@ -4,12 +4,14 @@ import { agencyCopy } from '../../features/agencies/content';
 import { agencyPublicWork } from '../../features/agencies/portfolio';
 import AgencyApplication from '../agencies/AgencyApplication.astro';
 import ArrowLink from '../ArrowLink.astro';
+import { resolveProjectImage } from '../../lib/projectImages';
 import '../../styles/agencies.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const c = agencyCopy[locale];
 const dict = t(locale);
 const es = locale === 'es';
+const work = agencyPublicWork.map(project => ({ project, image: resolveProjectImage(project.hero?.file) }));
 ---
 <div class="engine" data-agency-page data-locale={locale}>
   <section class="engine-section engine-hero">
@@ -42,13 +44,13 @@ const es = locale === 'es';
   <section id="work" class="engine-section">
     <p class="engine-kicker">02 / {es ? 'Trabajo real' : 'Selected work'}</p>
     <h2>{c.workTitle}</h2><p class="engine-intro">{c.workBody}</p>
-    <figure class="engine-proof-image">
-      <img src="/projects/lia/02-configuracion-proyecto.webp" alt={es ? 'Configuración de proyecto en la aplicación real de LÍA con datos ficticios' : 'Project configuration in the real LÍA application with fictional data'} width="1920" height="1200" loading="lazy" decoding="async" />
-      <figcaption>{es ? 'LÍA · Aplicación real en entorno local, con datos de demostración ficticios y proveedores desconectados.' : 'LÍA · Real application in a local environment, with fictional demonstration data and disconnected providers.'}</figcaption>
-    </figure>
-    <div class="engine-work-grid">{agencyPublicWork.map((project) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
-      <p class="engine-kicker">{project.category[locale]}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>
-      <span class="engine-case-link">{es ? 'Leer el proyecto' : 'Read the case study'} <span aria-hidden="true">↗</span></span>
+    <div class="engine-work-grid">{work.map(({ project, image }) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
+      {image && project.hero && <figure class="engine-project-image">
+        <img src={image.src} alt={project.hero.alt[locale]} width={image.width} height={image.height} loading="lazy" decoding="async" />
+        <figcaption>{project.hero.caption?.[locale] ?? project.hero.alt[locale]}</figcaption>
+      </figure>}
+      <div class="engine-project-content"><p class="engine-kicker">{project.category[locale]}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>
+      <span class="engine-case-link">{es ? 'Leer el proyecto' : 'Read the case study'} <span aria-hidden="true">↗</span></span></div>
     </a>)}</div>
     <p class="mt-7"><ArrowLink href={dict.routes.projects}>{c.allWork}</ArrowLink></p>
   </section>
@@ -70,7 +72,7 @@ const es = locale === 'es';
     <p class="engine-kicker">05 / {es ? 'La colaboración' : 'The partnership'}</p><h2>{c.pricingTitle}</h2>
     <div class="engine-pricing-grid">
       <article class="engine-price-card engine-founding"><h3>{c.firstFive}</h3><p class="engine-price">$2,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{c.initialTotal}</p><p>{c.foundingRetention}</p><p class="engine-small" data-offer-status>{es ? 'El estado de solicitudes se confirma en el formulario.' : 'Application status is confirmed in the form below.'}</p></article>
-      <article class="engine-price-card"><h3>{c.nextFive}</h3><p class="engine-price">$4,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{es ? 'Tarifa estándar de la siguiente cohorte.' : 'The future standard partnership rate.'}</p><p data-standard-status>{c.standardStatus}</p></article>
+      <article class="engine-price-card engine-future" aria-disabled="true" aria-labelledby="future-pricing-title" aria-describedby="future-pricing-status"><h3 id="future-pricing-title">{c.nextFive}</h3><p class="engine-price">$4,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{es ? 'Precio futuro, aún no disponible.' : 'Future pricing, not available yet.'}</p><p id="future-pricing-status" data-standard-status>{c.standardStatus}</p><button type="button" class="engine-unavailable-button" disabled aria-label={es ? 'No disponible: tarifa de $4,000 USD/mes' : 'Not available: $4,000 USD/month tier'}>{es ? 'No disponible' : 'Not available'}</button></article>
     </div>
     <p class="engine-callout">{c.permanent}</p>
     <div class="engine-split engine-inclusions"><div><h3>{c.includedTitle}</h3><ul>{c.included.map(item => <li>{item}</li>)}</ul></div><div><h3>{c.excludedTitle}</h3><ul>{c.excluded.map(item => <li>{item}</li>)}</ul></div></div>

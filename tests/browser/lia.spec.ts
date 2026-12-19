@@ -23,6 +23,9 @@ for (const [locale, prefix, alternate] of [
       const response = await page.goto(`${prefix}/${slug}/`);
       expect(response?.status()).toBe(200);
       await expect(page.locator('main h1')).toHaveText('LÍA');
+      await expect(page.locator('main')).toContainText(locale === 'en' ? 'in production and serves real clients' : 'en producción y atiende a clientes reales');
+      const publicCopy = `${await page.locator('main').innerText()} ${await page.locator('meta[name="description"]').getAttribute('content')}`;
+      expect(publicCopy).not.toMatch(/\u2013|\blocal\b|\bdemo(?:nstration)?\b|fictional|fictitious|fictici[oa]s?|demostraci[oó]n|prototyp[eo]|prototipo/i);
       await expect(page.locator('html')).toHaveAttribute('lang', locale === 'es' ? 'es-MX' : 'en-US');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/${slug}/`);
       await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}/${slug}/`);
@@ -63,6 +66,7 @@ for (const [locale, prefix, alternate] of [
     await page.goto(`${prefix}/`);
     const entry = page.locator(`#${slug}`);
     await expect(entry.locator('h2 a')).toHaveText('LÍA');
+    await expect(entry).toContainText(locale === 'en' ? 'in production, serving real clients' : 'en producción y atiende a clientes reales');
     await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/${slug}`);
     await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/${imageFiles[0]}`);
     await entry.locator('h2 a').click();

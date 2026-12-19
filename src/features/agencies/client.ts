@@ -37,7 +37,7 @@ export function initializeAgencyPage() {
     unavailable.hidden = next.mode !== 'paused';
     setText('[data-unavailable-message]', next.mode === 'paused' ? (es ? 'Las solicitudes están pausadas. Puedes escribir a' : 'Applications are paused. You can email') : (es ? 'El formulario no está disponible en este momento. Puedes escribir a' : 'The application form is unavailable right now. You can email'));
     const cta = active ? (es ? 'Solicitar una colaboración' : 'Apply for a partnership') : next.mode === 'waitlist'
-      ? (es ? 'Lista de espera — $4,000 USD/mes' : 'Join the waitlist — $4,000/month') : (es ? 'Consultar por correo' : 'Enquire by email');
+      ? (es ? 'Lista de espera: $4,000 USD/mes' : 'Join the waitlist: $4,000/month') : (es ? 'Consultar por correo' : 'Enquire by email');
     setText('[data-agency-apply]', `${cta} ↗`);
     setText('[data-offer-status]', founding ? (es ? 'Solicitudes fundadoras abiertas; aceptación sujeta a revisión.' : 'Founding applications open; acceptance subject to review.') : (es ? 'La admisión fundadora no está abierta.' : 'Founding intake is not open.'));
     const foundingTerms = es ? 'Compromiso inicial de 3 meses · $6,000 USD en total · Pago mensual por adelantado · Entrega asíncrona' : 'Initial 3-month commitment · $6,000 total · Billed monthly in advance · Asynchronous delivery';
@@ -49,7 +49,6 @@ export function initializeAgencyPage() {
       setText('[data-apply-body]', es ? 'La tarifa de la siguiente cohorte es $4,000 USD/mes. La apertura requiere revisión de capacidad y aprobación. Responderé por correo.' : 'The next cohort rate is $4,000 USD/month. Opening requires capacity review and approval. I’ll respond by email.');
       if (next.mode === 'standard') {
         setText('[data-apply-body]', es ? 'Cuéntame sobre tu agencia, sus necesidades y cómo entregan proyectos técnicos. Revisaré tu solicitud y responderé por correo.' : 'Tell me about your agency, the work you need and how you deliver technical projects. I’ll review your application and respond by email.');
-        setText('[data-standard-status]', es ? `Solicitudes estándar abiertas, sujetas a revisión. Compromiso inicial aprobado de ${next.initialMonths} meses; pago mensual por adelantado.` : `Standard applications open, subject to review. Approved initial ${next.initialMonths}-month commitment; billed monthly in advance.`);
       }
       setText('[data-application-price]', next.mode === 'standard' ? (es ? `$4,000 USD/mes; compromiso inicial de ${next.initialMonths} meses aprobado. Una solicitud activa a la vez; entrega asíncrona.` : `$4,000 USD/month; approved initial ${next.initialMonths}-month commitment. One active request at a time; asynchronous delivery.`) : (es ? '$4,000 USD/mes para la siguiente cohorte. Compromiso de 3 meses propuesto, sujeto a aprobación antes de abrir. La lista de espera no ofrece la tarifa fundadora de $2,000.' : '$4,000 USD/month for the next cohort. A three-month commitment is proposed, subject to approval before opening. The waitlist does not offer the $2,000 founding discount.'));
     } else {
@@ -120,7 +119,7 @@ export function initializeAgencyPage() {
         throw new Error();
       }
       form.hidden = true; success.hidden = false;
-      success.textContent = (es ? 'Gracias — recibí tu solicitud. La revisaré y te contactaré por correo. Enviar este formulario no reserva una colaboración ni inicia una suscripción. ' : 'Thanks — I’ve received your application. I’ll review it and contact you by email. Submitting this form does not reserve a partnership or start a subscription. ')
+      success.textContent = (es ? 'Gracias, recibí tu solicitud. La revisaré y te contactaré por correo. Enviar este formulario no reserva una colaboración ni inicia una suscripción. ' : 'Thanks, I’ve received your application. I’ll review it and contact you by email. Submitting this form does not reserve a partnership or start a subscription. ')
         + (result.mode === 'founding' ? (es ? 'Tarifa fundadora: $2,000 USD/mes, tres meses iniciales, $6,000 en total. Las siguientes cinco pagarán $4,000 USD/mes. La tarifa fundadora se conserva con suscripción continua y vence permanentemente al cancelar.' : 'Founding rate: $2,000 USD/month, initial three months, $6,000 total. The next five partnerships will be $4,000/month. Founding pricing is retained while continuously subscribed and expires permanently on cancellation.')
           : result.mode === 'standard' ? (es ? `Tarifa estándar: $4,000 USD/mes, compromiso inicial aprobado de ${offer.initialMonths} meses, pago mensual por adelantado. Una solicitud activa a la vez; entrega asíncrona.` : `Standard rate: $4,000 USD/month, approved initial ${offer.initialMonths}-month commitment, billed monthly in advance. One active request at a time; asynchronous delivery.`)
           : (es ? 'Siguiente cohorte: $4,000 USD/mes; apertura y compromiso sujetos a aprobación.' : 'Next cohort: $4,000 USD/month; opening and commitment subject to approval.'));
@@ -129,7 +128,7 @@ export function initializeAgencyPage() {
       retryKey = null; retryDigest = null; success.focus();
     } catch (error) {
       summary.textContent = error instanceof Error && error.message && error.name === 'Error' ? error.message : '';
-      if (!summary.textContent) summary.textContent = es ? 'No pudimos confirmar el envío. Conservamos tus datos en este formulario para reintentar. También puedes escribir a hi@hecsanchez.com; no se envió un correo alternativo automáticamente.' : 'We couldn’t confirm submission. Your entries remain in this form for retry. You can also email hi@hecsanchez.com; no fallback email was sent automatically.';
+      if (!summary.textContent) summary.textContent = es ? 'No pude confirmar el envío. Tus datos siguen en el formulario para que puedas reintentar. También puedes escribirme a hi@hecsanchez.com. El formulario no envió un correo por separado.' : 'I couldn’t confirm submission. Your entries are still in the form so you can try again. You can also email me at hi@hecsanchez.com. The form did not send a separate email.';
       summary.hidden = false; summary.focus(); event('agency_application_error');
     } finally { submitting = false; submit.disabled = false; submit.textContent = offer?.mode === 'waitlist' ? (es ? 'Unirme a la lista de espera' : 'Join the waitlist') : (es ? 'Enviar solicitud' : 'Submit application'); }
   });

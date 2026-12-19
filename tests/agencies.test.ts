@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync, readdirSync } from 'node:fs';
+import { agencyCopy } from '../src/features/agencies/content.ts';
+import { getProject } from '../src/data/projects.ts';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { SQLite } from './helpers/sqlite-d1.ts';
 import { handle } from '../workers/signups/src/index.ts';
@@ -8,6 +11,48 @@ import { publicOffer, AGENCY_PRIVACY_VERSION, AGENCY_TERMS_VERSION, type OfferRe
 import { parseAgencyApplication } from '../src/features/agencies/contracts.ts';
 import type { Env } from '../workers/signups/src/types.ts';
 import handler, { assertAgencyOrigin } from '../api/agency-applications.ts';
+
+test('agency copy uses first-person ownership without en dashes or third-person possessives', () => {
+  const files = [
+    ...readdirSync('src/features/agencies').map(name => `src/features/agencies/${name}`),
+    'src/components/agencies/AgencyApplication.astro', 'src/components/sections/AgenciesPage.astro',
+    'src/pages/en/for-agencies.astro', 'src/pages/es/para-agencias.astro',
+    'workers/signups/src/agencies.ts', 'engineering-engine.md',
+  ];
+  const thirdPerson = /\bhec(?:tor)?(?:\s+s[aá]nchez)?[’']s\s+engineering\s+engine|engineering\s+engine\s+de\s+hec(?:tor)?/i;
+  for (const file of files) {
+    const source = readFileSync(file, 'utf8');
+    assert.doesNotMatch(source, /\u2013/, file);
+    assert.doesNotMatch(source, thirdPerson, file);
+  }
+  for (const locale of ['en', 'es'] as const) {
+    const copy = agencyCopy[locale];
+    assert.equal(copy.label, 'Engineering Engine');
+    assert.match(copy.intro, locale === 'en' ? /My Engineering Engine/ : /Mi Engineering Engine/);
+    const related = JSON.parse(readFileSync(`src/i18n/${locale}.json`, 'utf8'));
+    const publicCopy = JSON.stringify({ cta: related.cta, home: related.home.agenciesBody, routing: related.howIWork.routeBody, lia: getProject('lia') });
+    assert.doesNotMatch(publicCopy, /\u2013/);
+    assert.doesNotMatch(publicCopy, thirdPerson);
+  }
+});
+
+test('LÍA copy consistently describes a production system serving real clients', () => {
+  const lia = getProject('lia');
+  for (const locale of ['en', 'es'] as const) {
+    const status = locale === 'en' ? /in production.*real clients/ : /en producción.*clientes reales/;
+    assert.match(lia.cardDescription[locale], status);
+    assert.match(lia.body[locale], status);
+    assert.match(lia.intro[0][locale], status);
+  }
+  assert.doesNotMatch(JSON.stringify(lia), /\blocal\b|\bdemo(?:nstration)?\b|fictional|fictitious|fictici[oa]s?|demostraci[oó]n|prototyp[eo]|prototipo/i);
+  assert.doesNotMatch(JSON.stringify(lia), /two[- ](?:people|person).*approv|dos personas.*apr[ou]eb|aprobaci[oó]n de dos personas/i);
+  const booking = lia.sections.find(section => section.title.en === 'Booking a site visit')!;
+  assert.match(booking.body[0].en, /HubSpot Meetings, Calendly, or Cal\.com/);
+  assert.match(booking.body[0].es, /HubSpot Meetings, Calendly o Cal\.com/);
+  assert.match(booking.body[0].en, /only after the calendar confirms it/);
+  assert.match(booking.body[0].es, /solo queda registrada cuando el calendario la confirma/);
+  assert.doesNotMatch(JSON.stringify(booking), /\biCal\b|Google Calendar|HighLevel/i);
+});
 
 const record: OfferRecord = { mode: 'founding', founding_granted: 0, active_partners: 0, active_standard_partners: 0, standard_approved: 0, standard_months: null, revision: AGENCY_TERMS_VERSION };
 const offer = publicOffer(record);
