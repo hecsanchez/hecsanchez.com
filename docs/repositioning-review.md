@@ -58,6 +58,8 @@ git diff --check
 
 Final results: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 52 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 14 artifact assertions pass in each of the three build modes; and all 43 browser tests pass. The final verification ran build and browser steps sequentially to avoid development-module cache interference.
 
+The repository's Node engine is pinned to `24.x`, matching the Vercel project and the function packaging smoke tests. The previous open-ended `>=22` range allowed the preview builder to choose Node 26 despite the project's Node 24 setting. No dependency version or production project setting was changed.
+
 Build verification exercises draft, preview and published configurations. It checks every starting route, all 14 launch URLs, reciprocal EN/ES/x-default metadata, consistent www canonicals, sitemap membership, every generated internal link and fragment, protected content sources, hidden unconfirmed inputs, the root choice and the newsletter's index placement. The published sitemap contains 70 URLs; the safe preview has 69 indexable URLs because the kit remains a draft there.
 
 Browser checks cover agency application validation/retries/modes, newsletter index and article submissions/retries, kit request/download/profile behavior, corrected Clarisse and Beni copy, project navigation, keyboard focus, reduced motion, Industries menus, and all 26 new or edited bilingual pages at 360 px. Existing responsive cases also cover 320, 375, 390, 768 and 1440 px. New-page console, overflow, 14 px visible-text and automated WCAG 2.2 AA checks are included. Calendar interactions are not submitted.
