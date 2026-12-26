@@ -1,0 +1,65 @@
+# Company repositioning review
+
+The company path now starts with systems and AI for companies in Puebla and Querétaro. English and Spanish ship together for the seven launch page pairs. Existing URLs remain in place.
+
+## Scope
+
+- Reused the existing typography, colors, spacing, cards, links, FAQ and contact components.
+- Replaced the header with Services, Industries, Custom systems, Work, About, booking and the matching language switch. Added the five footer columns from the PRD.
+- Replaced both homepages with the nine requested sections. Newsletter signup remains on both writing indexes and article pages; it leaves both homepages.
+- Added the shared industry template, all eight industry detail pages, both overviews, Services and Custom systems.
+- Updated the About intros while retaining career history and existing client names there. Removed empty career-logo frames. Moved the agency offer below the history as a text link.
+- Retained the contact calendar and audience-specific contact intros. Added the company intro and a direct calendar fallback. Booking and email clicks use the existing Plausible integration with page and language; WhatsApp events are ready when its number is approved.
+- Ordered both project indexes LÍA, The Woods CRM, HubSpot, Estateflow, Beni, Clarisse, Yepkey, including their structured lists. Their closing action now points companies to contact. Individual project content is unchanged.
+- Added a closing Services link to both fractional CTO explainers and retained their content.
+- Aligned canonicals, Open Graph URLs, structured data, RSS URLs, robots and sitemap to the served host, `https://www.hecsanchez.com`. Added the Vercel permanent redirect from `/sitemap.xml` to `/sitemap-index.xml`.
+- Kept `/` as an explicit Spanish/English choice with the new headline, without automatic language navigation.
+
+## Preservation evidence
+
+The initial production inventory was committed independently as `12793b01ae29d1d5a2d2ce3c83a1d4d43386378b`, before any content changes. Its verified source baseline is `1e676fd5961e20e7e048856f1abc4fae682bb16a`.
+
+The production sitemap contains the PRD's exact 56 URLs: 27 EN and 29 ES. The route scan and internal crawl additionally cover root, both feeds, the kit success route, both Zaplink redirects, robots, sitemap endpoints and the Vercel 404. No page, content file or public project asset was deleted. The English post-launch sales-automation and kit routes remain unbuilt.
+
+The rendered main content of 42 protected production pages matches the published build after normalizing script asset filenames: the agency and founder funnels, how-I-work pages, all 14 individual project pages, all 20 articles and both kit routes. The English agency main content remains 27,795 characters, including its prices and application section. Clarisse and Beni retain their corrected live status. No agency or founder offer, API, Worker or Cloudflare configuration was changed.
+
+All four production agency variants were checked: bare and www hosts, each with and without the trailing slash. The bare host redirects permanently to www; both www paths return 200. Existing Zaplink redirect rules remain in Vercel configuration.
+
+## Commercial inputs remain hidden
+
+`src/data/company.ts` holds the shared commercial settings and confirmation flags. `src/data/contact.ts` holds contact destinations and the single WhatsApp setting. With the current unconfirmed settings:
+
+- New prices, diagnostic fee-credit terms, the monthly custom-system price and minimum commitment, and promises about free development or per-user licences are hidden.
+- Custom-system titles and cross-links use the approved general offer without the unconfirmed free-build promise.
+- No WhatsApp link is rendered. A future link uses a fixed business message in the selected language, without visitor identity in the URL.
+- No new homepage client names or measured results appear.
+- Existing Spanish sales-automation prices remain unchanged pending Hec's reconciliation decision. Services is already accessible through its shared footer. Its English translation remains post-launch work.
+- The system-module offer states only a fixed price agreed before work starts. It makes no unsupported timeline, hosting, support or cancellation commitment.
+
+## Preview integration boundary
+
+Vercel has the verified signup and agency integration settings on production only. The review preview does not copy production credentials or enable a new data path. Existing kit URLs render the same safe, disabled, noindex draft used in local development when preview credentials are absent. Newsletter and agency requests retain their existing truthful unavailable/email fallbacks. Published form behavior is covered locally with fictional test configuration and intercepted provider responses.
+
+Production remains guarded by the existing complete-environment assertion. Existing production signup behavior is unchanged. No live lead, newsletter request, kit request, appointment or email was created during verification. Cal.com's existing booking destination and the existing Kit Contexto ZIP both returned HTTP 200 in read-only checks.
+
+The real Cal.com inline iframe was also opened on both contact pages at 360 px. Its existing event heading, “Chat con Hector”, was visible in both cases, with no horizontal overflow. No time or appointment was selected.
+
+## Verification
+
+Run these commands with Node 24:
+
+```sh
+npm run check
+npm test
+npm run test:build
+npm run test:browser
+git diff --check
+```
+
+Final results: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 52 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 14 artifact assertions pass in each of the three build modes; and all 43 browser tests pass. The final verification ran build and browser steps sequentially to avoid development-module cache interference.
+
+Build verification exercises draft, preview and published configurations. It checks every starting route, all 14 launch URLs, reciprocal EN/ES/x-default metadata, consistent www canonicals, sitemap membership, every generated internal link and fragment, protected content sources, hidden unconfirmed inputs, the root choice and the newsletter's index placement. The published sitemap contains 70 URLs; the safe preview has 69 indexable URLs because the kit remains a draft there.
+
+Browser checks cover agency application validation/retries/modes, newsletter index and article submissions/retries, kit request/download/profile behavior, corrected Clarisse and Beni copy, project navigation, keyboard focus, reduced motion, Industries menus, and all 26 new or edited bilingual pages at 360 px. Existing responsive cases also cover 320, 375, 390, 768 and 1440 px. New-page console, overflow, 14 px visible-text and automated WCAG 2.2 AA checks are included. Calendar interactions are not submitted.
+
+The production deployment requires Hec's explicit approval of the preview. This branch and its preview are for review only.

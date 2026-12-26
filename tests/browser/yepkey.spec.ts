@@ -10,9 +10,9 @@ for (const [locale, prefix, otherPrefix] of [['es', '/es/proyectos', '/en/projec
       expect(response?.status()).toBe(200);
       await expect(page.locator('body > main h1').first()).toHaveText('Yepkey.io');
       await expect(page.locator('a[href="https://yepkey.io/"]')).toBeVisible();
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/yepkey/`);
-      await expect(page.locator('link[hreflang="' + (locale === 'es' ? 'en' : 'es') + '"]')).toHaveAttribute('href', `https://hecsanchez.com${otherPrefix}/yepkey/`);
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://hecsanchez.com/projects/yepkey/hero.webp');
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/yepkey/`);
+      await expect(page.locator('link[hreflang="' + (locale === 'es' ? 'en' : 'es') + '"]')).toHaveAttribute('href', `https://www.hecsanchez.com${otherPrefix}/yepkey/`);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://www.hecsanchez.com/projects/yepkey/hero.webp');
       const screenshots = page.locator('main img[src^="/projects/yepkey/"]');
       await expect(screenshots).toHaveCount(2);
       for (const image of await screenshots.all()) {

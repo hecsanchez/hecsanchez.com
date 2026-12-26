@@ -2,10 +2,8 @@
 import { t, type Locale } from '../../i18n';
 import { projectHref, publishedProjects } from '../../data/projects';
 import { resolveProjectImage } from '../../lib/projectImages';
-import AudienceCta from '../AudienceCta.astro';
-import ContactCta from '../ContactCta.astro';
-import ArrowLink from '../ArrowLink.astro';
-import { consulting } from '../../data/consulting';
+import { companyProjectOrder, companyCopy } from '../../data/company';
+import CompanyClosing from '../company/CompanyClosing.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -13,7 +11,7 @@ const dict = t(locale);
 const page = dict.projects;
 
 // Each entry previews its hero. Projects without one render text-only.
-const entries = publishedProjects.map((project) => ({
+const entries = companyProjectOrder.map(id => publishedProjects.find(project => project.id === id)!).map((project) => ({
   project,
   preview: resolveProjectImage(project.hero?.file, project.hero?.responsiveWidths),
 }));
@@ -82,12 +80,5 @@ const entries = publishedProjects.map((project) => ({
 </div>
 
 <div class="border-t border-[var(--color-border)]">
-  {locale === 'es' ? (
-    <section class="mx-auto max-w-3xl px-6 py-16">
-      <h2 class="font-serif text-3xl">¿Hay un proceso o una integración que quieras resolver?</h2>
-      <p class="mt-4 text-[var(--color-fg-muted)]">Cuéntame dónde se atora tu operación o qué necesita tu proyecto. Podemos hablar aunque todavía no tengas un alcance definido.</p>
-      <p class="mt-6"><ContactCta locale="es" label={consulting.cta} placement="projects" /></p>
-      <p class="mt-6"><ArrowLink href={consulting.href}>Conoce la oferta de automatización comercial</ArrowLink></p>
-    </section>
-  ) : <AudienceCta locale={locale} placement="projects" title={page.finalCtaTitle} body={page.finalCtaBody} />}
+  <CompanyClosing locale={locale} title={companyCopy[locale].home.closingTitle} body={companyCopy[locale].home.closing} placement="projects" />
 </div>

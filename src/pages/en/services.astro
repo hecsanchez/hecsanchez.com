@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServicesPage from '../../components/company/ServicesPage.astro';
+import { companyCopy, metaDescription } from '../../data/company';
+const copy = companyCopy.en.services;
+---
+<BaseLayout locale="en" title={copy.title} description={metaDescription(copy.intro)} altLocaleHref="/es/servicios/" service={{ name: copy.h1, description: copy.intro }}>
+  <ServicesPage locale="en" />
+</BaseLayout>

@@ -1,0 +1,13 @@
+---
+import type { Locale } from '../../i18n';
+import { companyCopy } from '../../data/company';
+import { whatsappHref } from '../../data/contact';
+import ContactCta from '../ContactCta.astro';
+interface Props { locale: Locale; placement: string; label?: string }
+const { locale, placement, label } = Astro.props;
+const whatsapp = whatsappHref(locale);
+---
+<div class="mt-8 flex flex-wrap items-center gap-5">
+  <ContactCta locale={locale} label={label ?? companyCopy[locale].booking} placement={placement} />
+  {whatsapp && <a href={whatsapp} class="inline-flex rounded-full border border-[var(--color-border)] px-6 py-3 font-medium hover:border-[var(--color-accent)]">{companyCopy[locale].whatsapp}</a>}
+</div>

@@ -1,0 +1,13 @@
+---
+import type { Locale } from '../../i18n';
+import { companyCopy } from '../../data/company';
+import IndustryCards from './IndustryCards.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = companyCopy[locale].industries;
+---
+<section class="mx-auto max-w-5xl px-6 pt-20 pb-16 md:pt-28">
+  <h1 class="max-w-[26ch] font-serif text-4xl leading-tight text-balance md:text-5xl">{copy.h1}</h1>
+  <p class="mt-6 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.intro}</p>
+  <IndustryCards locale={locale} heading="h2" />
+</section>

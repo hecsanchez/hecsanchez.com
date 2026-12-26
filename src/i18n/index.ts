@@ -50,7 +50,7 @@ export const careerTimeline: Array<{
   {
     company: { en: 'Independent', es: 'Independiente' },
     logo: null,
-    role: { en: 'Fractional CTO', es: 'CTO Fraccional' },
+    role: { en: 'Fractional CTO', es: 'Director de tecnología externo' },
     years: { en: '2025–present', es: '2025–presente' },
   },
   {
@@ -115,11 +115,4 @@ export const careerTimeline: Array<{
   },
 ];
 
-// TODO: Hec to confirm the cal.com link/event slug
-export const contactInfo = {
-  email: 'hi@hecsanchez.com',
-  linkedin: 'https://www.linkedin.com/in/hecsanchez/',
-  github: 'https://github.com/hecsanchez',
-  /** Cal.com link in `username/event-slug` form. */
-  calLink: 'hecsanchez/30min',
-};
+export { contactInfo } from '../data/contact';

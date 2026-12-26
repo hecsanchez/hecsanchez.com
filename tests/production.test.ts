@@ -11,7 +11,9 @@ test('production preserves existing professional pages, feeds and newsletter for
   }
   for (const locale of ['es', 'en']) {
     const home = readFileSync(`dist/${locale}/index.html`, 'utf8');
-    assert.ok(home.includes('subscribe-block-form'));
+    assert.equal(home.includes('subscribe-block-form'), false);
+    const writing = readFileSync(`dist/${locale}/${locale === 'es' ? 'escritos' : 'writing'}/index.html`, 'utf8');
+    assert.ok(writing.includes('subscribe-block-form'));
     assert.ok(existsSync(`dist/${locale}/${locale === 'es' ? 'escritos' : 'writing'}/rss.xml`));
   }
 });
@@ -19,8 +21,8 @@ test('production preserves existing professional pages, feeds and newsletter for
 test('agency pages preserve commercial invariants, approved proof and reciprocal locale routes', () => {
   for (const [route, alternate] of [['en/for-agencies','es/para-agencias'],['es/para-agencias','en/for-agencies']]) {
     const html = readFileSync(`dist/${route}/index.html`, 'utf8');
-    assert.ok(html.includes(`https://hecsanchez.com/${route}/`));
-    assert.ok(html.includes(`https://hecsanchez.com/${alternate}/`));
+    assert.ok(html.includes(`https://www.hecsanchez.com/${route}/`));
+    assert.ok(html.includes(`https://www.hecsanchez.com/${alternate}/`));
     for (const price of ['$2,000','$4,000','$6,000']) assert.ok(html.includes(price));
     for (const slug of ['lia','the-woods-crm','beni','estateflow','clarisse']) assert.ok(html.includes(`/${route.startsWith('en')?'en/projects':'es/proyectos'}/${slug}`));
     assert.ok(html.includes('https://github.com/RinDig/Interpretable-Context-Methodology'));
@@ -38,21 +40,22 @@ test('agency pages preserve commercial invariants, approved proof and reciprocal
     for (const path of ['the-woods-crm/hero.png', 'lia/02-configuracion-proyecto.webp', 'beni/hero.jpg', 'estateflow/hero.png', 'clarisse/01-mesas-overview-iniciales-1440.webp']) {
       assert.ok(html.includes(`/projects/${path}`), path);
     }
-    assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html),false);
+    assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html.match(/<main\b[^>]*>(.*?)<\/main>/s)![1]),false);
     assert.ok(readFileSync('dist/sitemap-0.xml','utf8').includes(`/${route}/`));
   }
 });
 
 test('only published AI routes and entries can exist in a production build', () => {
   const published = aiConfig.journey === 'published';
-  assert.equal(existsSync('dist/es/ia/index.html'), published);
-  assert.equal(existsSync('dist/es/ia/gracias/index.html'), published);
+  const preview = process.env.VERCEL_ENV === 'preview';
+  assert.equal(existsSync('dist/es/ia/index.html'), published || preview);
+  assert.equal(existsSync('dist/es/ia/gracias/index.html'), published || preview);
   assert.equal(existsSync('dist/es/ia/kit/index.html'), false);
   assert.equal(existsSync('dist/es/ia/taller/index.html'), false);
   assert.equal(existsSync('dist/en/ia/index.html'), false);
   const home = readFileSync('dist/es/index.html', 'utf8');
-  assert.equal(home.includes('Kit gratuito'), published);
-  assert.equal(home.includes('href="/es/ia/"'), published);
+  assert.equal(home.includes('Kit gratuito'), published || preview);
+  assert.equal(home.includes('href="/es/ia/"'), published || preview);
 });
 
 test('sitemap excludes resource success, draft and unselected offers', () => {
@@ -60,10 +63,10 @@ test('sitemap excludes resource success, draft and unselected offers', () => {
   assert.equal(sitemap.includes('/es/ia/gracias'), false);
   assert.equal(sitemap.includes('/es/ia/kit'), false);
   assert.equal(sitemap.includes('/es/ia/taller'), false);
-  assert.equal(sitemap.includes('https://hecsanchez.com/es/ia/'), aiConfig.journey === 'published');
-  assert.ok(sitemap.includes('https://hecsanchez.com/es/'));
-  assert.ok(sitemap.includes('https://hecsanchez.com/en/'));
-  assert.ok(sitemap.includes('https://hecsanchez.com/es/automatizacion-comercial/'));
+  assert.equal(sitemap.includes('https://www.hecsanchez.com/es/ia/'), aiConfig.journey === 'published');
+  assert.ok(sitemap.includes('https://www.hecsanchez.com/es/'));
+  assert.ok(sitemap.includes('https://www.hecsanchez.com/en/'));
+  assert.ok(sitemap.includes('https://www.hecsanchez.com/es/automatizacion-comercial/'));
   assert.equal(existsSync('dist/en/automatizacion-comercial/index.html'), false);
 });
 
@@ -73,7 +76,7 @@ test('Yepkey replaces current portfolio routes and preserves permanent Zaplink r
     assert.ok(page.includes('Yepkey.io'));
     assert.ok(page.includes('/projects/yepkey/hero.webp'));
     assert.ok(page.includes('/projects/yepkey/mobile.webp'));
-    assert.ok(page.includes(`https://hecsanchez.com/${prefix}/yepkey/`));
+    assert.ok(page.includes(`https://www.hecsanchez.com/${prefix}/yepkey/`));
     const redirect = readFileSync(`dist/${prefix}/zaplink/index.html`, 'utf8');
     assert.ok(redirect.includes('http-equiv="refresh"'));
     assert.ok(redirect.includes(`/${prefix}/yepkey`));
@@ -83,7 +86,8 @@ test('Yepkey replaces current portfolio routes and preserves permanent Zaplink r
   assert.ok(sitemap.includes('/en/projects/yepkey/'));
   assert.equal(sitemap.includes('/zaplink'), false);
   const deployment = JSON.parse(readFileSync('vercel.json', 'utf8'));
-  assert.equal(deployment.redirects.length, 4);
+  assert.equal(deployment.redirects.length, 5);
+  assert.deepEqual(deployment.redirects.find((r: { source: string }) => r.source === '/sitemap.xml'), { source: '/sitemap.xml', destination: '/sitemap-index.xml', permanent: true });
   for (const prefix of ['es/proyectos', 'en/projects']) {
     for (const slash of ['', '/']) {
       const rule = deployment.redirects.find((redirect: { source: string }) => redirect.source === `/${prefix}/zaplink${slash}`);
@@ -101,14 +105,14 @@ test('LÍA builds both public case studies with reciprocal metadata, six measure
   for (const [locale, prefix, alternate] of [
     ['es', 'es/proyectos', 'en/projects'], ['en', 'en/projects', 'es/proyectos'],
   ]) {
-    const url = `https://hecsanchez.com/${prefix}/lia/`;
+    const url = `https://www.hecsanchez.com/${prefix}/lia/`;
     const page = readFileSync(`dist/${prefix}/lia/index.html`, 'utf8');
     assert.ok(sitemap.includes(`<loc>${url}</loc>`));
     assert.ok(page.includes(`<link rel="canonical" href="${url}"`));
-    assert.ok(page.includes(`hreflang="${locale === 'es' ? 'en' : 'es'}" href="https://hecsanchez.com/${alternate}/lia/"`));
-    assert.ok(page.includes('hreflang="x-default" href="https://hecsanchez.com/en/projects/lia/"'));
-    assert.ok(page.includes('property="og:image" content="https://hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
-    assert.ok(page.includes('name="twitter:image" content="https://hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
+    assert.ok(page.includes(`hreflang="${locale === 'es' ? 'en' : 'es'}" href="https://www.hecsanchez.com/${alternate}/lia/"`));
+    assert.ok(page.includes('hreflang="x-default" href="https://www.hecsanchez.com/en/projects/lia/"'));
+    assert.ok(page.includes('property="og:image" content="https://www.hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
+    assert.ok(page.includes('name="twitter:image" content="https://www.hecsanchez.com/projects/lia/02-configuracion-proyecto.webp"'));
     assert.equal(page.includes('noindex'), false);
     const graph = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
     const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
@@ -134,8 +138,8 @@ test('LÍA builds both public case studies with reciprocal metadata, six measure
     assert.ok(index.includes(`href="/${prefix}/lia"`));
     const listGraph = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
     const collection = listGraph.find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
-    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'LÍA' && entry.url === `https://hecsanchez.com/${prefix}/#lia`));
-    assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/lia`), false);
+    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'LÍA' && entry.url === `https://www.hecsanchez.com/${prefix}/#lia`));
+    assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/lia`), true);
   }
 });
 
@@ -145,13 +149,13 @@ test('Clarisse builds bilingual case studies with approved proof, responsive ass
     '03-mesas-ipad-tap-to-assign-1024', '07-imprimir-plano-pdf-a4',
     '04-invitados-rsvp-1440', '05-resumen-boda-1440', '06-cronograma-1440'];
   for (const [locale, prefix, alternate] of [['en', 'en/projects', 'es/proyectos'], ['es', 'es/proyectos', 'en/projects']]) {
-    const url = `https://hecsanchez.com/${prefix}/clarisse/`;
+    const url = `https://www.hecsanchez.com/${prefix}/clarisse/`;
     const page = readFileSync(`dist/${prefix}/clarisse/index.html`, 'utf8');
     assert.ok(sitemap.includes(`<loc>${url}</loc>`));
     assert.ok(page.includes(`<link rel="canonical" href="${url}"`));
-    assert.ok(page.includes(`hreflang="${locale === 'en' ? 'es' : 'en'}" href="https://hecsanchez.com/${alternate}/clarisse/"`));
-    assert.ok(page.includes('hreflang="x-default" href="https://hecsanchez.com/en/projects/clarisse/"'));
-    assert.ok(page.includes(`property="og:image" content="https://hecsanchez.com/projects/clarisse/${files[0]}.webp"`));
+    assert.ok(page.includes(`hreflang="${locale === 'en' ? 'es' : 'en'}" href="https://www.hecsanchez.com/${alternate}/clarisse/"`));
+    assert.ok(page.includes('hreflang="x-default" href="https://www.hecsanchez.com/en/projects/clarisse/"'));
+    assert.ok(page.includes(`property="og:image" content="https://www.hecsanchez.com/projects/clarisse/${files[0]}.webp"`));
     assert.ok(page.includes('href="https://holaclarisse.com"'));
     assert.ok(page.includes(locale === 'en' ? 'fictional seeded demo data in the current production code' : 'datos de demostración ficticios cargados en el código actual de producción'));
     assert.doesNotMatch(page, /\u2013|paid plans?|paying customers|revenue|FPS|planes de pago|ingresos/i);
@@ -180,7 +184,7 @@ test('Clarisse builds bilingual case studies with approved proof, responsive ass
     }
     const collection = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph']
       .find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
-    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'Clarisse' && entry.url === `https://hecsanchez.com/${prefix}/#clarisse`));
+    assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'Clarisse' && entry.url === `https://www.hecsanchez.com/${prefix}/#clarisse`));
     assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/clarisse`), false);
   }
 });
@@ -200,9 +204,9 @@ test('Beni builds live production copy in both languages across pages, cards and
     }
     const graph = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
     const webPage = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage');
-    assert.equal(webPage.url, `https://hecsanchez.com/${prefix}/beni/`);
+    assert.equal(webPage.url, `https://www.hecsanchez.com/${prefix}/beni/`);
     assert.match(webPage.description, locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
-    assert.ok(readFileSync('dist/sitemap-0.xml', 'utf8').includes(`<loc>https://hecsanchez.com/${prefix}/beni/</loc>`));
+    assert.ok(readFileSync('dist/sitemap-0.xml', 'utf8').includes(`<loc>https://www.hecsanchez.com/${prefix}/beni/</loc>`));
   }
 });
 
@@ -222,10 +226,10 @@ test('privacy routes and published kit expose correct canonicals, notice and ava
   const sitemap = readFileSync('dist/sitemap-0.xml', 'utf8');
   for (const [route, alternate] of [['es/privacidad', 'en/privacy'], ['en/privacy', 'es/privacidad']]) {
     const page = readFileSync(`dist/${route}/index.html`, 'utf8');
-    assert.ok(page.includes(`https://hecsanchez.com/${route}/`));
-    assert.ok(page.includes(`https://hecsanchez.com/${alternate}/`));
+    assert.ok(page.includes(`https://www.hecsanchez.com/${route}/`));
+    assert.ok(page.includes(`https://www.hecsanchez.com/${alternate}/`));
     assert.ok(page.includes('Cloudflare D1')); assert.ok(page.includes('hi@hecsanchez.com'));
-    assert.ok(sitemap.includes(`https://hecsanchez.com/${route}/`));
+    assert.ok(sitemap.includes(`https://www.hecsanchez.com/${route}/`));
   }
   if (aiConfig.journey === 'published') {
     const landing = readFileSync('dist/es/ia/index.html', 'utf8');

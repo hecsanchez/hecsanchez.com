@@ -24,10 +24,10 @@ for (const [locale, prefix, alternate] of [
       await expect(page.locator('main')).toContainText(locale === 'en' ? 'Founder and product lead of Clarisse.' : 'Fundador y líder de producto de Clarisse.');
       await expect(page.getByRole('heading', { name: locale === 'en' ? 'Built with' : 'Desarrollado con' })).toHaveCount(0);
       expect(await page.locator('main').innerText()).not.toMatch(/\u2013|paid plans?|paying customers|revenue|FPS|planes de pago|ingresos/i);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/clarisse/`);
-      await expect(page.locator(`link[hreflang="${locale === 'en' ? 'es' : 'en'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}/clarisse/`);
-      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://hecsanchez.com/en/projects/clarisse/');
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://hecsanchez.com/projects/clarisse/${files[0]}.webp`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/clarisse/`);
+      await expect(page.locator(`link[hreflang="${locale === 'en' ? 'es' : 'en'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}/clarisse/`);
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', 'https://www.hecsanchez.com/en/projects/clarisse/');
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://www.hecsanchez.com/projects/clarisse/${files[0]}.webp`);
       const productLink = page.getByRole('link', { name: locale === 'en' ? 'Visit Clarisse' : 'Visitar Clarisse' });
       await expect(productLink).toHaveAttribute('href', 'https://holaclarisse.com');
       await expect(productLink).toHaveAttribute('rel', 'noopener');
@@ -66,7 +66,7 @@ for (const [locale, prefix, alternate] of [
     await expect(entry.locator('img')).toHaveAttribute('srcset', /640w.*960w.*1440w/);
     const graph = await page.locator('script[type="application/ld+json"]').evaluate(script => JSON.parse(script.textContent!));
     expect(graph['@graph'].find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage').mainEntity.itemListElement)
-      .toContainEqual(expect.objectContaining({ name: 'Clarisse', url: `https://hecsanchez.com${prefix}/#clarisse` }));
+      .toContainEqual(expect.objectContaining({ name: 'Clarisse', url: `https://www.hecsanchez.com${prefix}/#clarisse` }));
     await entry.locator('h2 a').click();
     await expect(page.locator('main h1')).toHaveText('Clarisse');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll(links => [...new Set(links.map(link => link.getAttribute('href')!))]);

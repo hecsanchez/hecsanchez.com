@@ -27,10 +27,10 @@ for (const [locale, prefix, alternate] of [
       const publicCopy = `${await page.locator('main').innerText()} ${await page.locator('meta[name="description"]').getAttribute('content')}`;
       expect(publicCopy).not.toMatch(/\u2013|\blocal\b|\bdemo(?:nstration)?\b|fictional|fictitious|fictici[oa]s?|demostraci[oó]n|prototyp[eo]|prototipo/i);
       await expect(page.locator('html')).toHaveAttribute('lang', locale === 'es' ? 'es-MX' : 'en-US');
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/${slug}/`);
-      await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}/${slug}/`);
-      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', `https://hecsanchez.com/en/projects/${slug}/`);
-      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://hecsanchez.com/projects/${slug}/${imageFiles[0]}`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/${slug}/`);
+      await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}/${slug}/`);
+      await expect(page.locator('link[hreflang="x-default"]')).toHaveAttribute('href', `https://www.hecsanchez.com/en/projects/${slug}/`);
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', `https://www.hecsanchez.com/projects/${slug}/${imageFiles[0]}`);
       await expect(page.locator('main a[target="_blank"]')).toHaveCount(0);
       const images = page.locator(`main img[src^="/projects/${slug}/"]`);
       await expect(images).toHaveCount(6);
@@ -62,7 +62,7 @@ for (const [locale, prefix, alternate] of [
     expect(errors).toEqual([]);
   });
 
-  test(`${locale}: LÍA index entry and local navigation resolve, homepage pair stays unchanged`, async ({ page, request }) => {
+  test(`${locale}: LÍA index entry and local navigation resolve, company homepage links to approved work`, async ({ page, request }) => {
     await page.goto(`${prefix}/`);
     const entry = page.locator(`#${slug}`);
     await expect(entry.locator('h2 a')).toHaveText('LÍA');
@@ -77,8 +77,8 @@ for (const [locale, prefix, alternate] of [
       expect(response.ok(), href).toBe(true);
     }
     await page.goto(`/${locale}/`);
-    await expect(page.locator(`main a[href*="${slug}"]`)).toHaveCount(0);
-    await expect(page.locator(`main a[href="${prefix}/the-woods-crm"]`)).toHaveCount(1);
-    await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}/${slug}/"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing/"]`)).toHaveCount(1);
   });
 }

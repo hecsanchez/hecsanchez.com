@@ -3,7 +3,6 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import StructuredData from '../components/StructuredData.astro';
-import AiHeader from '../components/ai/AiHeader.astro';
 import SiteAnalytics from '../components/SiteAnalytics.astro';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { t, type Locale } from '../i18n';
@@ -72,7 +71,7 @@ const {
 } = Astro.props;
 
 const dict = t(locale);
-const canonical = new URL(aiPage ? `${Astro.url.pathname.replace(/\/$/, '')}/` : Astro.url.pathname, Astro.site);
+const canonical = new URL(`${Astro.url.pathname.replace(/\/$/, '')}/`, Astro.site);
 const canonicalHref = canonical.toString();
 const ogImageUrl = new URL(ogImage ?? '/hecsanchez.png', Astro.site).toString();
 const ogLocale = locale === 'es' ? 'es_MX' : 'en_US';
@@ -153,8 +152,8 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
     >
       {dict.skipToContent}
     </a>
-    {aiPage ? <AiHeader /> : <Nav locale={locale} altLocaleHref={togglePath} />}
-    <main id="main" tabindex={aiPage ? -1 : undefined} class="flex-1">
+    <Nav locale={locale} altLocaleHref={togglePath} />
+    <main id="main" tabindex="-1" class="flex-1">
       <slot />
     </main>
     <Footer locale={locale} />
@@ -163,10 +162,15 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
       // Delegated analytics. Wrapped so a blocked or failed script never stops a navigation.
       document.addEventListener('click', (event) => {
         try {
-          const el = event.target instanceof Element ? event.target.closest('[data-analytics-event]') : null;
+          const el = event.target instanceof Element ? event.target.closest('a[href], [data-analytics-event]') : null;
           if (!el || typeof window.plausible !== 'function') return;
-          window.plausible(el.getAttribute('data-analytics-event'), {
-            props: JSON.parse(el.getAttribute('data-analytics-props') || '{}'),
+          const href = el.getAttribute('href') || '';
+          const target = new URL(href || location.pathname, location.origin);
+          const booking = /\/(?:es\/contacto|en\/contact)\/?$/.test(target.pathname) || target.hostname === 'cal.com';
+          const action = booking ? 'booking_click' : target.hostname === 'wa.me' ? 'whatsapp_click' : href.startsWith('mailto:') ? 'contact_email_click' : el.getAttribute('data-analytics-event');
+          if (!action) return;
+          window.plausible(action, {
+            props: { ...JSON.parse(el.getAttribute('data-analytics-props') || '{}'), page: location.pathname, locale: document.documentElement.lang.slice(0, 2) },
           });
         } catch {}
       });

@@ -12,7 +12,7 @@ for (const width of [320, 390, 768, 1440]) {
     await page.goto('/es/ia/?utm_source=tiktok&utm_medium=organic_social&utm_campaign=ia_30_dias&utm_content=w01_d01_a&email=private@example.invalid');
     await expect(page.locator('main h1')).toHaveText('Pon la IA a trabajar con la información de tu negocio.');
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex, nofollow');
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://hecsanchez.com/es/ia/');
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.hecsanchez.com/es/ia/');
     await expect(page.locator('link[hreflang="en"]')).toHaveCount(0);
     await expect(page.getByText('Ejemplo ilustrativo con datos ficticios', { exact: true })).toHaveCount(2);
     await expect(page.locator('a[href*="/en/ia"]')).toHaveCount(0);
@@ -52,10 +52,10 @@ test('development Spanish entry and existing language routes remain available', 
     await expect(page.locator('body > main h1').first()).toBeVisible();
   }
   await page.goto('/es/');
-  await expect(page.locator('main').getByRole('link', { name: 'Kit gratuito', exact: true })).toHaveCount(1);
+  await expect(page.locator('footer').getByRole('link', { name: 'Kit gratuito', exact: true })).toHaveCount(1);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator('#mobile-nav-toggle').click();
-  await expect(page.locator('#mobile-nav a[href="/es/ia/"]')).toBeVisible();
+  await expect(page.locator('#mobile-nav a[href="/es/ia/"]')).toHaveCount(0);
   const missing = await page.goto('/es/ia/taller/');
   expect(missing?.status()).toBe(404);
 });

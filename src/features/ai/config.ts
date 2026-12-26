@@ -59,7 +59,9 @@ export function validateAiConfig(config: AiConfig, providerConfigured = false): 
 }
 
 export function showAiEntry(development: boolean, config: AiConfig = aiConfig): boolean {
-  return development || config.journey === 'published';
+  // A Vercel review keeps existing URLs visible in the same safe draft state as
+  // local development. It never claims that a missing delivery adapter works.
+  return development || process.env.VERCEL_ENV === 'preview' || config.journey === 'published';
 }
 
 export function aiStaticPaths(development: boolean, config: AiConfig = aiConfig) {

@@ -14,7 +14,7 @@ import { assertProductionEnvironment } from './src/features/signups/environment'
 assertProductionEnvironment(process.env);
 validateAiConfig(aiConfig, resourceProvider !== null && workerEnvironmentReady());
 
-const SITE = 'https://hecsanchez.com';
+const SITE = 'https://www.hecsanchez.com';
 
 /**
  * Scan src/content/blog/*.{md,mdx} once at config time and return the absolute
@@ -55,7 +55,7 @@ export default defineConfig({
     mdx(),
     sitemap({
       // Language alternates are declared per page in BaseLayout, where the real
-      // EN/ES pairs are known. Keep drafts and the redirecting root out.
+      // EN/ES pairs are known. Keep drafts and the language-choice root out.
       filter: (page) => page !== `${SITE}/` && !draftUrls.has(page) && aiSitemapEligible(new URL(page).pathname) && !/\/(?:projects|proyectos)\/zaplink\/?$/.test(new URL(page).pathname),
     }),
     icon({ include: { hugeicons: ['*'] } }),

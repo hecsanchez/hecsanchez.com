@@ -27,3 +27,4 @@ pnpm-debug.log*
 
 # local implementation notes and review captures
 .context/
+.vercel/

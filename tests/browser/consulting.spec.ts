@@ -1,20 +1,18 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-test('Spanish buyer paths converge on contact while the offer has no English translation', async ({ page }) => {
+test('company buyer paths and existing Spanish consulting and project links reach contact', async ({ page }) => {
   await page.goto('/es/');
   const main = page.locator('main');
-  await expect(main.locator('h1')).toContainText('equipos comerciales');
-  await expect(main.getByRole('link', { name: 'Platiquemos de tu proceso' })).toHaveAttribute('href', '/es/contacto');
-  await main.getByRole('link', { name: 'Ver cómo lo he hecho' }).click();
-  await expect(page).toHaveURL(/#selected-work$/);
+  await expect(main.locator('h1')).toHaveText('Del Excel y el WhatsApp a la IA, paso a paso.');
+  await expect(main.getByRole('link', { name: 'Agendar una llamada' }).first()).toHaveAttribute('href', '/es/contacto');
   const proof = page.locator('#selected-work');
-  await expect(proof.locator('a[href="/es/proyectos/the-woods-crm"]')).toHaveCount(1);
-  await expect(proof.locator('a[href="/es/proyectos/hubspot-lead-routing"]')).toHaveCount(1);
+  await expect(proof.locator('a[href="/es/proyectos/the-woods-crm/"]')).toHaveCount(1);
+  await expect(proof.locator('a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(1);
   await expect(proof.locator('a[href*="yepkey"]')).toHaveCount(0);
-  await main.getByRole('link', { name: 'Conoce la oferta de automatización comercial' }).click();
+  await page.locator('footer').getByRole('link', { name: 'Automatización comercial' }).click();
   await expect(page).toHaveURL(/\/es\/automatizacion-comercial\/$/);
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://hecsanchez.com/es/automatizacion-comercial/');
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.hecsanchez.com/es/automatizacion-comercial/');
   await expect(page.locator('link[hreflang="en"]')).toHaveCount(0);
   await expect(page.locator('link[hreflang="x-default"]')).toHaveCount(0);
   await expect(main).toContainText('No es obligatorio contratar un diagnóstico antes.');
@@ -28,11 +26,11 @@ test('Spanish buyer paths converge on contact while the offer has no English tra
     await expect(main.getByRole('link', { name: 'Conoce la oferta de automatización comercial' })).toHaveAttribute('href', '/es/automatizacion-comercial/');
   }
   await page.goto('/en/');
-  await expect(main.locator('h1')).toHaveText('I build the integrations and internal tools your team doesn’t have time to ship.');
-  await expect(main.getByRole('link', { name: 'Discuss a project' })).toHaveAttribute('href', '/en/contact');
+  await expect(main.locator('h1')).toHaveText('From spreadsheets and WhatsApp to AI, one step at a time.');
+  await expect(main.getByRole('link', { name: 'Book a call' }).first()).toHaveAttribute('href', '/en/contact');
   await expect(main).not.toContainText('MX$');
   await expect(main.locator('a[href="/es/ia/"]')).toHaveCount(0);
-  await expect(main.getByRole('link', { name: 'Explore fractional CTO support' })).toHaveAttribute('href', '/en/fractional-cto');
+  await expect(main.getByRole('link', { name: 'See the diagnostic' })).toHaveAttribute('href', '/en/services/#diagnostic');
 });
 
 for (const width of [320, 390, 768, 1440]) {

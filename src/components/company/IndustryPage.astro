@@ -1,0 +1,30 @@
+---
+import type { Locale } from '../../i18n';
+import { companyCopy, companyRoutes } from '../../data/company';
+import type { Industry } from '../../data/industries';
+import ArrowLink from '../ArrowLink.astro';
+import CompanyActions from './CompanyActions.astro';
+interface Props { locale: Locale; industry: Industry }
+const { locale, industry } = Astro.props;
+const copy = industry[locale];
+const shared = companyCopy[locale].industries;
+---
+<section class="mx-auto max-w-5xl px-6 pt-20 pb-12 md:pt-28">
+  <p class="text-sm uppercase tracking-[0.15em] text-[var(--color-accent)]">{copy.label}</p>
+  <h1 class="mt-6 max-w-[26ch] font-serif text-4xl leading-tight text-balance md:text-5xl">{copy.h1}</h1>
+  <p class="mt-6 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.intro}</p>
+</section>
+<section class="mx-auto max-w-5xl px-6 py-12">
+  <h2 class="font-serif text-3xl">{shared.problemsTitle}</h2>
+  <ul class="mt-6 max-w-[65ch] list-disc space-y-4 pl-5 text-lg text-[var(--color-fg-muted)]">{copy.problems.map(problem => <li>{problem}</li>)}</ul>
+</section>
+<section class="mx-auto max-w-5xl px-6 py-12">
+  <h2 class="font-serif text-3xl">{shared.startTitle}</h2>
+  <div class="mt-8 grid gap-8 md:grid-cols-3">{copy.starts.map(start => <article><h3 class="font-serif text-2xl">{start.title}</h3><p class="mt-4 text-[var(--color-fg-muted)]">{start.body}</p></article>)}</div>
+</section>
+<section class="mx-auto max-w-5xl px-6 py-12">
+  <h2 class="font-serif text-3xl">{shared.systemsTitle}</h2>
+  <p class="mt-5 max-w-[65ch] text-[var(--color-fg-muted)]">{shared.systems}</p>
+  <p class="mt-6 max-w-[65ch]"><ArrowLink href={companyRoutes[locale].customSystems}>{shared.customLink}</ArrowLink></p>
+  <CompanyActions locale={locale} placement={`industry_${industry.id}`} />
+</section>

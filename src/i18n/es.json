@@ -257,10 +257,10 @@
   },
   "about": {
     "metaTitle": "Acerca de Hec Sánchez | Desarrollo y Liderazgo Técnico",
-    "metaDescription": "Conoce a Hec Sánchez, ingeniero de producto y CTO fraccional en México, con 16 años de experiencia desarrollando software y liderando ingeniería.",
+    "metaDescription": "Soy Hec Sánchez, director de tecnología externo. Ayudo a empresas de Puebla y Querétaro a ordenar sus sistemas, conectarlos y poner la IA a trabajar.",
     "h1": "Soy Hec Sánchez.",
     "intro": [
-      "Soy ingeniero de producto y líder técnico en México. Llevo 16 años desarrollando software y sigo disfrutando entender un problema, decidir qué importa y convertirlo en algo que las personas puedan utilizar.",
+      "Soy Hec Sánchez, director de tecnología externo. Ayudo a empresas de Puebla y Querétaro a ordenar sus sistemas, conectarlos y poner la IA a trabajar donde sí conviene. Llevo 16 años haciendo software y vivo en Puebla.",
       "Mi trabajo incluye productos para usuarios finales, sistemas de negocio a medida, integraciones y liderazgo de ingeniería. He contribuido al desarrollo de software para organizaciones como Camino Real, Lala, Cabify y Freightliner."
     ],
     "buildingTitle": "Lo que estoy construyendo",
@@ -283,10 +283,10 @@
     "linksTitle": "Encuéntrame en"
   },
   "contact": {
-    "metaTitle": "Contacta a Hec Sánchez | Platiquemos de tu proceso",
-    "metaDescription": "Cuéntame dónde se atora tu operación, integración o proyecto de software. No necesitas un brief: agenda una conversación de 30 minutos con Hec Sánchez.",
-    "h1": "Platiquemos de tu proceso.",
-    "introDefault": "Puedes llegar con un proceso desordenado: prospectos sin responsable, cotizaciones sin seguimiento o datos que tu equipo copia de un sistema a otro. En 30 minutos hablamos de cómo funciona hoy y de si puedo ayudarte. También podemos hablar de tu producto, proyecto de cliente o equipo técnico.",
+    "metaTitle": "Contacta a Hec Sánchez | Platiquemos de tu operación",
+    "metaDescription": "Cuéntame qué proceso les quita más tiempo. No necesitas preparar nada. Agenda una llamada con Hec Sánchez para hablar de tu operación.",
+    "h1": "Platiquemos de tu operación.",
+    "introDefault": "Cuéntame qué proceso les quita más tiempo. No necesitas preparar nada.",
     "introAgency": "Cuéntame sobre el proyecto de tu cliente, los sistemas involucrados y dónde necesita apoyo de ingeniería tu equipo. Usaremos la llamada para explorar el alcance y ver si puedo ayudarte.",
     "introFounder": "Cuéntame sobre tu producto, tu equipo y las decisiones técnicas en las que necesitas apoyo. Hablaremos de si conviene una implementación concreta o una colaboración continua.",
     "contextTitle": "No necesitas un brief",

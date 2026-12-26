@@ -2,7 +2,6 @@ import { test, expect } from '@playwright/test';
 
 test('all newsletter placements send explicit source and locale, with no identity in URLs or retry storage', async ({ page }) => {
   for (const [route, locale, placement, floating] of [
-    ['/es/', 'es', 'home', false], ['/en/', 'en', 'home', false],
     ['/es/escritos/', 'es', 'writing_index', false], ['/en/writing/', 'en', 'writing_index', false],
     ['/es/escritos/cuando-puedes-construir-casi-cualquier-cosa/', 'es', 'writing_post', true],
     ['/en/writing/when-you-can-build-almost-anything/', 'en', 'writing_post', true],
@@ -34,7 +33,7 @@ test('uncertain newsletter submission retains one retry key across reload and tr
     keys.push(interception.request().postDataJSON().idempotencyKey);
     await interception.fulfill({ status: succeed ? 202 : 503, json: succeed ? { ok: true, recorded: true } : { ok: false, error: 'private provider text' } });
   });
-  await page.goto('/es/');
+  await page.goto('/es/escritos/');
   let form = page.locator('form[data-newsletter]');
   await form.locator('[name="email"]').fill('fictional+retry@example.invalid');
   await form.locator('button[type="submit"]').click();

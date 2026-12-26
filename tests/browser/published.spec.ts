@@ -92,8 +92,8 @@ test('both privacy notices link reciprocally and explain real purposes and delet
   for (const [locale, route, alternate, title] of [['es', '/es/privacidad/', '/en/privacy/', 'Aviso de privacidad'], ['en', '/en/privacy/', '/es/privacidad/', 'Privacy notice']] as const) {
     await page.goto(route);
     await expect(page.locator('main h1')).toHaveText(title);
-    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${route}`);
-    await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}`);
+    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${route}`);
+    await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}`);
     await expect(page.locator('main')).toContainText('Cloudflare D1'); await expect(page.locator('main')).toContainText('Resend');
     await expect(page.locator('main a[href="mailto:hi@hecsanchez.com"]')).toBeVisible();
     const axe = await new AxeBuilder({ page }).include('main').include('body > footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();

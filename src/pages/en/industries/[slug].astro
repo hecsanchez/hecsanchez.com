@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IndustryPage from '../../../components/company/IndustryPage.astro';
+import { industries, industryHref, type Industry } from '../../../data/industries';
+import { metaDescription } from '../../../data/company';
+export function getStaticPaths() { return industries.map(industry => ({ params: { slug: industry.en.slug }, props: { industry } })); }
+interface Props { industry: Industry }
+const { industry } = Astro.props;
+const copy = industry.en;
+---
+<BaseLayout locale="en" title={copy.title} description={metaDescription(copy.intro)} altLocaleHref={industryHref(industry, 'es')}>
+  <IndustryPage locale="en" industry={industry} />
+</BaseLayout>

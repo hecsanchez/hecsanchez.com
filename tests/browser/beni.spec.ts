@@ -11,8 +11,8 @@ for (const [locale, prefix, alternate] of [['en', '/en/projects', '/es/proyectos
       const publicContent = await page.locator('main, head meta, head script[type="application/ld+json"]').evaluateAll(elements => elements.map(element => element.outerHTML).join(' '));
       expect(publicContent).not.toMatch(rejectedStatus);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
-      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://hecsanchez.com${prefix}/beni/`);
-      await expect(page.locator(`link[hreflang="${locale === 'en' ? 'es' : 'en'}"]`)).toHaveAttribute('href', `https://hecsanchez.com${alternate}/beni/`);
+      await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/beni/`);
+      await expect(page.locator(`link[hreflang="${locale === 'en' ? 'es' : 'en'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}/beni/`);
       await expect(page.locator('a[href="https://beni.mx"]')).toBeVisible();
       for (const image of await page.locator('main img').all()) {
         await image.scrollIntoViewIfNeeded();

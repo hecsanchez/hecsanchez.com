@@ -1,152 +1,68 @@
 ---
-import { getCollection } from 'astro:content';
 import { t, type Locale } from '../../i18n';
-import { getProject } from '../../data/projects';
+import { commercial, companyCopy, companyRoutes } from '../../data/company';
 import ArrowLink from '../ArrowLink.astro';
-import ProjectCard from '../ProjectCard.astro';
-import SubscribeForm from '../SubscribeForm.astro';
-import { showAiEntry } from '../../features/ai/config';
-import ContactCta from '../ContactCta.astro';
-import ConsultingOffers from '../ConsultingOffers.astro';
-import { consulting } from '../../data/consulting';
-
+import Faq from '../Faq.astro';
+import CompanyActions from '../company/CompanyActions.astro';
+import CompanyClosing from '../company/CompanyClosing.astro';
+import IndustryCards from '../company/IndustryCards.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const dict = t(locale);
-
-const featured = [getProject('the-woods-crm'), getProject('hubspot-lead-routing')];
-
-// At most three previews, newest first. Renders whatever is actually published.
-const posts = (await getCollection('blog', ({ data }) => !data.draft && data.locale === locale))
-  .sort((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
-
-const dateFmt = new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', {
-  year: 'numeric', month: 'short', day: 'numeric',
-  // Dates are authored as plain days; format them in UTC so the build
-  // machine's timezone cannot shift them to the day before.
-  timeZone: 'UTC',
-});
+const copy = companyCopy[locale];
+const home = copy.home;
+const routes = companyRoutes[locale];
 ---
-
-<!-- Hero -->
 <section class="mx-auto max-w-5xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
   <div class="flex flex-col gap-10 md:flex-row-reverse md:items-start md:gap-16">
-    <img
-      src="/hecsanchez.png"
-      alt="Hec Sánchez"
-      width="240"
-      height="240"
-      class="h-40 w-40 shrink-0 rounded-full object-cover md:mt-3 md:h-60 md:w-60"
-    />
-    <div class="md:flex-1">
-      <p class="text-sm uppercase tracking-[0.18em] text-[var(--color-accent)]">{dict.tagline}</p>
-      <h1 class="mt-6 font-serif text-3xl leading-[1.15] text-balance text-[var(--color-fg)] md:text-5xl">
-        {dict.home.h1}
-      </h1>
-      {dict.home.intro.map((paragraph) => (
-        <p class="mt-4 max-w-[52ch] leading-relaxed text-[var(--color-fg-muted)]">{paragraph}</p>
-      ))}
-      <div class="mt-10 flex flex-wrap items-center gap-5">
-        <ContactCta locale={locale} label={locale === 'es' ? consulting.cta : 'Discuss a project'} placement="home_hero" />
-        <ArrowLink href="#selected-work">{locale === 'es' ? 'Ver cómo lo he hecho' : dict.cta.exploreMyWork}</ArrowLink>
-      </div>
+    <img src="/hecsanchez.png" alt="Hec Sánchez" width="240" height="240" class="h-40 w-40 shrink-0 rounded-full object-cover md:mt-3 md:h-60 md:w-60" />
+    <div class="min-w-0 md:flex-1">
+      <h1 class="font-serif text-3xl leading-[1.15] text-balance md:text-5xl">{home.h1}</h1>
+      <p class="mt-6 max-w-[52ch] text-[var(--color-fg-muted)]">{home.intro}</p>
+      {commercial.customSystemsConfirmed && <p class="mt-6 font-medium"><a href={routes.customSystems} class="text-[var(--color-accent)] underline underline-offset-4">{home.highlight}</a></p>}
+      <p class="mt-5 text-[var(--color-fg-muted)]">{home.identity}</p>
+      <CompanyActions locale={locale} placement="home_hero" />
+      {commercial.customSystemsConfirmed && <p class="mt-5 text-sm text-[var(--color-fg-muted)]"><a href={`${routes.customSystems}#terms`} class="underline underline-offset-4">{home.smallPrint}</a></p>}
     </div>
   </div>
 </section>
-
-<!-- Selected work -->
-<section id="selected-work" class="mx-auto max-w-5xl scroll-mt-8 px-6 py-20">
-  <h2 class="font-serif text-3xl md:text-4xl">{dict.home.workTitle}</h2>
-  <p class="mt-4 max-w-[64ch] text-[var(--color-fg-muted)]">{dict.home.workIntro}</p>
-  <div class="mt-10 grid gap-6 md:grid-cols-2">
-    {featured.map((project) => <ProjectCard locale={locale} project={project} />)}
-  </div>
-  <p class="mt-8">
-    <ArrowLink href={dict.routes.projects}>{dict.cta.seeAllProjects}</ArrowLink>
-  </p>
-</section>
-
-<!-- Two ways to work together -->
-<section id="work-with-me" class="border-y border-[var(--color-border)] bg-[var(--color-bg-soft)]/40 scroll-mt-16">
-  <div class="mx-auto max-w-5xl px-6 py-20">
-    <h2 class="font-serif text-3xl md:text-4xl">{dict.home.workWithMeTitle}</h2>
-    {locale === 'es' ? (
-      <>
-        <ConsultingOffers />
-        <p class="mt-8"><ArrowLink href={consulting.href}>Conoce la oferta de automatización comercial</ArrowLink></p>
-        <p class="mt-8 max-w-[70ch] text-[var(--color-fg-muted)]">También trabajo con <a class="underline underline-offset-4" href={dict.routes.agencies}>agencias que necesitan entregar proyectos de sus clientes</a> y <a class="underline underline-offset-4" href={dict.routes.founders}>fundadores que necesitan apoyo con su producto o equipo de ingeniería</a>.</p>
-      </>
-    ) : (
-    <div class="mt-10 grid gap-6 md:grid-cols-2">
-      <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-8">
-        <h3 class="font-serif text-2xl">{dict.home.agenciesTitle}</h3>
-        <p class="mt-3 text-[var(--color-fg-muted)]">{dict.home.agenciesBody}</p>
-        <p class="mt-6">
-          <ArrowLink
-            href={dict.routes.agencies}
-            event="service_cta_click"
-            analyticsProps={{ audience: 'agency', locale, placement: 'home_cards' }}
-          >
-            {dict.cta.exploreAgencySupport}
-          </ArrowLink>
-        </p>
-      </article>
-      <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-8">
-        <h3 class="font-serif text-2xl">{dict.home.foundersTitle}</h3>
-        <p class="mt-3 text-[var(--color-fg-muted)]">{dict.home.foundersBody}</p>
-        <p class="mt-6">
-          <ArrowLink
-            href={dict.routes.founders}
-            event="service_cta_click"
-            analyticsProps={{ audience: 'founder', locale, placement: 'home_cards' }}
-          >
-            {dict.cta.exploreFounderSupport}
-          </ArrowLink>
-        </p>
-      </article>
-    </div>
-    )}
-    {locale === 'en' && <p class="mt-8 max-w-[70ch] text-[var(--color-fg-muted)]">Need ongoing technical leadership? <a class="underline underline-offset-4" href={dict.routes.fractionalCto}>Explore fractional CTO support</a>.</p>}
+<section class="mx-auto max-w-5xl px-6 py-16">
+  <h2 class="font-serif text-3xl md:text-4xl">{home.stagesTitle}</h2>
+  <div class="mt-10 grid gap-6 md:grid-cols-3">
+    {home.stages.map(stage => <article class="flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6">
+      <h3 class="font-serif text-2xl">{stage.title}</h3>
+      <p class="mt-4 flex-1 text-[var(--color-fg-muted)]">{stage.body}</p>
+      <p class="mt-6"><ArrowLink href={stage.href}>{stage.label}</ArrowLink></p>
+    </article>)}
   </div>
 </section>
-
-<!-- Latest writing -->
-<section class="mx-auto max-w-5xl px-6 py-20">
-  <h2 class="font-serif text-3xl md:text-4xl">{dict.home.writingTitle}</h2>
-  <p class="mt-4 max-w-[64ch] text-[var(--color-fg-muted)]">{dict.home.writingIntro}</p>
-
-  {posts.length > 0 ? (
-    <ul class="mt-10 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-      {posts.map((post) => (
-        <li class="py-6">
-          <a href={`${dict.routes.blog}/${post.id.replace(/\.mdx?$/, '')}`} class="group block">
-            <div class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
-              {dateFmt.format(post.data.date)}
-            </div>
-            <h3 class="mt-2 font-serif text-2xl group-hover:text-[var(--color-accent)]">{post.data.title}</h3>
-            <p class="mt-2 text-[var(--color-fg-muted)]">{post.data.description}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p class="mt-10 text-[var(--color-fg-muted)]">{dict.blog.empty}</p>
-  )}
-
-  <p class="mt-8">
-    <ArrowLink href={dict.routes.blog}>{dict.cta.readAllArticles}</ArrowLink>
-  </p>
+<section class="border-y border-[var(--color-border)] bg-[var(--color-bg-soft)]/40">
+  <div class="mx-auto max-w-5xl px-6 py-16">
+    <h2 class="font-serif text-3xl md:text-4xl">{home.problemsTitle}</h2>
+    <ul class="mt-8 max-w-[70ch] list-disc space-y-4 pl-5 text-lg text-[var(--color-fg-muted)]">{home.problems.map(problem => <li>{problem}</li>)}</ul>
+    <p class="mt-8 max-w-[70ch]">{home.problemsClosing}</p>
+  </div>
 </section>
-
-{locale === 'es' && showAiEntry(import.meta.env.DEV) && (
-  <section class="mx-auto max-w-5xl px-6 pb-16">
-    <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6 md:p-8">
-      <h2 class="font-serif text-3xl">Kit Contexto</h2>
-      <p class="mt-4 text-[var(--color-fg-muted)]">Un recurso gratuito para preparar la información de una tarea de tu negocio y trabajarla con IA.</p>
-      <p class="mt-5"><ArrowLink href="/es/ia/">Kit gratuito</ArrowLink></p>
-    </div>
-  </section>
-)}
-
-<SubscribeForm locale={locale} placement="home" />
+<section class="mx-auto max-w-5xl px-6 py-16">
+  <h2 class="max-w-[30ch] font-serif text-3xl leading-tight md:text-4xl">{copy.industries.h1}</h2>
+  <IndustryCards locale={locale} />
+</section>
+<section class="mx-auto max-w-5xl px-6 py-16">
+  <h2 class="max-w-[32ch] font-serif text-3xl leading-tight md:text-4xl">{home.offersTitle}</h2>
+  <div class="mt-10 grid gap-8 md:grid-cols-3">{home.offers.map(offer => <article><h3 class="font-serif text-2xl">{offer.title}</h3><p class="mt-4 text-[var(--color-fg-muted)]">{offer.body}</p></article>)}</div>
+  <p class="mt-8"><ArrowLink href={routes.services}>{copy.servicesLink}</ArrowLink></p>
+</section>
+<section id="selected-work" class="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+  <h2 class="font-serif text-3xl md:text-4xl">{home.proofTitle}</h2>
+  <div class="mt-10 grid gap-6 md:grid-cols-3">{home.proof.map(project => <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6">
+    <h3 class="font-serif text-2xl"><a href={`${dict.routes.projects}/${project.id}/`} class="underline decoration-[var(--color-border)] underline-offset-4">{project.title}</a></h3><p class="mt-4 text-[var(--color-fg-muted)]">{project.body}</p>
+  </article>)}</div>
+  <p class="mt-8"><ArrowLink href={dict.routes.projects}>{home.allWork}</ArrowLink></p>
+</section>
+<section class="mx-auto max-w-3xl px-6 py-16">
+  <h2 class="font-serif text-3xl md:text-4xl">{home.aboutTitle}</h2>
+  <p class="mt-6 text-[var(--color-fg-muted)]">{commercial.homeClientNamesConfirmed ? home.aboutWithNames : home.about}</p>
+  <p class="mt-5 text-[var(--color-fg-muted)]">{home.approach}</p>
+</section>
+<Faq title={home.faqTitle} items={home.faqs.map(faq => ({ q: faq.question, a: faq.answer }))} />
+<CompanyClosing locale={locale} title={home.closingTitle} body={home.closing} placement="home_closing" />

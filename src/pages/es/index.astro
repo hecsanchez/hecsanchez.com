@@ -1,13 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import HomePage from '../../components/sections/HomePage.astro';
-import { t } from '../../i18n';
-const dict = t('es');
+import { companyCopy } from '../../data/company';
+const copy = companyCopy.es.home;
 ---
 <BaseLayout
   locale="es"
-  title={dict.home.metaTitle}
-  description={dict.home.metaDescription}
+  title={copy.title}
+  description={copy.intro}
   altLocaleHref="/en"
 >
   <HomePage locale="es" />

@@ -5,4 +5,4 @@ Allow: /
 User-agent: OAI-SearchBot
 Allow: /
 
-Sitemap: https://hecsanchez.com/sitemap-index.xml
+Sitemap: https://www.hecsanchez.com/sitemap-index.xml

@@ -1,83 +1,59 @@
 ---
 import { t, type Locale, contactInfo } from '../i18n';
-import { consulting } from '../data/consulting';
+import { companyRoutes, companyCopy } from '../data/company';
+import { industries, industryHref } from '../data/industries';
 import { showAiEntry } from '../features/ai/config';
-
+import { whatsappHref } from '../data/contact';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const dict = t(locale);
 const r = dict.routes;
+const c = companyRoutes[locale];
+const es = locale === 'es';
 const year = new Date().getFullYear();
-
-const siteLinks = [
-  ...(locale === 'es' && showAiEntry(import.meta.env.DEV) ? [{ href: '/es/ia/', label: 'Kit gratuito' }] : []),
-  { href: r.blog, label: dict.nav.blog },
-  { href: r.projects, label: dict.nav.projects },
-  { href: r.about, label: dict.nav.about },
-  { href: r.rss, label: dict.footer.rss },
-  { href: r.privacy, label: dict.footer.privacy },
+const columns = [
+  { title: es ? 'Empresas' : 'Companies', links: [
+    { href: c.services, label: es ? 'Servicios' : 'Services' },
+    { href: c.customSystems, label: es ? 'Sistemas a la medida' : 'Custom systems' },
+    ...(es ? [{ href: '/es/automatizacion-comercial/', label: 'Automatización comercial' }] : []),
+    { href: r.howIWork, label: es ? 'Cómo trabajo' : 'How I work' },
+  ] },
+  { title: es ? 'Industrias' : 'Industries', links: industries.map(industry => ({ href: industryHref(industry, locale), label: industry[locale].label })) },
+  { title: es ? 'También trabajo con' : 'I also work with', links: [
+    { href: r.agencies, label: es ? 'Para agencias' : 'For agencies' },
+    { href: r.founders, label: es ? 'Para fundadores' : 'For founders' },
+    { href: r.fractionalCto, label: es ? '¿Qué es un CTO fraccional?' : 'What is a fractional CTO?' },
+  ] },
+  { title: es ? 'Sitio' : 'Site', links: [
+    { href: r.projects, label: es ? 'Proyectos' : 'Work' },
+    { href: r.blog, label: es ? 'Artículos' : 'Writing' },
+    ...(es && showAiEntry(import.meta.env.DEV) ? [{ href: '/es/ia/', label: 'Kit gratuito' }] : []),
+    { href: r.about, label: es ? 'Sobre mí' : 'About' },
+    { href: r.rss, label: 'RSS' },
+    { href: r.privacy, label: dict.footer.privacy },
+  ] },
+  { title: es ? 'Contacto' : 'Contact', links: [
+    { href: r.contact, label: companyCopy[locale].booking },
+    ...(whatsappHref(locale) ? [{ href: whatsappHref(locale)!, label: 'WhatsApp' }] : []),
+    { href: `mailto:${contactInfo.email}`, label: contactInfo.email },
+    { href: contactInfo.linkedin, label: 'LinkedIn' },
+    { href: contactInfo.github, label: 'GitHub' },
+  ] },
 ];
-
-const workLinks = [
-  ...(locale === 'es' ? [{ href: consulting.href, label: consulting.label }] : []),
-  { href: r.agencies, label: dict.nav.agencies },
-  { href: r.founders, label: dict.nav.founders },
-  { href: r.howIWork, label: dict.nav.howIWork },
-  { href: r.fractionalCto, label: dict.nav.fractionalCto },
-  { href: r.contact, label: dict.nav.contact },
-];
-
-const linkClass = 'hover:text-[var(--color-fg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]';
 ---
-
 <footer class="mt-24 border-t border-[var(--color-border)]">
   <div class="mx-auto max-w-5xl px-6 py-12 text-sm text-[var(--color-fg-muted)]">
-    <div class="grid gap-8 sm:grid-cols-3">
-      <nav aria-labelledby="footer-site">
-        <h2 id="footer-site" class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-muted)]">
-          {dict.footer.navTitle}
-        </h2>
-        <ul class="mt-4 space-y-2">
-          {siteLinks.map((link) => (
-            <li><a href={link.href} class={linkClass}>{link.label}</a></li>
-          ))}
+    <div class="grid gap-8 sm:grid-cols-2 lg:grid-cols-5">
+      {columns.map((column, index) => <nav aria-labelledby={`footer-${index}`}>
+        <h2 id={`footer-${index}`} class="font-sans text-sm font-medium">{column.title}</h2>
+        <ul class="mt-4 space-y-3">
+          {column.links.map(link => <li><a href={link.href} class="inline-block break-words hover:text-[var(--color-fg)]">{link.label}</a></li>)}
         </ul>
-      </nav>
-
-      <nav aria-labelledby="footer-work">
-        <h2 id="footer-work" class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-muted)]">
-          {dict.footer.workTitle}
-        </h2>
-        <ul class="mt-4 space-y-2">
-          {workLinks.map((link) => (
-            <li><a href={link.href} class={linkClass}>{link.label}</a></li>
-          ))}
-        </ul>
-      </nav>
-
-      <nav aria-labelledby="footer-elsewhere">
-        <h2 id="footer-elsewhere" class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-muted)]">
-          {dict.footer.elsewhereTitle}
-        </h2>
-        <ul class="mt-4 space-y-2">
-          <li><a href={contactInfo.linkedin} target="_blank" rel="noopener" class={linkClass}>LinkedIn</a></li>
-          <li><a href={contactInfo.github} target="_blank" rel="noopener" class={linkClass}>GitHub</a></li>
-          <li>
-            <a
-              href={`mailto:${contactInfo.email}`}
-              class={linkClass}
-              data-analytics-event="contact_email_click"
-              data-analytics-props={JSON.stringify({ audience: 'none', locale })}
-            >
-              {contactInfo.email}
-            </a>
-          </li>
-        </ul>
-      </nav>
+      </nav>)}
     </div>
-
-    <div class="mt-10 border-t border-[var(--color-border)] pt-6">
-      © {year} Hec Sánchez. {dict.footer.rights}
+    <div class="mt-10 space-y-2 border-t border-[var(--color-border)] pt-6">
+      <p class="text-sm">{es ? 'Puebla y Querétaro, México' : 'Puebla and Querétaro, Mexico'}</p>
+      <p class="text-sm">© {year} Hec Sánchez. {dict.footer.rights}</p>
     </div>
   </div>
 </footer>

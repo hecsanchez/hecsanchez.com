@@ -1,7 +1,6 @@
 ---
 import { t, type Locale, contactInfo, careerTimeline } from '../../i18n';
 import ArrowLink from '../ArrowLink.astro';
-import AudienceCta from '../AudienceCta.astro';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -51,7 +50,7 @@ const page = dict.about;
     {careerTimeline.map((entry) => (
       <li class="grid gap-3 py-6 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
         <div class="flex items-center gap-4">
-          {entry.logo ? (
+          {entry.logo && (
             <img
               src={`/logos/companies/${entry.logo}`}
               alt={`${entry.company[locale]} logo`}
@@ -60,11 +59,6 @@ const page = dict.about;
               loading="lazy"
               decoding="async"
               class="h-10 w-10 shrink-0 rounded object-contain"
-            />
-          ) : (
-            <div
-              class="h-10 w-10 shrink-0 rounded border border-dashed border-[var(--color-border)] bg-[var(--color-bg-elevated)]"
-              aria-hidden="true"
             />
           )}
           <span class="font-medium text-[var(--color-fg)]">{entry.company[locale]}</span>
@@ -98,6 +92,4 @@ const page = dict.about;
   </ul>
 </section>
 
-<div class="pb-10">
-  <AudienceCta locale={locale} placement="about" title={page.workWithMeTitle} body={page.workWithMeBody} />
-</div>
+<p class="mx-auto max-w-3xl px-6 pb-10"><ArrowLink href={dict.routes.agencies}>{locale === 'es' ? 'También trabajo con agencias' : 'I also work with agencies'}</ArrowLink></p>

@@ -257,10 +257,10 @@
   },
   "about": {
     "metaTitle": "About Hec Sánchez | Software Builder & Technical Leader",
-    "metaDescription": "Meet Hec Sánchez, a product engineer and fractional CTO in Mexico, with 16 years of experience building software and leading engineering work.",
+    "metaDescription": "I’m Hec Sánchez, a fractional CTO. I help companies in Puebla and Querétaro get their systems in order, connect them and put AI to work where it pays off.",
     "h1": "I'm Hec Sánchez.",
     "intro": [
-      "I'm a product engineer and technical leader based in Mexico. I've spent 16 years building software, and I still enjoy taking a problem apart, deciding what matters, and turning it into something people can use.",
+      "I’m Hec Sánchez, a fractional CTO. I help companies in Puebla and Querétaro get their systems in order, connect them and put AI to work where it pays off. I’ve been building software for 16 years and I live in Puebla.",
       "My work includes customer-facing products, custom business systems, integrations, and engineering leadership. I've contributed to software for organizations including Camino Real, Lala, Cabify, and Freightliner."
     ],
     "buildingTitle": "What I'm building",
@@ -283,10 +283,10 @@
     "linksTitle": "Find me on"
   },
   "contact": {
-    "metaTitle": "Contact Hec Sánchez | Discuss Your Software Project",
-    "metaDescription": "Book a 30-minute conversation with Hec Sánchez about a client project, software product, integration, or fractional CTO engagement.",
-    "h1": "Let's talk about what you're building.",
-    "introDefault": "Book a 30-minute conversation about your product, client project, or technical challenge. We'll discuss what you need and whether working together makes sense.",
+    "metaTitle": "Contact Hec Sánchez | Let’s talk about your operation",
+    "metaDescription": "Tell me which process takes up the most time. You don’t need to prepare anything. Book a call with Hec Sánchez to talk about your operation.",
+    "h1": "Let’s talk about your operation.",
+    "introDefault": "Tell me which process takes up the most time. You don’t need to prepare anything.",
     "introAgency": "Tell me about your client project, the systems involved, and where your team needs engineering support. We'll use the call to explore the scope and whether I can help.",
     "introFounder": "Tell me about your product, your team, and the technical decisions you need help making. We'll discuss whether a focused implementation or ongoing support makes sense.",
     "contextTitle": "A little context helps",

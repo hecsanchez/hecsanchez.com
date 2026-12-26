@@ -6,6 +6,7 @@
   "devCommand": "astro dev",
   "installCommand": "npm install",
   "redirects": [
+    { "source": "/sitemap.xml", "destination": "/sitemap-index.xml", "permanent": true },
     { "source": "/es/proyectos/zaplink", "destination": "/es/proyectos/yepkey/", "permanent": true },
     { "source": "/es/proyectos/zaplink/", "destination": "/es/proyectos/yepkey/", "permanent": true },
     { "source": "/en/projects/zaplink", "destination": "/en/projects/yepkey/", "permanent": true },

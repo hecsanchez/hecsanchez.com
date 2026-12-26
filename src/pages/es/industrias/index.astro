@@ -1,0 +1,9 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import IndustriesPage from '../../../components/company/IndustriesPage.astro';
+import { companyCopy, metaDescription } from '../../../data/company';
+const copy = companyCopy.es.industries;
+---
+<BaseLayout locale="es" title={copy.title} description={metaDescription(copy.intro)} altLocaleHref="/en/industries/" pageType="CollectionPage">
+  <IndustriesPage locale="es" />
+</BaseLayout>

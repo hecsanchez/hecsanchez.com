@@ -15,6 +15,7 @@
 
   --font-serif: 'adobe-caslon-pro', Georgia, 'Times New Roman', serif;
   --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --text-xs: 0.875rem;
 
   --container-prose: 758px;
 }
@@ -30,6 +31,17 @@
 
   body {
     min-height: 100dvh;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+
+  /* Keep every visible label at the site's 14px minimum. */
+  .text-xs {
+    font-size: 14px;
+    line-height: 1.5;
   }
 
   /* Serif text uses native subpixel rendering — antialiasing makes Caslon look thin. */

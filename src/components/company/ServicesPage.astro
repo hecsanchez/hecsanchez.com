@@ -1,0 +1,23 @@
+---
+import type { Locale } from '../../i18n';
+import { commercial, companyCopy, companyRoutes, priceLabel } from '../../data/company';
+import ArrowLink from '../ArrowLink.astro';
+import CompanyClosing from './CompanyClosing.astro';
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const copy = companyCopy[locale].services;
+---
+<section class="mx-auto max-w-5xl px-6 pt-20 pb-12 md:pt-28">
+  <h1 class="max-w-[24ch] font-serif text-4xl leading-tight text-balance md:text-5xl">{copy.h1}</h1>
+  <p class="mt-6 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.intro}</p>
+</section>
+<div class="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-2">
+  {copy.offers.map(offer => <section id={offer.id} class="scroll-mt-8 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6 md:p-8">
+    <h2 class="font-serif text-3xl">{offer.title}</h2>
+    {priceLabel(offer.price, locale) && <p class="mt-4 font-medium text-[var(--color-accent)]">{priceLabel(offer.price, locale)}</p>}
+    <p class="mt-5 text-[var(--color-fg-muted)]">{commercial.customSystemsConfirmed && 'confirmedBody' in offer ? offer.confirmedBody : offer.body}</p>
+    {offer.id === 'diagnostic' && commercial.diagnosticCreditConfirmed && <p class="mt-4 text-[var(--color-fg-muted)]">{copy.credit}</p>}
+    {offer.id === 'build-team' && <p class="mt-6"><ArrowLink href={companyRoutes[locale].customSystems}>{locale === 'es' ? 'Ver sistemas a la medida' : 'See custom systems'}</ArrowLink></p>}
+  </section>)}
+</div>
+<CompanyClosing locale={locale} title={copy.closingTitle} body={copy.closing} placement="services_closing" />

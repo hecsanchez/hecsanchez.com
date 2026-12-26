@@ -1,10 +1,12 @@
 ---
 import { t, type Locale, contactInfo } from '../../i18n';
+import { whatsappHref } from '../../data/contact';
 
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const dict = t(locale);
 const page = dict.contact;
+const whatsapp = whatsappHref(locale);
 ---
 
 <section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
@@ -17,6 +19,7 @@ const page = dict.contact;
   <p id="contact-intro-default" class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introDefault}</p>
   <p id="contact-intro-agency" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introAgency}</p>
   <p id="contact-intro-founder" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introFounder}</p>
+  {whatsapp && <p class="mt-6"><a href={whatsapp} class="text-[var(--color-accent)] underline underline-offset-4">{locale === 'es' ? '¿Prefieres WhatsApp? Escríbeme.' : 'Prefer WhatsApp? Message me.'}</a></p>}
 </section>
 
 <section class="mx-auto max-w-3xl px-6 pb-10">
@@ -28,6 +31,7 @@ const page = dict.contact;
 
 <section class="mx-auto max-w-4xl px-6 pb-12">
   <h2 class="font-serif text-2xl">{page.bookingLabel}</h2>
+  <p class="mt-4 text-sm"><a href={`https://cal.com/${contactInfo.calLink}`} target="_blank" rel="noopener" class="underline underline-offset-4">{locale === 'es' ? 'Abrir el calendario en otra pestaña' : 'Open the calendar in another tab'}</a></p>
   <!-- Cal.com inline embed. Email below stays visible if the embed fails to load. -->
   <div
     id="cal-inline"
