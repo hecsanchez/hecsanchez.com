@@ -89,3 +89,16 @@ test('root language choice stays put and booking/email analytics include only pa
     expect(JSON.stringify(events)).not.toContain('private@example.invalid');
   }
 });
+
+test('language switches preserve shared anchors and send unmatched Spanish pages to the English home without a fragment', async ({ page }) => {
+  for (const [path, expected] of [
+    ['/es/servicios/#diagnostic', '/en/services/#diagnostic'],
+    ['/es/#selected-work', '/en/#selected-work'],
+    ['/es/automatizacion-comercial/#diagnostico', '/en/'],
+    ['/es/ia/#kit', '/en/'],
+  ]) {
+    await page.goto(path);
+    await expect(page.locator('[data-locale-switch]').first()).toHaveAttribute('href', expected);
+    if (expected === '/en/') await expect(page.locator('link[hreflang="en"]')).toHaveCount(0);
+  }
+});

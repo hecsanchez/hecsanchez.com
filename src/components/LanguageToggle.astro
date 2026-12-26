@@ -23,14 +23,16 @@ const href = altLocaleHref ?? fallback;
 </div>
 
 <script is:inline>
-  // Project and section anchors use the same IDs in both locales, so carry the
-  // current fragment across when switching languages.
+  // Keep shared section anchors across translations. A fallback to the other
+  // homepage starts there without carrying an unmatched page's fragment.
   (function () {
     const sync = () => {
       const hash = window.location.hash;
       for (const link of document.querySelectorAll('a[data-locale-switch]')) {
         const base = link.getAttribute('href').split('#')[0];
-        link.setAttribute('href', hash ? base + hash : base);
+        const targetIsHome = /^\/(?:es|en)\/?$/.test(base);
+        const pageIsHome = /^\/(?:es|en)\/?$/.test(window.location.pathname);
+        link.setAttribute('href', hash && (!targetIsHome || pageIsHome) ? base + hash : base);
       }
     };
     sync();

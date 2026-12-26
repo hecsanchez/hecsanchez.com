@@ -5,7 +5,7 @@ The company path now starts with systems and AI for companies in Puebla and Quer
 ## Scope
 
 - Reused the existing typography, colors, spacing, cards, links, FAQ and contact components.
-- Replaced the header with Services, Industries, Custom systems, Work, About, booking and the matching language switch. Added the five footer columns from the PRD.
+- Replaced the header with Services, Industries, Custom systems, Work, About, booking and the matching language switch. Added the five footer columns from the PRD. Translated pages retain shared section anchors; unmatched Spanish pages switch to `/en/` without carrying a fragment.
 - Replaced both homepages with the nine requested sections. Newsletter signup remains on both writing indexes and article pages; it leaves both homepages.
 - Added the shared industry template, all eight industry detail pages, both overviews, Services and Custom systems.
 - Updated the About intros while retaining career history and existing client names there. Removed empty career-logo frames. Moved the agency offer below the history as a text link.
@@ -64,7 +64,7 @@ npm run test:browser
 git diff --check
 ```
 
-Final results: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 52 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 14 artifact assertions pass in each of the three build modes; and all 43 browser tests pass. The final verification ran build and browser steps sequentially to avoid development-module cache interference.
+Final results: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 52 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 14 artifact assertions pass in each of the three build modes; and all 44 browser tests pass. The final verification ran build and browser steps sequentially to avoid development-module cache interference.
 
 The repository's Node engine is pinned to `24.x`, matching the Vercel project and the function packaging smoke tests. The previous open-ended `>=22` range allowed the preview builder to choose Node 26 despite the project's Node 24 setting. No dependency version or production project setting was changed.
 
