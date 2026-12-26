@@ -40,9 +40,17 @@ All four production agency variants were checked: bare and www hosts, each with 
 
 Vercel has the verified signup and agency integration settings on production only. The review preview does not copy production credentials or enable a new data path. Existing kit URLs render the same safe, disabled, noindex draft used in local development when preview credentials are absent. Newsletter and agency requests retain their existing truthful unavailable/email fallbacks. Published form behavior is covered locally with fictional test configuration and intercepted provider responses.
 
+Preview builds also omit automatic production analytics loading. The page/language click hooks remain testable without recording review traffic in the production tracker.
+
 Production remains guarded by the existing complete-environment assertion. Existing production signup behavior is unchanged. No live lead, newsletter request, kit request, appointment or email was created during verification. Cal.com's existing booking destination and the existing Kit Contexto ZIP both returned HTTP 200 in read-only checks.
 
 The real Cal.com inline iframe was also opened on both contact pages at 360 px. Its existing event heading, “Chat con Hector”, was visible in both cases, with no horizontal overflow. No time or appointment was selected.
+
+## Existing analytics launch blocker
+
+The production source already points at `https://plausible.io/js/pa-LLj1kLisNbG0bzRIrzcq1.js`. That URL returns HTTP 404 with no referrer, a production referrer or a preview referrer. A real-browser audit traced the console error on every reviewed page to that single external script. The new pages produce no uncaught JavaScript errors.
+
+Hec needs to supply the correct snippet or script URL from the existing Plausible account before production event delivery can be verified. No tracking identifier was invented, no provider was replaced, and the production tracking setting was not altered. Booking, email and conditional WhatsApp event hooks are implemented and tested with page and language, but live production event delivery remains blocked by the existing unavailable SDK.
 
 ## Verification
 

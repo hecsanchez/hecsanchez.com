@@ -71,6 +71,8 @@ const {
 } = Astro.props;
 
 const dict = t(locale);
+// Review deployments keep their visits out of the existing production tracker.
+const shouldLoadAnalytics = analyticsEnabled && process.env.VERCEL_ENV !== 'preview';
 const canonical = new URL(`${Astro.url.pathname.replace(/\/$/, '')}/`, Astro.site);
 const canonicalHref = canonical.toString();
 const ogImageUrl = new URL(ogImage ?? '/hecsanchez.png', Astro.site).toString();
@@ -143,7 +145,7 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
       article={article}
     />
 
-    <SiteAnalytics enabled={analyticsEnabled} aiPage={aiPage} />
+    <SiteAnalytics enabled={shouldLoadAnalytics} aiPage={aiPage} />
   </head>
   <body class:list={['flex min-h-dvh flex-col', { 'ai-body': aiPage }]}>
     <a

@@ -59,6 +59,7 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
     assert.ok(main.includes(`/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}/lia/`));
     for (const route of [locale, ...pairs.map(pair => pair[locale === 'es' ? 0 : 1])]) {
       const page = html(route);
+      if (process.env.VERCEL_ENV === 'preview') assert.doesNotMatch(page, /name="hec-analytics-mode"/);
       if (!commercial.pricesConfirmed) assert.doesNotMatch(page, /(?:MX)?\$\d|25,000|48,000/);
       if (!commercial.customSystemsConfirmed) assert.doesNotMatch(page, /sin costo adicional|at no extra cost|minimum contract|Contrato mínimo/);
       assert.doesNotMatch(page, /href="https:\/\/wa\.me\//);
