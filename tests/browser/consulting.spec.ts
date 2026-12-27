@@ -4,12 +4,17 @@ import AxeBuilder from '@axe-core/playwright';
 test('company buyer paths and existing Spanish consulting and project links reach contact', async ({ page }) => {
   await page.goto('/es/');
   const main = page.locator('main');
-  await expect(main.locator('h1')).toHaveText('Del Excel y el WhatsApp a la IA, paso a paso.');
+  await expect(main.locator('h1')).toHaveText('¿Tu empresa creció, pero la operación sigue en Excel y WhatsApp?');
+  await expect(main.locator('h1 + p')).toHaveText('Reviso contigo y con tu equipo qué sirve, qué falta y qué hay que conectar. Ya con eso en orden, metemos IA donde de verdad les quite trabajo.');
+  await expect(main.getByText('Soy Hec Sánchez. Trabajo con empresas de Puebla y Querétaro como su director de tecnología externo.', { exact: true })).toBeVisible();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene.');
   await expect(main.getByRole('link', { name: 'Agendar una llamada' }).first()).toHaveAttribute('href', '/es/contacto');
   const proof = page.locator('#selected-work');
-  await expect(proof.locator('a[href="/es/proyectos/the-woods-crm/"]')).toHaveCount(1);
-  await expect(proof.locator('a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(1);
-  await expect(proof.locator('a[href*="yepkey"]')).toHaveCount(0);
+  await expect(proof.getByRole('heading')).toHaveText('Algunas empresas con las que he trabajado');
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Camino Real', 'Cabify']);
+  await expect(proof.locator('img')).toHaveCount(0);
+  await expect(proof.getByRole('link', { name: 'Ver todos los proyectos' })).toHaveAttribute('href', '/es/proyectos');
+  await expect(main.locator('a[href="/es/proyectos/lia/"],a[href="/es/proyectos/the-woods-crm/"],a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(0);
   await page.locator('footer').getByRole('link', { name: 'Automatización comercial' }).click();
   await expect(page).toHaveURL(/\/es\/automatizacion-comercial\/$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.hecsanchez.com/es/automatizacion-comercial/');
@@ -26,7 +31,13 @@ test('company buyer paths and existing Spanish consulting and project links reac
     await expect(main.getByRole('link', { name: 'Conoce la oferta de automatización comercial' })).toHaveAttribute('href', '/es/automatizacion-comercial/');
   }
   await page.goto('/en/');
-  await expect(main.locator('h1')).toHaveText('From spreadsheets and WhatsApp to AI, one step at a time.');
+  await expect(main.locator('h1')).toHaveText('Your company grew, but operations still run on Excel and WhatsApp?');
+  await expect(main.locator('h1 + p')).toHaveText("I sit down with you and your team to see what works, what's missing and what needs connecting. Once that's in order, we bring in AI where it really takes work off your team.");
+  await expect(main.getByText("I'm Hec Sánchez. I work with companies in Puebla and Querétaro as their external CTO.", { exact: true })).toBeVisible();
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'I get your systems in order, connect them and put AI to work where it pays off.');
+  await expect(proof.getByRole('heading')).toHaveText('Some companies I’ve worked with');
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Camino Real', 'Cabify']);
+  await expect(proof.getByRole('link', { name: 'See all work' })).toHaveAttribute('href', '/en/projects');
   await expect(main.getByRole('link', { name: 'Book a call' }).first()).toHaveAttribute('href', '/en/contact');
   await expect(main).not.toContainText('MX$');
   await expect(main.locator('a[href="/es/ia/"]')).toHaveCount(0);

@@ -139,7 +139,9 @@ test('LÍA builds both public case studies with reciprocal metadata, six measure
     const listGraph = JSON.parse(index.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
     const collection = listGraph.find((node: Record<string, unknown>) => node['@type'] === 'CollectionPage');
     assert.ok(collection.mainEntity.itemListElement.some((entry: { name: string; url: string }) => entry.name === 'LÍA' && entry.url === `https://www.hecsanchez.com/${prefix}/#lia`));
-    assert.equal(readFileSync(`dist/${locale}/index.html`, 'utf8').includes(`/${prefix}/lia`), true);
+    const home = readFileSync(`dist/${locale}/index.html`, 'utf8');
+    assert.ok(home.includes(`href="/${prefix}"`));
+    assert.equal(home.includes(`href="/${prefix}/lia/"`), false);
   }
 });
 

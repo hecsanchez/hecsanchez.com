@@ -55,8 +55,11 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
     const main = home.match(/<main\b[^>]*>(.*?)<\/main>/s)![1];
     assert.doesNotMatch(main, /subscribe-block-form|latest writing|últimos artículos/i);
     assert.ok(html(locale === 'es' ? 'es/escritos' : 'en/writing').includes('subscribe-block-form'));
-    assert.equal(main.includes('Lala'), commercial.homeClientNamesConfirmed);
-    assert.ok(main.includes(`/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}/lia/`));
+    for (const name of ['Lala', 'Freightliner', 'Camino Real', 'Cabify']) assert.equal(main.includes(name), commercial.homeClientNamesConfirmed);
+    const projects = `/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}`;
+    assert.ok(main.includes(`href="${projects}"`));
+    for (const project of ['lia', 'the-woods-crm', 'hubspot-lead-routing']) assert.ok(!main.includes(`href="${projects}/${project}/"`));
+    assert.ok(main.includes(locale === 'es' ? 'Algunas empresas con las que he trabajado' : 'Some companies I’ve worked with'));
     for (const route of [locale, ...pairs.map(pair => pair[locale === 'es' ? 0 : 1])]) {
       const page = html(route);
       if (process.env.VERCEL_ENV === 'preview') assert.doesNotMatch(page, /name="hec-analytics-mode"/);

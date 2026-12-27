@@ -62,7 +62,7 @@ for (const [locale, prefix, alternate] of [
     expect(errors).toEqual([]);
   });
 
-  test(`${locale}: LÍA index entry and local navigation resolve, company homepage links to approved work`, async ({ page, request }) => {
+  test(`${locale}: LÍA index entry and local navigation resolve, company homepage keeps the work index link`, async ({ page, request }) => {
     await page.goto(`${prefix}/`);
     const entry = page.locator(`#${slug}`);
     await expect(entry.locator('h2 a')).toHaveText('LÍA');
@@ -77,8 +77,9 @@ for (const [locale, prefix, alternate] of [
       expect(response.ok(), href).toBe(true);
     }
     await page.goto(`/${locale}/`);
-    await expect(page.locator(`main a[href="${prefix}/${slug}/"]`)).toHaveCount(1);
-    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(1);
-    await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing/"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}/${slug}/"]`)).toHaveCount(0);
+    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(0);
+    await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing/"]`)).toHaveCount(0);
   });
 }

@@ -1,13 +1,15 @@
 import type { Locale } from '../i18n';
 
 export const companyProjectOrder = ['lia', 'the-woods-crm', 'hubspot-lead-routing', 'estateflow', 'beni', 'clarisse', 'yepkey'] as const;
+/** Owner-approved homepage names, supported by the existing bilingual About copy. */
+export const homeTrustCompanies = ['Lala', 'Freightliner', 'Camino Real', 'Cabify'] as const;
 
 /** Candidate commercial inputs stay private to the build until Hec confirms them. */
 export const commercial = {
   pricesConfirmed: false,
   diagnosticCreditConfirmed: false,
   customSystemsConfirmed: false,
-  homeClientNamesConfirmed: false,
+  homeClientNamesConfirmed: true,
   currency: 'MXN',
   diagnostic: 25000,
   aiProject: { min: 75000, max: 150000 },
@@ -36,9 +38,10 @@ export const companyCopy = {
     servicesLink: commercial.pricesConfirmed ? 'Ver servicios y precios' : 'Ver servicios',
     home: {
       title: 'Sistemas e IA para empresas en Puebla y Querétaro · Hec Sánchez',
-      h1: 'Del Excel y el WhatsApp a la IA, paso a paso.',
-      intro: 'Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene.',
-      identity: 'Soy Hec Sánchez, director de tecnología externo para empresas de Puebla y Querétaro.',
+      description: 'Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene.',
+      h1: '¿Tu empresa creció, pero la operación sigue en Excel y WhatsApp?',
+      intro: 'Reviso contigo y con tu equipo qué sirve, qué falta y qué hay que conectar. Ya con eso en orden, metemos IA donde de verdad les quite trabajo.',
+      identity: 'Soy Hec Sánchez. Trabajo con empresas de Puebla y Querétaro como su director de tecnología externo.',
       highlight: '¿Aún no tienes ERP o CRM? Lo construimos a tu medida, sin costo adicional.*',
       smallPrint: '*Incluido en el plan mensual con equipo. Ver condiciones.',
       stagesTitle: '¿Dónde estás hoy?',
@@ -56,15 +59,9 @@ export const companyCopy = {
         { title: 'Primer proyecto', body: 'Un proceso con IA funcionando en 4 a 6 semanas, medido antes y después, o tu primer módulo de CRM o inventario a precio fijo.' },
         { title: 'Director de tecnología externo', body: 'Me quedo contigo cada mes para cuidarlo, capacitar a tu gente y sumar el siguiente.' },
       ],
-      proofTitle: 'Lo que ya está funcionando',
-      proof: [
-        { id: 'lia', title: 'LÍA', body: 'Un agente de IA que contesta a prospectos por WhatsApp, los califica, agenda visitas y pasa la conversación a una persona cuando hace falta. En producción con clientes reales.' },
-        { id: 'the-woods-crm', title: 'The Woods', body: 'Un CRM con WhatsApp conectado al expediente de cada cliente. La IA prepara el seguimiento, una persona lo revisa, y la cotización aprobada pasa a compras y entregas.' },
-        { id: 'hubspot-lead-routing', title: 'HubSpot', body: 'Una app que asigna cada prospecto al asesor que está en turno, dentro del sistema que el equipo ya usaba.' },
-      ],
+      trustTitle: 'Algunas empresas con las que he trabajado',
       allWork: 'Ver todos los proyectos', aboutTitle: 'Hola, soy Hec',
       about: 'Llevo 16 años haciendo software. Fui Head of Engineering. Viví ocho años en Reino Unido y hoy vivo en Puebla.',
-      aboutWithNames: 'Llevo 16 años haciendo software. Fui Head of Engineering y he colaborado en proyectos para Lala, Freightliner, Camino Real y Cabify. Viví ocho años en Reino Unido y hoy vivo en Puebla.',
       approach: 'Te voy a decir cuándo la IA sí conviene, cuándo basta con ordenar lo que ya tienes y cuándo es mejor comprar que construir. Y si tu planta está en Puebla o Querétaro, voy a verla.',
       faqTitle: 'Preguntas frecuentes',
       faqs: [
@@ -111,9 +108,10 @@ export const companyCopy = {
     servicesLink: commercial.pricesConfirmed ? 'See services and prices' : 'See services',
     home: {
       title: 'Systems and AI for companies in Puebla and Querétaro · Hec Sánchez',
-      h1: 'From spreadsheets and WhatsApp to AI, one step at a time.',
-      intro: 'I get your systems in order, connect them and put AI to work where it pays off.',
-      identity: 'I’m Hec Sánchez, a fractional CTO for companies in Puebla and Querétaro, Mexico.',
+      description: 'I get your systems in order, connect them and put AI to work where it pays off.',
+      h1: 'Your company grew, but operations still run on Excel and WhatsApp?',
+      intro: "I sit down with you and your team to see what works, what's missing and what needs connecting. Once that's in order, we bring in AI where it really takes work off your team.",
+      identity: "I'm Hec Sánchez. I work with companies in Puebla and Querétaro as their external CTO.",
       highlight: 'No ERP or CRM yet? We build one around how you work, at no extra cost.*',
       smallPrint: '*Included in the monthly plan with a build team. See terms.',
       stagesTitle: 'Where are you today?',
@@ -131,15 +129,9 @@ export const companyCopy = {
         { title: 'First project', body: 'One AI process running in 4 to 6 weeks, measured before and after, or your first CRM or inventory module at a fixed price.' },
         { title: 'Fractional CTO', body: 'I stay on each month to look after it, train your people and add the next one.' },
       ],
-      proofTitle: 'Already up and running',
-      proof: [
-        { id: 'lia', title: 'LÍA', body: 'An AI agent that answers leads on WhatsApp, qualifies them, books visits and hands over to a person when needed. In production with real clients.' },
-        { id: 'the-woods-crm', title: 'The Woods', body: 'A CRM with WhatsApp linked to each customer’s record. AI drafts the follow-up, a person reviews it, and approved quotes move on to purchasing and delivery.' },
-        { id: 'hubspot-lead-routing', title: 'HubSpot', body: 'An app that assigns each lead to the advisor on shift, inside the system the team already used.' },
-      ],
+      trustTitle: 'Some companies I’ve worked with',
       allWork: 'See all work', aboutTitle: 'Hi, I’m Hec',
       about: 'I’ve been building software for 16 years. I was Head of Engineering. I lived in the UK for eight years and now live in Puebla.',
-      aboutWithNames: 'I’ve been building software for 16 years. I was Head of Engineering, and I’ve contributed to projects for Lala, Freightliner, Camino Real and Cabify. I lived in the UK for eight years and now live in Puebla.',
       approach: 'I’ll tell you when AI is worth it, when tidying up what you have is enough, and when buying beats building. If your plant is in Puebla or Querétaro, I’ll come and see it.',
       faqTitle: 'Common questions',
       faqs: [
