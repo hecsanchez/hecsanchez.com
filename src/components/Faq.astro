@@ -2,14 +2,15 @@
 interface Props {
   title: string;
   items: readonly { q: string; a: string }[];
+  wide?: boolean;
 }
 
-const { title, items } = Astro.props;
+const { title, items, wide = false } = Astro.props;
 ---
 
-<section class="mx-auto max-w-3xl px-6 py-14">
+<section class:list={['mx-auto px-6 py-14', wide ? 'max-w-5xl' : 'max-w-3xl']}>
   <h2 class="font-serif text-3xl">{title}</h2>
-  <div class="mt-8 divide-y divide-[var(--color-border)]">
+  <div class="mt-8 max-w-3xl divide-y divide-[var(--color-border)]">
     {items.map((item) => (
       <div class="py-6">
         <h3 class="font-serif text-xl">{item.q}</h3>

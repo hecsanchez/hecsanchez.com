@@ -14,12 +14,12 @@ const home = copy.home;
 const routes = companyRoutes[locale];
 ---
 <section class="mx-auto max-w-5xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
-  <div class="max-w-3xl">
-    <h1 class="font-serif text-3xl leading-[1.15] text-balance md:text-5xl">{home.h1}</h1>
-    <p class="mt-6 max-w-[52ch] text-[var(--color-fg-muted)]">{home.intro}</p>
+  <div class="home-hero mx-auto max-w-3xl text-center">
+    <h1 class="hero-reveal font-serif text-3xl leading-[1.15] text-balance md:text-5xl">{home.h1}</h1>
+    <p class="hero-reveal hero-intro mx-auto mt-6 max-w-[52ch] text-[var(--color-fg-muted)]">{home.intro}</p>
     {commercial.customSystemsConfirmed && <p class="mt-6 font-medium"><a href={routes.customSystems} class="text-[var(--color-accent)] underline underline-offset-4">{home.highlight}</a></p>}
-    <p class="mt-5 text-[var(--color-fg-muted)]">{home.identity}</p>
-    <CompanyActions locale={locale} placement="home_hero" />
+    <p class="hero-reveal hero-identity mx-auto mt-5 max-w-[52ch] text-[var(--color-fg-muted)]">{home.identity}</p>
+    <div class="hero-reveal hero-actions"><CompanyActions locale={locale} placement="home_hero" centered /></div>
     {commercial.customSystemsConfirmed && <p class="mt-5 text-sm text-[var(--color-fg-muted)]"><a href={`${routes.customSystems}#terms`} class="underline underline-offset-4">{home.smallPrint}</a></p>}
   </div>
 </section>
@@ -60,5 +60,21 @@ const routes = companyRoutes[locale];
     </div>
   </div>
 </section>
-<Faq title={home.faqTitle} items={home.faqs.map(faq => ({ q: faq.question, a: faq.answer }))} />
+<Faq title={home.faqTitle} items={home.faqs.map(faq => ({ q: faq.question, a: faq.answer }))} wide />
 <CompanyClosing locale={locale} title={home.closingTitle} body={home.closing} placement="home_closing" />
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-reveal {
+      animation: hero-enter 520ms cubic-bezier(.22, 1, .36, 1) backwards;
+    }
+    .hero-intro { animation-delay: 80ms; }
+    .hero-identity { animation-delay: 160ms; }
+    .hero-actions { animation-delay: 240ms; }
+    .home-hero:focus-within .hero-reveal { animation: none; }
+    @keyframes hero-enter {
+      from { opacity: .9; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  }
+</style>

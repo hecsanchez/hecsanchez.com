@@ -36,7 +36,7 @@ const whatsapp = whatsappHref(locale);
   <div
     id="cal-inline"
     class="mt-6 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)]"
-    style="min-width:0;min-height:680px;width:100%;"
+    style="min-width:0;width:100%;"
   ></div>
   <script type="text/javascript" is:inline define:vars={{ calLink: contactInfo.calLink }}>
     (function (C, A, L) {
@@ -92,6 +92,11 @@ const whatsapp = whatsappHref(locale);
     });
   </script>
 </section>
+
+<style>
+  /* Cal inserts this element with inline flex; keep the embed in normal flow. */
+  #cal-inline :global(cal-inline) { display: block !important; }
+</style>
 
 <section class="mx-auto max-w-3xl px-6 pb-20">
   <h2 class="font-serif text-2xl">{page.emailTitle}</h2>

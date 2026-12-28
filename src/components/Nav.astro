@@ -13,6 +13,8 @@ const labels = locale === 'es'
   : { services: 'Services', industries: 'Industries', custom: 'Custom systems', work: 'Work', about: 'About', nav: 'Main navigation' };
 const trailing = [{ href: c.customSystems, label: labels.custom }, { href: r.projects, label: labels.work }, { href: r.about, label: labels.about }];
 const linkClass = 'py-2 text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]';
+const industriesLabel = locale === 'es' ? 'Mostrar industrias' : 'Show industries';
+const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
 ---
 <header class="border-b border-[var(--color-border)]">
   <div class="mx-auto flex max-w-5xl items-center justify-between gap-5 px-6 py-5">
@@ -21,15 +23,14 @@ const linkClass = 'py-2 text-[var(--color-fg-muted)] transition hover:text-[var(
     </a>
     <nav class="hidden items-center gap-5 text-sm lg:flex" aria-label={labels.nav}>
       <a href={c.services} class={linkClass}>{labels.services}</a>
-      <div class="relative" data-disclosure>
-        <button type="button" id="industries-button" aria-expanded="false" aria-controls="industries-menu" class={`inline-flex items-center gap-1.5 ${linkClass}`}>
-          {labels.industries}
+      <div class="relative flex items-center" data-disclosure>
+        <a id="industries-link" href={c.industries} class={linkClass} aria-current={isCurrent(c.industries) ? 'page' : undefined}>{labels.industries}</a>
+        <button type="button" id="industries-button" aria-label={industriesLabel} aria-expanded="false" aria-controls="industries-menu" class="inline-flex min-h-11 min-w-6 items-center justify-center text-[var(--color-fg-muted)]">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
-        <div id="industries-menu" hidden class="absolute left-0 top-full z-40 mt-2 w-72 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-2 shadow-lg">
+        <div id="industries-menu" hidden class="absolute left-0 top-full z-40 w-72 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-2 shadow-lg">
           <ul>
-            <li><a href={c.industries} class="block rounded-lg px-3 py-3 hover:bg-[var(--color-bg-soft)]">{locale === 'es' ? 'Ver industrias' : 'All industries'}</a></li>
-            {industries.map(industry => <li><a href={industryHref(industry, locale)} class="block rounded-lg px-3 py-3 hover:bg-[var(--color-bg-soft)]">{industry[locale].label}</a></li>)}
+            {industries.map(industry => <li><a href={industryHref(industry, locale)} aria-current={isCurrent(industryHref(industry, locale)) ? 'page' : undefined} class="block rounded-lg px-3 py-3 hover:bg-[var(--color-bg-soft)]">{industry[locale].label}</a></li>)}
           </ul>
         </div>
       </div>
@@ -44,43 +45,66 @@ const linkClass = 'py-2 text-[var(--color-fg-muted)] transition hover:text-[var(
   <div id="mobile-nav" hidden class="border-t border-[var(--color-border)] lg:hidden">
     <nav class="mx-auto flex max-w-5xl flex-col px-6 py-4 text-base" aria-label={labels.nav}>
       <a href={c.services} class="py-3">{labels.services}</a>
-      <details class="py-3">
-        <summary class="cursor-pointer">{labels.industries}</summary>
-        <ul class="mt-3 border-l border-[var(--color-border)] pl-5">
-          <li><a href={c.industries} class="block py-3">{locale === 'es' ? 'Ver industrias' : 'All industries'}</a></li>
-          {industries.map(industry => <li><a href={industryHref(industry, locale)} class="block py-3">{industry[locale].label}</a></li>)}
+      <div>
+        <div class="flex items-center justify-between">
+          <a href={c.industries} class="py-3" aria-current={isCurrent(c.industries) ? 'page' : undefined}>{labels.industries}</a>
+          <button id="mobile-industries-toggle" type="button" aria-label={industriesLabel} aria-expanded="false" aria-controls="mobile-industries-menu" class="inline-flex min-h-11 min-w-11 items-center justify-center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
+        <ul id="mobile-industries-menu" hidden class="mt-3 border-l border-[var(--color-border)] pl-5">
+          {industries.map(industry => <li><a href={industryHref(industry, locale)} aria-current={isCurrent(industryHref(industry, locale)) ? 'page' : undefined} class="block py-3">{industry[locale].label}</a></li>)}
         </ul>
-      </details>
+      </div>
       {trailing.map(link => <a href={link.href} class="py-3">{link.label}</a>)}
       <a href={r.contact} class="mt-3 self-start rounded-full bg-[var(--color-accent)] px-6 py-3 text-[var(--color-bg)] hover:text-[var(--color-bg)]">{companyCopy[locale].booking}</a>
       <div class="mt-5 border-t border-[var(--color-border)] pt-4"><LanguageToggle locale={locale} altLocaleHref={altLocaleHref} /></div>
     </nav>
   </div>
 </header>
+<style>
+  a[aria-current='page'] { color: var(--color-fg); font-weight: 500; }
+</style>
 <script is:inline define:vars={{ openLabel: dict.nav.openMenu, closeLabel: dict.nav.closeMenu }}>
   (() => {
     const button = document.getElementById('industries-button');
+    const link = document.getElementById('industries-link');
     const menu = document.getElementById('industries-menu');
-    if (button && menu) {
+    if (button && link && menu) {
       const disclosure = button.parentElement;
       const setOpen = open => { menu.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
-      button.addEventListener('click', () => setOpen(menu.hidden));
-      button.addEventListener('keydown', event => {
+      let returningFocus = false;
+      disclosure.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') setOpen(true); });
+      disclosure.addEventListener('pointerleave', () => { if (!disclosure.contains(document.activeElement)) setOpen(false); });
+      disclosure.addEventListener('focusin', () => { if (!returningFocus) setOpen(true); });
+      button.addEventListener('click', () => setOpen(true));
+      disclosure.addEventListener('keydown', event => {
         if (event.key !== 'ArrowDown') return;
         event.preventDefault(); setOpen(true); menu.querySelector('a')?.focus();
       });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !menu.hidden) { setOpen(false); button.focus(); }
+        if (event.key === 'Escape' && !menu.hidden) { setOpen(false); returningFocus = true; link.focus(); returningFocus = false; }
       });
       document.addEventListener('click', event => { if (!disclosure.contains(event.target)) setOpen(false); });
       disclosure.addEventListener('focusout', () => requestAnimationFrame(() => { if (!disclosure.contains(document.activeElement)) setOpen(false); }));
     }
     const mobileButton = document.getElementById('mobile-nav-toggle');
     const mobileMenu = document.getElementById('mobile-nav');
+    const mobileIndustriesButton = document.getElementById('mobile-industries-toggle');
+    const mobileIndustriesMenu = document.getElementById('mobile-industries-menu');
+    if (mobileIndustriesButton && mobileIndustriesMenu) {
+      mobileIndustriesButton.addEventListener('click', () => {
+        mobileIndustriesMenu.hidden = !mobileIndustriesMenu.hidden;
+        mobileIndustriesButton.setAttribute('aria-expanded', String(!mobileIndustriesMenu.hidden));
+      });
+    }
     if (mobileButton && mobileMenu) {
       const setOpen = open => {
         mobileMenu.hidden = !open; mobileButton.setAttribute('aria-expanded', String(open)); mobileButton.setAttribute('aria-label', open ? closeLabel : openLabel);
-        if (!open) mobileMenu.querySelectorAll('details').forEach(item => item.open = false);
+        if (!open && mobileIndustriesMenu && mobileIndustriesButton) {
+          mobileIndustriesMenu.hidden = true;
+          mobileIndustriesButton.setAttribute('aria-expanded', 'false');
+        }
       };
       mobileButton.addEventListener('click', () => setOpen(mobileMenu.hidden));
       document.addEventListener('keydown', event => { if (event.key === 'Escape' && !mobileMenu.hidden) { setOpen(false); mobileButton.focus(); } });
