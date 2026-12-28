@@ -14,6 +14,10 @@ for (const [locale, prefix, alternate] of [['en', '/en/projects', '/es/proyectos
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/beni/`);
       await expect(page.locator(`link[hreflang="${locale === 'en' ? 'es' : 'en'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}/beni/`);
       await expect(page.locator('a[href="https://beni.mx"]')).toBeVisible();
+      await expect(page.locator('.project-figure')).toHaveCount(1);
+      await expect(page.locator('.project-figure img')).toHaveAttribute('src', '/projects/beni/dashboard-public.webp');
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://www.hecsanchez.com/projects/beni/dashboard-public.webp');
+      expect(await page.content()).not.toMatch(/\/projects\/beni\/(?:hero\.jpg|wallet-public\.webp)|card illustration|ilustración de la tarjeta/);
       for (const image of await page.locator('main img').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
@@ -25,6 +29,7 @@ for (const [locale, prefix, alternate] of [['en', '/en/projects', '/es/proyectos
     await expect(card.locator('.project-type')).toHaveText(locale === 'en' ? 'Product' : 'Producto');
     await expect(card.locator('.project-type')).not.toContainText(/Live|En producción/);
     await expect(card).toContainText(locale === 'en' ? 'live loyalty platform' : 'plataforma de lealtad en producción');
+    await expect(card.locator('img')).toHaveAttribute('src', '/projects/beni/dashboard-public.webp');
     expect(await card.innerText()).not.toMatch(rejectedStatus);
     await card.locator('h2 a').click();
     await expect(page.locator('main h1')).toHaveText('Beni');

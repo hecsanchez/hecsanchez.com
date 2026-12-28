@@ -6,6 +6,9 @@ import { writeFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 
 const specs = [
+  { source: 'lia/02-configuracion-proyecto.webp', output: 'lia/configuration-public.webp', masks: [], note: 'Complete approved real-product configuration capture with fictional capture data; LÍA is in production for real clients. No interface is reconstructed.' },
+  { source: 'the-woods-crm/hero.png', output: 'the-woods-crm/record-demo.webp', masks: [[8, 944, 240, 43]], note: 'Owner-confirmed fictional demo data in the original real CRM capture. Names, amounts, dates, IDs, queue count and work details are retained under that attestation, not independently verified as synthetic. Only the owner-account footer is removed.' },
+  { source: 'estateflow/hero.png', output: 'estateflow/connections-public.webp', masks: [[298, 27, 180, 30], [333, 77, 65, 25], [18, 215, 192, 30], [43, 255, 187, 31], [18, 302, 192, 30], [43, 345, 187, 70], [5, 932, 249, 62]], note: 'Full-frame real connections/settings source, with client/project identifiers and account identity permanently removed. Navigation, product context and integration states retained. Not a pipeline or report.' },
   { source: 'lia/02-configuracion-proyecto.webp', output: 'lia/claims-detail.webp', crop: [1128, 840, 760, 320], masks: [], note: 'Index-only crop of the approved synthetic configuration capture, focused on permitted claims. The detail page preserves the complete original.' },
   { source: 'the-woods-crm/hero.png', output: 'the-woods-crm/delivery-public.webp', crop: [1253, 252, 309, 385], masks: [], note: 'The same delivery-only crop used on Home; excludes all record/customer/price/account fields.' },
   { source: 'the-woods-crm/hero.png', output: 'the-woods-crm/hero-public.webp', masks: [
@@ -19,7 +22,6 @@ const specs = [
   ], note: 'Account chrome and recent-contact table excluded; personal labels and operational counts removed.' },
   { source: 'hubspot-lead-routing/schedule.png', output: 'hubspot-lead-routing/schedule-public.webp', crop: [58, 62, 1482, 840], masks: Array.from({ length: 14 }, (_, i) => [161 + i * 98, 458, 75, 31]).concat(Array.from({ length: 11 }, (_, i) => [161 + i * 98, 748, 75, 31])), note: 'Calendar preserved; surrounding account chrome excluded and agent labels removed. Shift times remain visible.' },
   { source: 'estateflow/hero.png', output: 'estateflow/hero-public.webp', crop: [298, 132, 1265, 610], masks: [], note: 'Connections view only. Account identity and client navigation excluded; no credentials are displayed.' },
-  { source: 'beni/hero.jpg', output: 'beni/wallet-public.webp', crop: [874, 157, 480, 550], masks: [[975, 533, 93, 98]], note: 'Existing public-site phone illustration at its original proportions. QR code removed; no customer device screenshot is claimed.' },
   { source: 'beni/dashboard.png', output: 'beni/dashboard-public.webp', crop: [273, 0, 1327, 949], masks: [[1338, 407, 124, 114], [1246, 173, 190, 34], [339, 289, 61, 17], [1540, 192, 28, 27]], note: 'Program editor preserved. Pass QR, pass brand and visit count removed.' },
 ];
 const report = [];

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { agencyCopy } from '../src/features/agencies/content.ts';
 import { getProject } from '../src/data/projects.ts';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
@@ -45,6 +46,15 @@ test('agency copy uses first-person ownership without en dashes or third-person 
     const publicCopy = JSON.stringify({ cta: related.cta, home: related.home.agenciesBody, routing: related.howIWork.routeBody, lia: getProject('lia') });
     assert.doesNotMatch(publicCopy, /\u2013/);
     assert.doesNotMatch(publicCopy, thirdPerson);
+  }
+});
+
+test('agency conversion copy preserves every approved offer, limitation and FAQ answer', async () => {
+  const source = execFileSync('git', ['show', '3a462bcea00720a071f499fa65ba0d966c3ad672:src/features/agencies/content.ts'], { encoding: 'utf8' });
+  const { agencyCopy: approved } = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
+  const rewritten = new Set(['metaTitle', 'metaDescription', 'h1', 'intro']);
+  for (const locale of ['es', 'en'] as const) for (const [key, value] of Object.entries(approved[locale])) {
+    if (!rewritten.has(key)) assert.deepEqual(agencyCopy[locale][key as keyof typeof agencyCopy.es], value, `${locale}.${key}`);
   }
 });
 

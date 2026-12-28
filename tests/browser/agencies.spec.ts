@@ -39,7 +39,10 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       await expect(page.locator('.engine-lead')).toContainText(locale === 'en' ? 'My Engineering Engine' : 'Mi Engineering Engine');
       await expect(page.locator('[data-agency-portfolio="lia"]')).toContainText(locale === 'en' ? 'in production and serving real clients' : 'en producción y atendiendo a clientes reales');
       const beni = page.locator('[data-agency-portfolio="beni"]');
-      await expect(beni).toContainText(locale === 'en' ? 'Product · Live' : 'Producto · En producción');
+      for (const [id, file] of Object.entries({ lia: 'lia/configuration-public.webp', 'the-woods-crm': 'the-woods-crm/record-demo.webp', beni: 'beni/dashboard-public.webp', estateflow: 'estateflow/connections-public.webp' })) await expect(page.locator(`[data-agency-portfolio="${id}"] img`)).toHaveAttribute('src', `/projects/${file}`);
+      expect(await page.content()).not.toMatch(/\/projects\/beni\/(?:hero\.jpg|wallet-public\.webp)/);
+      await expect(beni.locator('.engine-kicker')).toHaveText(locale === 'en' ? 'Product' : 'Producto');
+      expect((await page.locator('[data-agency-portfolio] .engine-kicker').allTextContents()).join(' ')).not.toMatch(/Live|In development|En producción|En desarrollo/i);
       await expect(beni).toContainText(locale === 'en' ? 'live loyalty platform' : 'plataforma de lealtad en producción');
       expect(await beni.innerText()).not.toMatch(/in development|under development|en desarrollo|\bbeta\b|prototyp[eo]|prototipo|unlaunched|early[ -]access|acceso anticipado/i);
       const funnel = await page.locator('[data-agency-page]').innerText();
@@ -85,6 +88,38 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
     await expect(page.locator('.engine-faq details').first()).toHaveAttribute('open','');
     await expect(page.locator('link[rel=canonical]')).toHaveAttribute('href',new RegExp(locale==='en'?'/en/for-agencies/':'/es/para-agencias/'));
     await expect(page.locator(`link[hreflang=${locale==='en'?'es':'en'}]`)).toHaveCount(1);
+  }
+});
+test('agency decision path keeps terms, native details and anchor focus accessible', async ({ page }) => {
+  for (const locale of ['es', 'en']) {
+    await mockOffer(page);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 390, height: 926 });
+    await page.goto(locale === 'es' ? '/es/para-agencias/' : '/en/for-agencies/');
+    await expect(page.locator('.engine-delivery')).toContainText(locale === 'es' ? 'Una solicitud' : 'One active');
+    const work = page.locator('.engine-hero [data-agency-work]');
+    await work.focus(); await page.keyboard.press('Enter');
+    await expect(page.locator('#work')).toBeFocused();
+    const engineering = page.locator('#process > div > details');
+    await engineering.locator('summary').focus(); await page.keyboard.press('Enter');
+    await expect(engineering).toHaveAttribute('open', '');
+    await expect(engineering).toContainText(locale === 'es' ? 'agentes de programación' : 'coding agents');
+    await engineering.locator('summary').press('Enter');
+    await expect(engineering).not.toHaveAttribute('open', '');
+    await expect(page.locator('.engine-ownership')).toContainText(locale === 'es' ? 'licencias de terceros' : 'third-party licenses');
+    const future = page.locator('.engine-future');
+    await expect(future).toHaveCSS('background-color', 'rgb(237, 233, 228)');
+    await expect(future.locator('a,button')).toHaveCount(0);
+    await page.locator('.engine-closing [data-agency-apply]').focus();
+    await page.keyboard.press('Enter'); await expect(page.locator('#apply')).toBeFocused();
+    const schema = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+    const webPage = schema['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'WebPage');
+    expect(webPage.mainEntity.url).toBe(`https://www.hecsanchez.com/${locale}/${locale === 'es' ? 'para-agencias' : 'for-agencies'}/`);
+    expect(webPage.mainEntity['@type']).toBe('Service');
+    expect(JSON.stringify(webPage)).not.toMatch(/price|availability|rating/i);
+    await page.setViewportSize({ width: 674, height: 463 });
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
 });
 test('form errors preserve entries, prevent double submit and emit one anonymous success after save', async ({page})=>{

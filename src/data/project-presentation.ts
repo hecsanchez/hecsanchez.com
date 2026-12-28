@@ -3,10 +3,15 @@ import type { ProjectImage } from './projects';
 
 type Copy = { es: string; en: string };
 const replacements: Record<string, ProjectImage> = {
+  'lia/02-configuracion-proyecto.webp': {
+    file: 'lia/configuration-public.webp', responsiveWidths: [640, 960, 1440],
+    alt: { es: 'Configuración de conocimiento, canales y comportamiento del agente de LÍA con datos ficticios de captura.', en: 'LÍA agent knowledge, channels and behaviour configuration with fictional capture data.' },
+    caption: { es: 'Configuración del agente en LÍA, producto en producción que atiende clientes reales. Esta captura usa datos ficticios para proteger su información.', en: 'Agent configuration in LÍA, a production product serving real clients. This capture uses fictional data to protect their information.' },
+  },
   'the-woods-crm/hero.png': {
-    file: 'the-woods-crm/hero-public.webp', responsiveWidths: [640, 960, 1440],
-    alt: { es: 'Expediente de venta de The Woods con la cotización y sus etapas de entrega; datos del expediente ocultos.', en: 'The Woods sales record with its quote and delivery stages; record details are redacted.' },
-    caption: { es: 'La pestaña de cotización y el panel de estados de entrega del expediente. Se ocultaron nombres, referencias, fechas, importes y detalles del trabajo. Esta vista no muestra la bandeja de WhatsApp ni el inventario.', en: 'The record’s quote tab and delivery-status panel. Names, references, dates, amounts and job details have been removed. This view does not show the WhatsApp inbox or inventory.' },
+    file: 'the-woods-crm/record-demo.webp', responsiveWidths: [640, 960, 1440],
+    alt: { es: 'Expediente del CRM real de The Woods con cotización y etapas de entrega; datos ficticios de demostración.', en: 'The real Woods CRM sales record with a quote and delivery stages; fictional demo data.' },
+    caption: { es: 'Cotización y seguimiento de entrega en el CRM de The Woods. Los nombres, importes, fechas y referencias son datos ficticios de demostración confirmados por el dueño del producto. Esta vista no muestra la bandeja de WhatsApp ni el inventario.', en: 'Quote and delivery tracking in The Woods CRM. Names, amounts, dates and references are fictional demo data confirmed by the product owner. This view does not show the WhatsApp inbox or inventory.' },
   },
   'hubspot-lead-routing/hero.png': {
     file: 'hubspot-lead-routing/hero-public.webp', responsiveWidths: [640, 960, 1440],
@@ -19,14 +24,14 @@ const replacements: Record<string, ProjectImage> = {
     caption: { es: 'Los bloques de horario determinan quién está en turno. Las etiquetas personales están ocultas; el calendario conserva sus proporciones.', en: 'Schedule blocks determine who is on shift. Personal labels are redacted; the calendar retains its proportions.' },
   },
   'estateflow/hero.png': {
-    file: 'estateflow/hero-public.webp', responsiveWidths: [640, 960],
-    alt: { es: 'Panel de conexiones de Estateflow con HubSpot, Meta, WhatsApp y Aircall, sin datos de cuenta.', en: 'Estateflow connections for HubSpot, Meta, WhatsApp and Aircall, without account details.' },
-    caption: { es: 'Conexiones del producto en desarrollo. El recorte muestra integraciones y su estado, no un pipeline ni un reporte. Se excluyó la navegación de clientes y la identidad de cuenta.', en: 'Connections in the product under development. This crop shows integrations and their status, rather than a pipeline or report. Client navigation and account identity are excluded.' },
+    file: 'estateflow/connections-public.webp', responsiveWidths: [640, 960, 1440],
+    alt: { es: 'Vista completa de configuración y conexiones de Estateflow; identificadores de clientes, proyectos y cuenta ocultos.', en: 'Full Estateflow settings and connections view; client, project and account identifiers redacted.' },
+    caption: { es: 'Configuración de conexiones en Estateflow, producto en desarrollo. Conserva la navegación y el estado de las integraciones; los identificadores de clientes, proyectos y cuenta están ocultos. Esta vista no muestra el pipeline ni reportes.', en: 'Connection settings in Estateflow, a product under development. Navigation and integration states remain visible; client, project and account identifiers are redacted. This view does not show the pipeline or reports.' },
   },
   'beni/hero.jpg': {
-    file: 'beni/wallet-public.webp',
-    alt: { es: 'Ilustración del teléfono con la tarjeta de lealtad de Beni en su sitio público; QR oculto.', en: 'Phone and Beni loyalty-card illustration from the public website; QR redacted.' },
-    caption: { es: 'Cliente · ilustración de la tarjeta en el sitio público de Beni, conservando las proporciones del teléfono. QR oculto.', en: 'Customer · card illustration from Beni’s public website, preserving the phone’s proportions. QR redacted.' },
+    file: 'beni/dashboard-public.webp', responsiveWidths: [640, 960],
+    alt: { es: 'Editor real del programa de Beni con colores, sellos y vista del pase; marca, contador y QR ocultos.', en: 'Real Beni program editor with colours, stamps and pass preview; brand, count and QR redacted.' },
+    caption: { es: 'Editor del programa de lealtad y vista del pase en Beni. Se ocultaron la marca del pase, el contador y el QR.', en: 'Loyalty program editor and pass preview in Beni. Pass brand, count and QR are redacted.' },
   },
   'beni/dashboard.png': {
     file: 'beni/dashboard-public.webp', responsiveWidths: [640, 960],
@@ -35,7 +40,7 @@ const replacements: Record<string, ProjectImage> = {
   },
 };
 
-/** Presentation-only derivatives; original project copy, metadata and URLs stay intact. */
+/** Publishable presentation derivatives; original project facts and source files stay intact. */
 export function portfolioImage(image?: ProjectImage): ProjectImage | undefined {
   return image ? replacements[image.file] ?? image : undefined;
 }
@@ -47,11 +52,7 @@ export const woodsDelivery: ProjectImage = {
 };
 
 export function portfolioIndexImage(id: string, image?: ProjectImage): ProjectImage | undefined {
-  if (id === 'the-woods-crm') return woodsDelivery;
-  if (id === 'lia') return {
-    file: 'lia/claims-detail.webp', responsiveWidths: [640],
-    alt: { es: 'Detalle de las afirmaciones permitidas en la configuración de LÍA.', en: 'Detail of the permitted claims in LÍA’s configuration.' },
-  };
+  if (id === 'hubspot-lead-routing') return replacements['hubspot-lead-routing/schedule.png'];
   return portfolioImage(image);
 }
 
@@ -70,11 +71,11 @@ export function projectType(category: string) {
 }
 
 export const projectIndexCaptions: Record<string, Copy> = {
-  lia: { es: 'Definir qué sabe el agente y qué puede afirmar.', en: 'Define what the agent knows and what it can claim.' },
-  'the-woods-crm': { es: 'Consultar las etapas de entrega del pedido. Recorte del panel real de seguimiento.', en: 'Check the order’s delivery stages. Crop of the actual tracking panel.' },
-  'hubspot-lead-routing': { es: 'Consultar quién está en turno dentro de HubSpot. Etiquetas e indicadores ocultos.', en: 'Check who is on shift inside HubSpot. Labels and counts redacted.' },
-  estateflow: { es: 'Conectar las herramientas de la operación comercial.', en: 'Connect the tools used by the sales operation.' },
-  beni: { es: 'La tarjeta del cliente en el teléfono. Ilustración del sitio público; QR oculto.', en: 'The customer’s card on their phone. Public-site illustration; QR redacted.' },
+  lia: { es: 'Configurar conocimiento, canales y comportamiento del agente. LÍA atiende clientes reales en producción; esta captura usa datos ficticios.', en: 'Configure agent knowledge, channels and behaviour. LÍA serves real clients in production; this capture uses fictional data.' },
+  'the-woods-crm': { es: 'Consultar la cotización y sus etapas de entrega en el CRM real. Datos ficticios de demostración confirmados por el dueño del producto.', en: 'Check the quote and delivery stages in the real CRM. Fictional demo data confirmed by the product owner.' },
+  'hubspot-lead-routing': { es: 'Organizar las guardias que determinan quién recibe cada lead. Nombres de asesores ocultos.', en: 'Arrange the shifts that determine who receives each lead. Advisor names redacted.' },
+  estateflow: { es: 'Configurar conexiones y consultar su estado. Vista completa de configuración con identificadores ocultos; no muestra pipeline ni reportes.', en: 'Configure connections and check their status. Full settings view with identifiers redacted; it does not show the pipeline or reports.' },
+  beni: { es: 'Configurar el programa de lealtad y revisar el pase. Editor real; marca del pase, contador y QR ocultos.', en: 'Configure the loyalty program and preview the pass. Real editor; pass brand, count and QR redacted.' },
   clarisse: { es: 'Distribuir mesas e invitados en un plano completo. Datos ficticios de demostración.', en: 'Arrange tables and guests on a complete floor plan. Fictional demo data.' },
   yepkey: { es: 'Acceso por WhatsApp e integración en una aplicación. Ejemplo público ficticio.', en: 'WhatsApp sign-in and application integration. Fictional public example.' },
 };
@@ -104,7 +105,7 @@ export const caseGroups: Record<string, CaseGroup[]> = {
     { id: 'agency-operation', title: { es: 'La operación de la agencia', en: 'The agency’s operation' }, sections: [4], diagram: 'operations' },
   ],
   beni: [
-    { id: 'customer-owner', title: { es: 'Una visita, dos experiencias', en: 'One visit, two experiences' }, sections: [0, 1], pair: true },
+    { id: 'customer-owner', title: { es: 'Una visita, dos experiencias', en: 'One visit, two experiences' }, sections: [0, 1], hero: true },
     { id: 'implementation', title: { es: 'La implementación', en: 'Implementation' }, sections: [2] },
   ],
   clarisse: [

@@ -3,7 +3,7 @@ import AxeBuilder from '@axe-core/playwright';
 
 const slug = 'lia';
 const imageFiles = [
-  '02-configuracion-proyecto.webp',
+  'configuration-public.webp',
   '01-mapeo-crm.webp',
   '03-campana-aprobacion.webp',
   '04-importacion-consentimiento.webp',
@@ -24,8 +24,9 @@ for (const [locale, prefix, alternate] of [
       expect(response?.status()).toBe(200);
       await expect(page.locator('main h1')).toHaveText('LÍA');
       await expect(page.locator('main')).toContainText(locale === 'en' ? 'in production and serves real clients' : 'en producción y atiende a clientes reales');
-      const publicCopy = `${await page.locator('main').innerText()} ${await page.locator('meta[name="description"]').getAttribute('content')}`;
+      const publicCopy = `${await page.locator('.case-context').innerText()} ${await page.locator('meta[name="description"]').getAttribute('content')}`;
       expect(publicCopy).not.toMatch(/\u2013|\blocal\b|\bdemo(?:nstration)?\b|fictional|fictitious|fictici[oa]s?|demostraci[oó]n|prototyp[eo]|prototipo/i);
+      await expect(page.locator('.project-figure').first()).toContainText(locale === 'es' ? 'Esta captura usa datos ficticios' : 'This capture uses fictional data');
       await expect(page.locator('html')).toHaveAttribute('lang', locale === 'es' ? 'es-MX' : 'en-US');
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.hecsanchez.com${prefix}/${slug}/`);
       await expect(page.locator(`link[hreflang="${locale === 'es' ? 'en' : 'es'}"]`)).toHaveAttribute('href', `https://www.hecsanchez.com${alternate}/${slug}/`);
@@ -39,14 +40,15 @@ for (const [locale, prefix, alternate] of [
         await expect(image).toHaveJSProperty('complete', true);
         await expect(image).toHaveAttribute('src', `/projects/${slug}/${imageFiles[index]}`);
         expect(await image.getAttribute('alt')).toContain('LÍA');
-        const dimensions = await image.evaluate((img: HTMLImageElement) => ({
-          width: img.naturalWidth, height: img.naturalHeight,
-          declaredWidth: img.width, declaredHeight: img.height,
-          attributeWidth: Number(img.getAttribute('width')), attributeHeight: Number(img.getAttribute('height')),
-        }));
+        const dimensions = await image.evaluate(async (img: HTMLImageElement) => {
+          const bitmap = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
+          const result = { width: bitmap.width, height: bitmap.height, attributeWidth: Number(img.getAttribute('width')), attributeHeight: Number(img.getAttribute('height')) };
+          bitmap.close(); return result;
+        });
         expect(dimensions.width).toBeGreaterThan(0);
-        expect(dimensions.attributeWidth).toBe(dimensions.width);
-        expect(dimensions.attributeHeight).toBe(dimensions.height);
+        expect(dimensions.attributeWidth).toBe(index === 1 ? 1112 : 1920);
+        expect(dimensions.attributeHeight).toBe(1200);
+        expect(dimensions.width / dimensions.height).toBeCloseTo(dimensions.attributeWidth / dimensions.attributeHeight, 2);
         await expect(image.locator('..').locator('figcaption')).not.toBeEmpty();
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
@@ -68,7 +70,8 @@ for (const [locale, prefix, alternate] of [
     await expect(entry.locator('h2 a')).toHaveText('LÍA');
     await expect(entry).toContainText(locale === 'en' ? 'in production, serving real clients' : 'en producción y atiende a clientes reales');
     await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/${slug}`);
-    await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/claims-detail.webp`);
+    await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/configuration-public.webp`);
+    await expect(entry.locator('figcaption')).toContainText(locale === 'es' ? 'esta captura usa datos ficticios' : 'this capture uses fictional data');
     await entry.locator('h2 a').click();
     await expect(page.locator('main h1')).toHaveText('LÍA');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll(links => [...new Set(links.map(link => link.getAttribute('href')!))]);

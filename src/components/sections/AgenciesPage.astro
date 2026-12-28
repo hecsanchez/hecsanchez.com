@@ -5,7 +5,7 @@ import { agencyPublicWork } from '../../features/agencies/portfolio';
 import AgencyApplication from '../agencies/AgencyApplication.astro';
 import ArrowLink from '../ArrowLink.astro';
 import { resolveProjectImage } from '../../lib/projectImages';
-import { portfolioImage, portfolioIndexImage } from '../../data/project-presentation';
+import { portfolioIndexImage, projectType } from '../../data/project-presentation';
 import '../../styles/agencies.css';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
@@ -13,67 +13,86 @@ const c = agencyCopy[locale];
 const dict = t(locale);
 const es = locale === 'es';
 const work = agencyPublicWork.map(project => {
-  const hero = project.id === 'lia' ? portfolioIndexImage(project.id, project.hero) : portfolioImage(project.hero);
+  const hero = portfolioIndexImage(project.id, project.hero);
   return { project, hero, image: resolveProjectImage(hero?.file, hero?.responsiveWidths) };
 });
 ---
 <div class="engine" data-agency-page data-locale={locale}>
   <section class="engine-section engine-hero">
     <div class="engine-identity"><span>{c.label}</span><span>{c.endorsement}</span></div>
-    <p class="engine-eyebrow" data-open-eyebrow style="visibility:hidden" aria-hidden="true">{es ? 'Oferta fundadora · Solo las primeras cinco empresas' : 'Founding offer · Limited to the first five companies'}</p>
-    <h1>{c.h1}</h1>
-    <p class="engine-lead">{c.intro}</p>
-    <p class="engine-support">{c.support}</p>
-    <div class="engine-hero-price">
-      <p><strong data-current-price>$2,000 USD</strong> <span>{es ? '/ mes' : '/ month'}</span></p>
-      <p class="engine-small" data-current-label>{c.founding}</p>
-      <p class="engine-small" data-current-terms>{c.terms}</p>
-      <p class="engine-small engine-next">{c.next}</p>
+    <div class="engine-hero-grid">
+      <div>
+        <p class="engine-kicker engine-audience">{c.audience}</p>
+        <h1>{c.h1}</h1>
+        <p class="engine-lead">{c.intro}</p>
+        <p class="engine-support">{c.support}</p>
+        <div class="engine-actions">
+          <a class="engine-button" href="#apply" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a>
+          <a class="engine-text-link" href="#work" data-agency-work>{c.seeWork}<span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <aside class="engine-delivery" aria-label={c.deliveryLabel}>
+        <p class="engine-kicker">{c.deliveryLabel}</p>
+        <ul>{c.deliveryFacts.map(item => <li>{item}</li>)}</ul>
+        <div class="engine-hero-price">
+          <p class="engine-small" data-current-label>{c.founding}</p>
+          <p><strong data-current-price>$2,000 USD</strong> <span>{es ? '/ mes' : '/ month'}</span></p>
+          <p class="engine-small" data-current-terms>{c.terms}</p>
+          <p class="engine-small" data-open-eyebrow style="visibility:hidden" aria-hidden="true">{es ? 'Oferta fundadora · Solo las primeras cinco empresas' : 'Founding offer · Limited to the first five companies'}</p>
+          <a class="engine-inline-link" href="#pricing">{c.termsLink}<span aria-hidden="true"> ↓</span></a>
+        </div>
+      </aside>
     </div>
-    <div class="engine-actions">
-      <a class="engine-button" href="#apply" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a>
-      <a class="engine-text-link" href="#work" data-agency-work>{c.seeWork}<span aria-hidden="true">↓</span></a>
+    <div class="engine-hero-foot">
+      <p class="engine-small engine-credibility">{c.experience}<br />{c.tagline}</p>
+      <nav class="engine-jumps" aria-label={es ? 'En esta página' : 'On this page'}><a href="#work">{es ? 'Trabajo' : 'Work'}</a><a href="#process">{es ? 'Proceso' : 'Process'}</a><a href="#pricing">{es ? 'Condiciones' : 'Terms'}</a></nav>
     </div>
-    <p class="engine-small engine-credibility">{c.experience}</p>
-    <p class="engine-tagline">{c.tagline}</p>
-    <nav class="engine-jumps" aria-label={es ? 'En esta página' : 'On this page'}><a href="#work">{es ? 'Trabajo' : 'Work'}</a><a href="#process">{es ? 'Proceso' : 'Process'}</a><a href="#pricing">{es ? 'Condiciones' : 'Terms'}</a></nav>
-  </section>
-
-  <section id="work" tabindex="-1" class="engine-section">
-    <p class="engine-kicker">01 / {es ? 'Trabajo real' : 'Selected work'}</p>
-    <h2>{c.workTitle}</h2><p class="engine-intro">{c.workBody}</p>
-    <div class="engine-work-grid">{work.map(({ project, hero, image }) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
-      {image && hero && <figure class="engine-project-image">
-        <img src={image.src} srcset={image.srcset} sizes={image.srcset ? '(min-width: 1100px) 480px, (min-width: 768px) calc(50vw - 36px), calc(100vw - 40px)' : undefined} alt={hero.alt[locale]} width={image.width} height={image.height} loading="lazy" decoding="async" style={`--agency-image-native: ${image.width}px`} />
-        <figcaption>{hero.caption?.[locale] ?? hero.alt[locale]}</figcaption>
-      </figure>}
-      <div class="engine-project-content"><p class="engine-kicker">{project.category[locale]}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>
-      <span class="engine-case-link">{es ? 'Leer el proyecto' : 'Read the case study'} <span aria-hidden="true">↗</span></span></div>
-    </a>)}</div>
-    <p class="mt-7"><ArrowLink href={dict.routes.projects}>{c.allWork}</ArrowLink></p>
   </section>
 
   <section class="engine-band">
-    <div class="engine-section engine-split">
-      <div><p class="engine-kicker">02 / {es ? 'Para tu agencia' : 'For your agency'}</p><h2>{c.outcomesTitle}</h2><p>{c.outcomesBody}</p></div>
-      <ul class="engine-benefits">{c.outcomes.map((item, index) => <li><span aria-hidden="true">0{index+1}</span>{item}</li>)}</ul>
+    <div class="engine-section">
+      <p class="engine-kicker">01 / {es ? 'Para tu agencia' : 'For your agency'}</p>
+      <h2>{c.outcomesTitle}</h2>
+      <p class="engine-intro">{c.outcomesBody}</p>
+      <div class="engine-situations">{c.situations.map(([title, body]) => <article><h3>{title}</h3><p>{body}</p></article>)}</div>
+      <ul class="engine-benefits">{c.outcomes.map(item => <li><span aria-hidden="true">↗</span>{item}</li>)}</ul>
     </div>
   </section>
 
-  <section id="process" tabindex="-1" class="engine-band"><div class="engine-section">
-    <p class="engine-kicker">03 / {es ? 'El sistema' : 'The system'}</p><h2>{c.processTitle}</h2><p class="engine-intro">{c.processBody}</p>
-    <ol class="engine-workflow">{c.steps.map(([title, body], index) => <li><span class="engine-step-number" aria-hidden="true">0{index+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
-    <div class="engine-context"><h3>{c.contextTitle}</h3><p>{c.contextBody}</p></div>
-    <details class="engine-method"><summary>{c.methodologyTitle}</summary><p>{c.methodology}</p><p><a href="https://github.com/RinDig/Interpretable-Context-Methodology">Interpretable Context Methodology ↗</a> · <a href="https://arxiv.org/abs/2603.16021">{es ? 'Artículo de investigación' : 'Research paper'} ↗</a></p></details>
-  </div></section>
-
   <section class="engine-section">
-    <p class="engine-kicker">04 / {es ? 'Qué construir' : 'What we can build'}</p><h2>{c.buildTitle}</h2>
-    <div class="engine-capabilities">{c.categories.map(([title, body]) => <article><h3>{title}</h3><p>{body}</p></article>)}</div>
+    <p class="engine-kicker">02 / {es ? 'Qué podemos construir' : 'What we can build'}</p><h2>{c.buildTitle}</h2>
+    <p class="engine-intro">{c.buildIntro}</p>
+    <div class="engine-capabilities">{c.categories.map(([title, body], index) => <article><span class="engine-step-number" aria-hidden="true">0{index + 1}</span><h3>{title}</h3><p>{body}</p></article>)}</div>
     <p class="engine-callout">{c.scope}</p>
   </section>
 
-  <section id="pricing" tabindex="-1" class="engine-band"><div class="engine-section">
+  <section id="work" tabindex="-1" class="engine-section">
+    <p class="engine-kicker">03 / {es ? 'Trabajo real' : 'Selected work'}</p>
+    <h2>{c.workTitle}</h2><p class="engine-intro">{c.workBody}</p>
+    <div class="engine-work-grid">{work.map(({ project, hero, image }) => <a href={`${dict.routes.projects}/${project.id}`} class="engine-project" data-agency-portfolio={project.id}>
+      {image && hero && <figure class="engine-project-image">
+        <img src={image.src} srcset={image.srcset} sizes={image.srcset ? '(min-width: 1120px) 500px, (min-width: 768px) calc(50vw - 42px), calc(100vw - 40px)' : undefined} alt={hero.alt[locale]} width={image.width} height={image.height} loading="lazy" decoding="async" style={`--agency-image-native: ${image.width}px`} />
+        <figcaption>{hero.caption?.[locale] ?? hero.alt[locale]}</figcaption>
+      </figure>}
+      <div class="engine-project-content"><p class="engine-kicker">{projectType(project.category[locale])}</p><h3>{project.title[locale]}</h3><p>{project.cardDescription[locale]}</p>
+      <span class="engine-case-link">{es ? 'Leer el proyecto' : 'Read the case study'} <span aria-hidden="true">↗</span></span></div>
+    </a>)}</div>
+    <div class="engine-work-footer"><ArrowLink href={dict.routes.projects}>{c.allWork}</ArrowLink><a href="#apply" class="engine-button" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a></div>
+  </section>
+
+  <section id="process" tabindex="-1" class="engine-band"><div class="engine-section">
+    <p class="engine-kicker">04 / {es ? 'Cómo empezar' : 'Getting started'}</p><h2>{c.startTitle}</h2>
+    <ol class="engine-start">{c.startSteps.map(([title, body], index) => <li><span class="engine-step-number" aria-hidden="true">0{index+1}</span><h3>{title}</h3><p>{body}</p></li>)}</ol>
+    <details class="engine-disclosure"><summary>{c.engineeringDetails}</summary>
+      <div class="engine-disclosure-content"><h3>{c.processTitle}</h3><p class="engine-intro">{c.processBody}</p>
+        <ol class="engine-workflow">{c.steps.map(([title, body], index) => <li><span class="engine-step-number" aria-hidden="true">0{index+1}</span><h4>{title}</h4><p>{body}</p></li>)}</ol>
+        <div class="engine-context"><h3>{c.contextTitle}</h3><p>{c.contextBody}</p></div>
+        <div class="engine-method"><h4>{c.methodologyTitle}</h4><p>{c.methodology}</p><p><a href="https://github.com/RinDig/Interpretable-Context-Methodology">Interpretable Context Methodology ↗</a> · <a href="https://arxiv.org/abs/2603.16021">{es ? 'Artículo de investigación' : 'Research paper'} ↗</a></p></div>
+      </div>
+    </details>
+  </div></section>
+
+  <section id="pricing" tabindex="-1" class="engine-section">
     <p class="engine-kicker">05 / {es ? 'La colaboración' : 'The partnership'}</p><h2>{c.pricingTitle}</h2>
     <div class="engine-pricing-grid">
       <article class="engine-price-card engine-founding"><h3>{c.firstFive}</h3><p class="engine-price">$2,000 <span>USD / {es ? 'mes' : 'month'}</span></p><p>{c.initialTotal}</p><p>{c.foundingRetention}</p><p class="engine-small" data-offer-status>{es ? 'El estado de solicitudes se confirma en el formulario.' : 'Application status is confirmed in the form below.'}</p><a href="#apply" class="engine-button" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a></article>
@@ -82,21 +101,26 @@ const work = agencyPublicWork.map(project => {
     <p class="engine-callout">{c.permanent}</p>
     <div class="engine-split engine-inclusions"><div><h3>{c.includedTitle}</h3><ul>{c.included.map(item => <li>{item}</li>)}</ul></div><div><h3>{c.excludedTitle}</h3><ul>{c.excluded.map(item => <li>{item}</li>)}</ul></div></div>
     <p class="engine-renewal">{c.renewal}</p><a href="#apply" class="engine-button" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a>
-  </div></section>
-
-  <section class="engine-section">
-    <p class="engine-kicker">06 / {es ? 'Cómo colaborar' : 'Working together'}</p><h2>{c.rulesTitle}</h2><p class="engine-intro">{c.rulesBody}</p>
-    <ul class="engine-rules">{c.rules.map(item => <li>{item}</li>)}</ul><p class="engine-callout">{c.fit}</p>
   </section>
 
-  <section class="engine-band"><div class="engine-section engine-founder">
-    <img src="/hecsanchez.png" alt="Hec Sánchez" width="240" height="240" loading="lazy" decoding="async" />
-    <div><h2>{c.founderTitle}</h2><p>{c.founderBody}</p><p>{c.accountability}</p><p><ArrowLink href={dict.routes.about}>{c.about}</ArrowLink></p></div>
+  <section class="engine-band"><div class="engine-section">
+    <p class="engine-kicker">06 / {es ? 'Responsabilidades' : 'Responsibilities'}</p><h2>{c.ownershipTitle}</h2>
+    <dl class="engine-ownership">{c.ownership.map(([title, body]) => <div><dt>{title}</dt><dd>{body}</dd></div>)}</dl>
+    <h3 class="engine-rules-title">{c.rulesTitle}</h3><p class="engine-intro">{c.rulesBody}</p>
+    <p class="engine-callout">{c.fit}</p>
+    <details class="engine-disclosure"><summary>{c.practicalDetails}</summary><ul class="engine-rules">{c.rules.map(item => <li>{item}</li>)}</ul></details>
   </div></section>
+
+  <section class="engine-section engine-founder">
+    <img src="/images/hec-portrait-320.webp" srcset="/images/hec-portrait-320.webp 320w, /images/hec-portrait-640.webp 640w" sizes="(min-width: 768px) 200px, 120px" alt="Hec Sánchez" width="320" height="320" loading="lazy" decoding="async" />
+    <div><h2>{c.founderTitle}</h2><p>{c.founderBody}</p><p>{c.accountability}</p><p><ArrowLink href={dict.routes.about}>{c.about}</ArrowLink></p></div>
+  </section>
 
   <section class="engine-section engine-faq"><h2>{c.faqTitle}</h2>
     {c.faq.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
   </section>
+
+  <section class="engine-section engine-closing"><h2>{c.closeTitle}</h2><p>{c.closeBody}</p><div class="engine-actions"><a href="#apply" class="engine-button" data-agency-apply>{c.apply}<span aria-hidden="true">↗</span></a><a href="#pricing" class="secondary-cta">{c.termsLink}</a></div></section>
 
   <section id="apply" tabindex="-1" class="engine-band"><div class="engine-section engine-application">
     <p class="engine-kicker">07 / {es ? 'Siguiente paso' : 'Your next step'}</p><h2 data-apply-title>{c.applyTitle}</h2><p data-apply-body>{c.applyBody}</p>
@@ -108,7 +132,7 @@ const work = agencyPublicWork.map(project => {
 <script>
   import { initializeAgencyPage } from '../../features/agencies/client';
   initializeAgencyPage();
-  document.querySelectorAll<HTMLAnchorElement>('.engine-jumps a').forEach(link => link.addEventListener('click', () => {
+  document.querySelectorAll<HTMLAnchorElement>('.engine a[href^="#"]').forEach(link => link.addEventListener('click', () => {
     const target = document.getElementById(link.hash.slice(1));
     target?.focus({ preventScroll: true });
   }));

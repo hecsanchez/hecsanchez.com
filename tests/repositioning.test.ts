@@ -45,9 +45,9 @@ test('inventory URLs remain available and no baseline page, article, asset or pr
   const base = '1e676fd5961e20e7e048856f1abc4fae682bb16a';
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', base], { encoding: 'utf8' }).trim().split('\n');
   for (const file of files.filter(file => file.startsWith('src/pages/') || file.startsWith('src/content/') || file.startsWith('public/'))) assert.ok(existsSync(file), file);
-  const protectedFiles = files.filter(file => file.startsWith('src/content/') || file.startsWith('public/projects/') || /^src\/features\/agencies\//.test(file));
-  // R3 authorizes the shared presentation templates. Facts, article bytes,
-  // application mechanics, provenance and localized agency metadata stay protected.
+  const protectedFiles = files.filter(file => file.startsWith('src/content/') || file.startsWith('public/projects/') || (/^src\/features\/agencies\//.test(file) && file !== 'src/features/agencies/content.ts'));
+  // The agency conversion revision authorizes localized marketing copy. Offer
+  // contracts, application mechanics, project facts and provenance stay protected.
   protectedFiles.push('src/data/projects.ts', 'src/components/agencies/AgencyApplication.astro', 'src/components/ai/AiLanding.astro', 'src/pages/en/for-agencies.astro', 'src/pages/es/para-agencias.astro');
   for (const file of protectedFiles) assert.deepEqual(readFileSync(file), execFileSync('git', ['show', `${base}:${file}`]), file);
 });

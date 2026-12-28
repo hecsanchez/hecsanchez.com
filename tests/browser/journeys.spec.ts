@@ -86,6 +86,10 @@ for (const locale of ['es', 'en'] as const) {
         }
         if (route.id === 'projects') {
           await expect(page.locator('main article')).toHaveCount(7);
+          for (const [id, file] of Object.entries({ lia: 'lia/configuration-public.webp', 'the-woods-crm': 'the-woods-crm/record-demo.webp', 'hubspot-lead-routing': 'hubspot-lead-routing/schedule-public.webp', estateflow: 'estateflow/connections-public.webp', beni: 'beni/dashboard-public.webp' })) {
+            await expect(page.locator(`#${id} img`)).toHaveAttribute('src', `/projects/${file}`);
+            await expect(page.locator(`#${id} img`)).toHaveCSS('object-fit', 'contain');
+          }
           for (const id of companyProjectOrder) {
             await expect(page.locator(`#${id} a`)).toHaveCount(1);
             await expect(page.locator(`#${id} .project-type`)).not.toContainText(/En desarrollo|En producción|In development|In production|Live|·\s*$/i);

@@ -96,7 +96,10 @@ for (const item of routes) test(`R3 ${item.locale} ${item.family}: complete cont
       if (width === 1440) { expect(titleSize).toBeGreaterThanOrEqual(64); expect(titleSize).toBeLessThanOrEqual(72); }
       await expect(page.locator('.engine-jumps a')).toHaveCount(3); await expect(page.locator('.engine-founding [data-agency-apply]')).toBeVisible();
       await expect(page.locator('.engine-future')).toHaveAttribute('aria-disabled','true'); await expect(page.locator('.engine-future button,.engine-future a')).toHaveCount(0); await expect(page.locator('.engine-unavailable-label')).toBeVisible();
-      expect(await page.locator('#work').evaluate(el => el.previousElementSibling?.className)).toBe('engine-section engine-hero');
+      const sections = await page.locator('[data-agency-page] > section').evaluateAll(elements => elements.map(el => el.id));
+      expect(sections.indexOf('work')).toBeGreaterThan(0);
+      expect(sections.indexOf('work')).toBeLessThan(sections.indexOf('process'));
+      expect(sections.indexOf('process')).toBeLessThan(sections.indexOf('pricing'));
     }
     if (item.family === 'founders') { await expect(page.locator('.founder-decisions > section')).toHaveCount(2); await expect(page.locator('[data-card-variant=founder]')).toHaveCount(3); await expect(page.locator('[data-card-variant=founder] figcaption')).toHaveCount(3); }
     if (item.family === 'cto') { await expect(page.locator('.reference-suitability > section')).toHaveCount(2); await expect(page.locator('.reference-comparison')).toHaveAttribute('tabindex','0'); await expect(page.locator('.reference-comparison th[scope=row]')).not.toHaveCount(0); }
