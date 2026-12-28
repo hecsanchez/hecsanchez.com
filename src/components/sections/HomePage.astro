@@ -1,14 +1,14 @@
 ---
-import { t, type Locale } from '../../i18n';
-import { commercial, companyCopy, companyRoutes, homeTrustCompanies } from '../../data/company';
+import { type Locale } from '../../i18n';
+import { commercial, companyCopy, companyRoutes } from '../../data/company';
 import ArrowLink from '../ArrowLink.astro';
 import Faq from '../Faq.astro';
 import CompanyActions from '../company/CompanyActions.astro';
 import CompanyClosing from '../company/CompanyClosing.astro';
 import IndustryCards from '../company/IndustryCards.astro';
+import CompanyTrust from '../company/CompanyTrust.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
-const dict = t(locale);
 const copy = companyCopy[locale];
 const home = copy.home;
 const routes = companyRoutes[locale];
@@ -52,13 +52,7 @@ const routes = companyRoutes[locale];
   <div class="mt-10 grid gap-8 md:grid-cols-3">{home.offers.map(offer => <article><h3 class="font-serif text-2xl">{offer.title}</h3><p class="mt-4 text-[var(--color-fg-muted)]">{offer.body}</p></article>)}</div>
   <p class="mt-8"><ArrowLink href={routes.services}>{copy.servicesLink}</ArrowLink></p>
 </section>
-{commercial.homeClientNamesConfirmed && <section id="selected-work" aria-labelledby="home-trust-title" class="mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
-  <h2 id="home-trust-title" class="font-serif text-3xl md:text-4xl">{home.trustTitle}</h2>
-  <ul role="list" class="mt-10 grid grid-cols-2 items-center gap-x-8 gap-y-8 sm:grid-cols-4">
-    {homeTrustCompanies.map(company => <li class="font-serif text-2xl text-[var(--color-fg)] md:text-3xl">{company}</li>)}
-  </ul>
-  <p class="mt-8"><ArrowLink href={dict.routes.projects}>{home.allWork}</ArrowLink></p>
-</section>}
+{commercial.homeClientNamesConfirmed && <CompanyTrust locale={locale} />}
 <section class="mx-auto max-w-3xl px-6 py-16">
   <h2 class="font-serif text-3xl md:text-4xl">{home.aboutTitle}</h2>
   <p class="mt-6 text-[var(--color-fg-muted)]">{home.about}</p>

@@ -8,7 +8,7 @@ The company path now starts with systems and AI for companies in Puebla and Quer
 - Replaced the header with Services, Industries, Custom systems, Work, About, booking and the matching language switch. Added the five footer columns from the PRD. Translated pages retain shared section anchors; unmatched Spanish pages switch to `/en/` without carrying a fragment.
 - Replaced both homepages with the nine requested sections. Newsletter signup remains on both writing indexes and article pages; it leaves both homepages.
 - Applied Hec's exact homepage hero override in both languages: the Excel/WhatsApp growth question, team-review supporting text, and external technology director role line. The English hero says “external CTO” as requested. Homepage titles and descriptions, CTAs, highlight/terms confirmation flags, layout and accessibility remain unchanged.
-- Replaced only the homepage LÍA/The Woods/HubSpot proof cards with Hec's approved company trust section: Lala, Freightliner, Camino Real and Cabify. Existing About copy supports these project relationships. The repository has no official local logos for those companies, so the section uses readable text names in the shared typography, without empty frames, invented marks, relationship details or results. The Work link, project index ordering and individual pages remain intact.
+- Replaced only the homepage LÍA/The Woods/HubSpot proof cards with Hec's approved company trust section. Its latest approved list is Lala, Freightliner, Cabify, Camino Real, The Woods and Lomas News in both locales. Five first-party local marks use a shared responsive grid; Lala remains readable styled text because its official source could not be retrieved. [Asset provenance and preparation](./company-logo-provenance.md) record every source and fallback. The Work link, project index ordering and individual pages remain intact.
 - Added the shared industry template, all eight industry detail pages, both overviews, Services and Custom systems.
 - Updated the About intros while retaining career history and existing client names there. Removed empty career-logo frames. Moved the agency offer below the history as a text link.
 - Retained the contact calendar and audience-specific contact intros. Added the company intro and a direct calendar fallback. Booking and email clicks use the existing Plausible integration with page and language; WhatsApp events are ready when its number is approved.
@@ -34,7 +34,7 @@ All four production agency variants were checked: bare and www hosts, each with 
 - New prices, diagnostic fee-credit terms, the monthly custom-system price and minimum commitment, and promises about free development or per-user licences are hidden.
 - Custom-system titles and cross-links use the approved general offer without the unconfirmed free-build promise.
 - No WhatsApp link is rendered. A future link uses a fixed business message in the selected language, without visitor identity in the URL.
-- Only Hec's four approved company names appear in the homepage trust section. No testimonials, measured results or employment claims were added. Pricing, terms and WhatsApp confirmations remain false; only the homepage company-name flag is approved.
+- Only Hec's six approved company names appear in the homepage trust section. No testimonials, measured results or employment claims were added. Pricing, terms and WhatsApp confirmations remain false; only the homepage company-name flag is approved.
 - Existing Spanish sales-automation prices remain unchanged pending Hec's reconciliation decision. Services is already accessible through its shared footer. Its English translation remains post-launch work.
 - The system-module offer states only a fixed price agreed before work starts. It makes no unsupported timeline, hosting, support or cancellation commitment.
 
@@ -66,7 +66,7 @@ npm run test:browser
 git diff --check
 ```
 
-Final results: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 52 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 14 artifact assertions pass in each of the three build modes; and all 44 browser tests pass. The final verification ran build and browser steps sequentially to avoid development-module cache interference.
+Final logo update verification: TypeScript/Astro reports zero errors and zero warnings, with 13 existing hints; all 55 unit/API tests pass; all ten isolated Vercel function startup checks pass; all 15 artifact assertions pass in each of the three build modes; and all 53 browser tests pass. This includes asset security, both generated trust lists, six viewport/locale logo reviews, keyboard/reduced-motion checks and missing-image fallbacks. Screenshots are recorded in `.context/company-logo-review/` and reported with the exact feature-branch commit. Build and browser steps run sequentially to avoid development-module cache interference.
 
 The repository's Node engine is pinned to `24.x`, matching the Vercel project and the function packaging smoke tests. The previous open-ended `>=22` range allowed the preview builder to choose Node 26 despite the project's Node 24 setting. No dependency version or production project setting was changed.
 
@@ -74,4 +74,4 @@ Build verification exercises draft, preview and published configurations. It che
 
 Browser checks cover agency application validation/retries/modes, newsletter index and article submissions/retries, kit request/download/profile behavior, corrected Clarisse and Beni copy, project navigation, keyboard focus, reduced motion, Industries menus, and all 26 new or edited bilingual pages at 360 px. Existing responsive cases also cover 320, 375, 390, 768 and 1440 px. New-page console, overflow, 14 px visible-text and automated WCAG 2.2 AA checks are included. Calendar interactions are not submitted.
 
-Hec explicitly authorized committing, merging and pushing the fully tested branch to `main`, including the resulting production deployment. The final preview upload remains blocked by automatic review and is not retried. Unconfirmed commercial inputs remain hidden for the authorized production release.
+The current logo task authorizes committing and pushing only `feat/company-repositioning`. It does not authorize a preview upload, merging or pushing `main`, or a production deployment. Production requires a new direct authorization tied to the newly reviewed exact commit. The previously blocked preview upload is not retried. Unconfirmed commercial inputs remain hidden.

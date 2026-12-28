@@ -11,8 +11,8 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await expect(main.getByRole('link', { name: 'Agendar una llamada' }).first()).toHaveAttribute('href', '/es/contacto');
   const proof = page.locator('#selected-work');
   await expect(proof.getByRole('heading')).toHaveText('Algunas empresas con las que he trabajado');
-  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Camino Real', 'Cabify']);
-  await expect(proof.locator('img')).toHaveCount(0);
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
+  await expect(proof.locator('img')).toHaveCount(5);
   await expect(proof.getByRole('link', { name: 'Ver todos los proyectos' })).toHaveAttribute('href', '/es/proyectos');
   await expect(main.locator('a[href="/es/proyectos/lia/"],a[href="/es/proyectos/the-woods-crm/"],a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(0);
   await page.locator('footer').getByRole('link', { name: 'Automatización comercial' }).click();
@@ -36,7 +36,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await expect(main.getByText("I'm Hec Sánchez. I work with companies in Puebla and Querétaro as their external CTO.", { exact: true })).toBeVisible();
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'I get your systems in order, connect them and put AI to work where it pays off.');
   await expect(proof.getByRole('heading')).toHaveText('Some companies I’ve worked with');
-  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Camino Real', 'Cabify']);
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
   await expect(proof.getByRole('link', { name: 'See all work' })).toHaveAttribute('href', '/en/projects');
   await expect(main.getByRole('link', { name: 'Book a call' }).first()).toHaveAttribute('href', '/en/contact');
   await expect(main).not.toContainText('MX$');

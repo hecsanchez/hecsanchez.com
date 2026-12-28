@@ -1,8 +1,8 @@
 import type { Locale } from '../i18n';
 
 export const companyProjectOrder = ['lia', 'the-woods-crm', 'hubspot-lead-routing', 'estateflow', 'beni', 'clarisse', 'yepkey'] as const;
-/** Owner-approved homepage names, supported by the existing bilingual About copy. */
-export const homeTrustCompanies = ['Lala', 'Freightliner', 'Camino Real', 'Cabify'] as const;
+/** Owner-approved homepage names; asset provenance lives in docs/company-logo-provenance.md. */
+export const homeTrustCompanies = ['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News'] as const;
 
 /** Candidate commercial inputs stay private to the build until Hec confirms them. */
 export const commercial = {

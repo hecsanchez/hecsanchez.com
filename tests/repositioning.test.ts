@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { commercial } from '../src/data/company.ts';
+import { commercial, homeTrustCompanies } from '../src/data/company.ts';
+import { homeCompanyLogos } from '../src/data/company-logos.ts';
 import { aiConfig } from '../src/features/ai/config.ts';
 
 const origin = 'https://www.hecsanchez.com';
@@ -55,7 +56,7 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
     const main = home.match(/<main\b[^>]*>(.*?)<\/main>/s)![1];
     assert.doesNotMatch(main, /subscribe-block-form|latest writing|últimos artículos/i);
     assert.ok(html(locale === 'es' ? 'es/escritos' : 'en/writing').includes('subscribe-block-form'));
-    for (const name of ['Lala', 'Freightliner', 'Camino Real', 'Cabify']) assert.equal(main.includes(name), commercial.homeClientNamesConfirmed);
+    for (const name of homeTrustCompanies) assert.equal(main.includes(name), commercial.homeClientNamesConfirmed);
     const projects = `/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}`;
     assert.ok(main.includes(`href="${projects}"`));
     for (const project of ['lia', 'the-woods-crm', 'hubspot-lead-routing']) assert.ok(!main.includes(`href="${projects}/${project}/"`));
@@ -73,6 +74,27 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
   assert.ok(root.includes('href="/es/"') && root.includes('href="/en/"'));
   assert.equal(existsSync('dist/en/sales-automation/index.html'), false);
   assert.equal(existsSync('dist/en/ai-kit/index.html'), false);
+});
+
+test('both built homepages contain the six-name semantic trust list with measured local logo files', () => {
+  for (const locale of ['es', 'en']) {
+    const proof = html(locale).match(/<section id="selected-work"[^>]*>(.*?)<\/section>/s)?.[1];
+    assert.ok(proof, locale);
+    assert.match(proof, /<ul role="list"/);
+    assert.equal((proof.match(/<li\b/g) ?? []).length, 6);
+    for (const name of homeTrustCompanies) assert.ok(proof.includes(`data-company="${name}"`), name);
+    const images = [...proof.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+    assert.equal(images.length, Object.keys(homeCompanyLogos).length);
+    for (const image of images) {
+      const src = image.match(/\bsrc="([^"]+)"/)?.[1];
+      assert.ok(src && /^\/companies\/[a-z-]+\.(svg|png|webp)$/.test(src), image);
+      assert.ok(existsSync(`dist${src}`), src);
+      const logo = Object.values(homeCompanyLogos).find(logo => logo.src === src)!;
+      assert.ok(image.includes(`width="${logo.width}"`) && image.includes(`height="${logo.height}"`), src);
+      assert.ok(image.includes('alt=""'), 'Visible caption supplies the accessible name once');
+      assert.doesNotMatch(image, /\b(?:srcset|onerror|onload)=|https?:\/\//);
+    }
+  }
 });
 
 test('every generated internal link and fragment resolves, with consistent canonical hosts and reciprocal translations', () => {

@@ -1,0 +1,92 @@
+---
+import { t, type Locale } from '../../i18n';
+import { companyCopy, homeTrustCompanies } from '../../data/company';
+import { homeCompanyLogos } from '../../data/company-logos';
+import ArrowLink from '../ArrowLink.astro';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+const home = companyCopy[locale].home;
+---
+<section id="selected-work" aria-labelledby="home-trust-title" class="company-trust mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
+  <h2 id="home-trust-title" class="font-serif text-3xl md:text-4xl">{home.trustTitle}</h2>
+  <ul role="list" class="company-logos">
+    {homeTrustCompanies.map(name => {
+      const logo = homeCompanyLogos[name];
+      return <li class="company-logo" data-company={name}>
+        {logo ? <>
+          <div class="company-logo-stage" aria-hidden="true">
+            <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
+          </div>
+          <span class="company-logo-name">{name}</span>
+        </> : <span class="company-logo-fallback">{name}</span>}
+      </li>;
+    })}
+  </ul>
+  <p class="mt-8"><ArrowLink href={t(locale).routes.projects}>{home.allWork}</ArrowLink></p>
+</section>
+
+<style>
+  .company-logos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: center;
+    gap: 1.5rem 1rem;
+    margin-top: 2.5rem;
+    padding-block: 1.5rem;
+    border-block: 1px solid var(--color-border);
+  }
+  .company-logo {
+    display: grid;
+    grid-template-rows: 4.5rem 1.3125rem;
+    min-width: 0;
+    min-height: 7rem;
+    align-items: center;
+    justify-items: center;
+    align-content: center;
+    gap: .75rem;
+    padding: .5rem .25rem;
+    text-align: center;
+  }
+  .company-logo-stage {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 4.5rem;
+  }
+  .company-logo img {
+    width: auto;
+    height: auto;
+    max-width: min(100%, var(--mark-width));
+    max-height: 3.5rem;
+    object-fit: contain;
+    filter: grayscale(1);
+    opacity: .88;
+    transition: filter 160ms ease, opacity 160ms ease;
+  }
+  .company-logo img[src$="lomas-news.webp"] { filter: grayscale(1) brightness(.6); }
+  .company-logo-name {
+    font-size: .875rem;
+    line-height: 1.5;
+    color: var(--color-fg-muted);
+  }
+  .company-logo-fallback {
+    font-family: var(--font-serif);
+    font-size: 2rem;
+    line-height: 1.25;
+    color: var(--color-fg-muted);
+  }
+  .company-trust:focus-within img { filter: none; opacity: 1; }
+  @media (hover: hover) {
+    .company-logo:hover img { filter: none; opacity: 1; }
+  }
+  @media (min-width: 640px) {
+    .company-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
+  }
+  @media (min-width: 1024px) {
+    .company-logos { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 1rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .company-logo img { transition: none; }
+  }
+</style>

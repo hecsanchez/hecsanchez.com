@@ -108,7 +108,7 @@ The baseline rows above preserve the original production snapshot. Hec's final c
 | https://www.hecsanchez.com/es/ | Sistemas e IA para empresas en Puebla y Querétaro · Hec Sánchez | Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene. | ¿Tu empresa creció, pero la operación sigue en Excel y WhatsApp? |
 | https://www.hecsanchez.com/en/ | Systems and AI for companies in Puebla and Querétaro · Hec Sánchez | I get your systems in order, connect them and put AI to work where it pays off. | Your company grew, but operations still run on Excel and WhatsApp? |
 
-Hec also replaced the homepage project proof cards with the bilingual trust heading “Algunas empresas con las que he trabajado” / “Some companies I’ve worked with”. It lists only the approved names Lala, Freightliner, Camino Real and Cabify, already supported by About. No official local company logos exist in the repository, so these render as accessible text names in the existing typography. The Work index link, project indexes and all individual project pages remain in place.
+Hec also replaced the homepage project proof cards with the bilingual trust heading “Algunas empresas con las que he trabajado” / “Some companies I’ve worked with”. The latest approved list is Lala, Freightliner, Cabify, Camino Real, The Woods and Lomas News. Five marks are verified first-party local assets, with readable visible company captions; Lala uses styled text because its official artwork could not be retrieved. See [company-logo-provenance.md](./company-logo-provenance.md) for the source URLs, retrieval dates, formats and preparation. The Work index link, project indexes and all individual project pages remain in place.
 
 ## Launch additions
 
