@@ -7,8 +7,9 @@ interface CompanyLogo {
   displayWidth: number;
 }
 
-/** Measured local assets only. Missing verified artwork renders as the company name. */
-export const homeCompanyLogos: Partial<Record<(typeof homeTrustCompanies)[number], CompanyLogo>> = {
+/** Measured local assets from the companies' official properties. */
+export const homeCompanyLogos: Record<(typeof homeTrustCompanies)[number], CompanyLogo> = {
+  Lala: { src: '/companies/lala.png', width: 774, height: 814, displayWidth: 88 },
   Freightliner: { src: '/companies/freightliner.png', width: 350, height: 69, displayWidth: 152 },
   Cabify: { src: '/companies/cabify.svg', width: 337, height: 113, displayWidth: 124 },
   'Camino Real': { src: '/companies/camino-real.svg', width: 197, height: 61, displayWidth: 144 },

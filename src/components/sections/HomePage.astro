@@ -14,16 +14,13 @@ const home = copy.home;
 const routes = companyRoutes[locale];
 ---
 <section class="mx-auto max-w-5xl px-6 pt-20 pb-16 md:pt-28 md:pb-24">
-  <div class="flex flex-col gap-10 md:flex-row-reverse md:items-start md:gap-16">
-    <img src="/hecsanchez.png" alt="Hec Sánchez" width="240" height="240" class="h-40 w-40 shrink-0 rounded-full object-cover md:mt-3 md:h-60 md:w-60" />
-    <div class="min-w-0 md:flex-1">
-      <h1 class="font-serif text-3xl leading-[1.15] text-balance md:text-5xl">{home.h1}</h1>
-      <p class="mt-6 max-w-[52ch] text-[var(--color-fg-muted)]">{home.intro}</p>
-      {commercial.customSystemsConfirmed && <p class="mt-6 font-medium"><a href={routes.customSystems} class="text-[var(--color-accent)] underline underline-offset-4">{home.highlight}</a></p>}
-      <p class="mt-5 text-[var(--color-fg-muted)]">{home.identity}</p>
-      <CompanyActions locale={locale} placement="home_hero" />
-      {commercial.customSystemsConfirmed && <p class="mt-5 text-sm text-[var(--color-fg-muted)]"><a href={`${routes.customSystems}#terms`} class="underline underline-offset-4">{home.smallPrint}</a></p>}
-    </div>
+  <div class="max-w-3xl">
+    <h1 class="font-serif text-3xl leading-[1.15] text-balance md:text-5xl">{home.h1}</h1>
+    <p class="mt-6 max-w-[52ch] text-[var(--color-fg-muted)]">{home.intro}</p>
+    {commercial.customSystemsConfirmed && <p class="mt-6 font-medium"><a href={routes.customSystems} class="text-[var(--color-accent)] underline underline-offset-4">{home.highlight}</a></p>}
+    <p class="mt-5 text-[var(--color-fg-muted)]">{home.identity}</p>
+    <CompanyActions locale={locale} placement="home_hero" />
+    {commercial.customSystemsConfirmed && <p class="mt-5 text-sm text-[var(--color-fg-muted)]"><a href={`${routes.customSystems}#terms`} class="underline underline-offset-4">{home.smallPrint}</a></p>}
   </div>
 </section>
 <section class="mx-auto max-w-5xl px-6 py-16">
@@ -53,10 +50,15 @@ const routes = companyRoutes[locale];
   <p class="mt-8"><ArrowLink href={routes.services}>{copy.servicesLink}</ArrowLink></p>
 </section>
 {commercial.homeClientNamesConfirmed && <CompanyTrust locale={locale} />}
-<section class="mx-auto max-w-3xl px-6 py-16">
-  <h2 class="font-serif text-3xl md:text-4xl">{home.aboutTitle}</h2>
-  <p class="mt-6 text-[var(--color-fg-muted)]">{home.about}</p>
-  <p class="mt-5 text-[var(--color-fg-muted)]">{home.approach}</p>
+<section id="about-hec" class="mx-auto max-w-5xl px-6 py-16">
+  <div class="flex flex-col gap-10 md:flex-row-reverse md:items-start md:gap-16">
+    <img src="/hecsanchez.png" alt="Hec Sánchez" width="240" height="240" loading="lazy" decoding="async" class="h-40 w-40 shrink-0 rounded-full object-cover md:mt-3 md:h-60 md:w-60" />
+    <div class="min-w-0 md:flex-1">
+      <h2 class="font-serif text-3xl md:text-4xl">{home.aboutTitle}</h2>
+      <p class="mt-6 text-[var(--color-fg-muted)]">{home.about}</p>
+      <p class="mt-5 text-[var(--color-fg-muted)]">{home.approach}</p>
+    </div>
+  </div>
 </section>
 <Faq title={home.faqTitle} items={home.faqs.map(faq => ({ q: faq.question, a: faq.answer }))} />
 <CompanyClosing locale={locale} title={home.closingTitle} body={home.closing} placement="home_closing" />

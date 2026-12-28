@@ -65,11 +65,11 @@ function assertSafeRaster(bytes: Buffer, format: string) {
   }
 }
 
-test('the six approved companies use five verified local marks and the Lala text fallback', () => {
+test('the six approved companies each use a verified local mark', () => {
   assert.deepEqual(homeTrustCompanies, ['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
-  assert.deepEqual(homeTrustCompanies.filter(name => !homeCompanyLogos[name]), ['Lala']);
+  assert.deepEqual(homeTrustCompanies.filter(name => !homeCompanyLogos[name]), []);
   const logos = Object.values(homeCompanyLogos);
-  assert.equal(logos.length, 5);
+  assert.equal(logos.length, 6);
   assert.deepEqual(readdirSync('public/companies').sort(), logos.map(logo => logo.src.split('/').at(-1)!).sort());
   for (const logo of logos) assert.match(logo.src, /^\/companies\/[a-z-]+\.(svg|png|webp)$/);
 });

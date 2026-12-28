@@ -14,12 +14,10 @@ const home = companyCopy[locale].home;
     {homeTrustCompanies.map(name => {
       const logo = homeCompanyLogos[name];
       return <li class="company-logo" data-company={name}>
-        {logo ? <>
-          <div class="company-logo-stage" aria-hidden="true">
-            <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
-          </div>
-          <span class="company-logo-name">{name}</span>
-        </> : <span class="company-logo-fallback">{name}</span>}
+        <div class="company-logo-stage" aria-hidden="true">
+          <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
+        </div>
+        <span class="sr-only">{name}</span>
       </li>;
     })}
   </ul>
@@ -38,13 +36,12 @@ const home = companyCopy[locale].home;
   }
   .company-logo {
     display: grid;
-    grid-template-rows: 4.5rem 1.3125rem;
+    grid-template-rows: 4.5rem;
     min-width: 0;
-    min-height: 7rem;
+    min-height: 5.5rem;
     align-items: center;
     justify-items: center;
     align-content: center;
-    gap: .75rem;
     padding: .5rem .25rem;
     text-align: center;
   }
@@ -65,17 +62,7 @@ const home = companyCopy[locale].home;
     transition: filter 160ms ease, opacity 160ms ease;
   }
   .company-logo img[src$="lomas-news.webp"] { filter: grayscale(1) brightness(.6); }
-  .company-logo-name {
-    font-size: .875rem;
-    line-height: 1.5;
-    color: var(--color-fg-muted);
-  }
-  .company-logo-fallback {
-    font-family: var(--font-serif);
-    font-size: 2rem;
-    line-height: 1.25;
-    color: var(--color-fg-muted);
-  }
+  .company-logo img[src$="lala.png"] { max-height: 4.5rem; }
   .company-trust:focus-within img { filter: none; opacity: 1; }
   @media (hover: hover) {
     .company-logo:hover img { filter: none; opacity: 1; }

@@ -12,7 +12,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
   const proof = page.locator('#selected-work');
   await expect(proof.getByRole('heading')).toHaveText('Algunas empresas con las que he trabajado');
   await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
-  await expect(proof.locator('img')).toHaveCount(5);
+  await expect(proof.locator('img')).toHaveCount(6);
   await expect(proof.getByRole('link', { name: 'Ver todos los proyectos' })).toHaveAttribute('href', '/es/proyectos');
   await expect(main.locator('a[href="/es/proyectos/lia/"],a[href="/es/proyectos/the-woods-crm/"],a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(0);
   await page.locator('footer').getByRole('link', { name: 'Automatización comercial' }).click();

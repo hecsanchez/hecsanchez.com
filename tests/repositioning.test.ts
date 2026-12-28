@@ -91,9 +91,14 @@ test('both built homepages contain the six-name semantic trust list with measure
       assert.ok(existsSync(`dist${src}`), src);
       const logo = Object.values(homeCompanyLogos).find(logo => logo.src === src)!;
       assert.ok(image.includes(`width="${logo.width}"`) && image.includes(`height="${logo.height}"`), src);
-      assert.ok(image.includes('alt=""'), 'Visible caption supplies the accessible name once');
+      assert.ok(image.includes('alt=""'), 'Visually hidden list text supplies the accessible company name once');
       assert.doesNotMatch(image, /\b(?:srcset|onerror|onload)=|https?:\/\//);
     }
+    assert.equal((proof.match(/class="sr-only"/g) ?? []).length, 6, 'Company names remain available to assistive technology');
+    assert.doesNotMatch(proof, /company-logo-name|company-logo-fallback/, 'No visible captions or fallback wordmarks');
+    const home = html(locale);
+    assert.doesNotMatch(home.match(/<main\b[^>]*>.*?<section\b[^>]*>(.*?)<\/section>/s)![1], /<img\b/, 'Hero has no portrait');
+    assert.match(home.match(/<section id="about-hec"[^>]*>(.*?)<\/section>/s)![1], /<img[^>]+src="\/hecsanchez.png"[^>]+alt="Hec Sánchez"/, 'Portrait belongs to the about section');
   }
 });
 

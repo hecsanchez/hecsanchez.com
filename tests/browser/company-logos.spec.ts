@@ -24,7 +24,18 @@ for (const locale of ['es', 'en']) {
       await expect(proof.getByRole('img')).toHaveCount(0);
       await expect(proof.getByRole('link')).toHaveCount(1);
       await expect(proof.locator('[tabindex], button')).toHaveCount(0);
-      await expect(proof.locator('img')).toHaveCount(5);
+      await expect(proof.locator('img')).toHaveCount(6);
+      await expect(proof.locator('.company-logo-name, .company-logo-fallback')).toHaveCount(0);
+      await expect(proof.locator('li > .sr-only')).toHaveCount(6);
+      for (const label of await proof.locator('li > .sr-only').all()) {
+        await expect(label).toHaveCSS('width', '1px');
+        await expect(label).toHaveCSS('overflow', 'hidden');
+      }
+      await expect(page.locator('main > section').first().locator('img')).toHaveCount(0);
+      const about = page.locator('#about-hec');
+      await expect(about.getByRole('heading')).toHaveText(locale === 'es' ? 'Hola, soy Hec' : 'Hi, I’m Hec');
+      await expect(about.getByRole('img', { name: 'Hec Sánchez', exact: true })).toHaveCount(1);
+      await expect(page.locator('main img[src="/hecsanchez.png"]')).toHaveCount(1);
 
       for (const image of await page.locator('main img').all()) {
         await image.scrollIntoViewIfNeeded();
@@ -55,14 +66,11 @@ for (const locale of ['es', 'en']) {
       const columns = await proof.locator('ul').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
       expect(columns).toBe(width === 360 ? 2 : width === 768 ? 3 : 6);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      for (const label of await proof.locator('.company-logo-name, .company-logo-fallback').all()) {
-        await expect(label).toBeVisible();
-        expect(await label.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(14);
-      }
-      const result = await new AxeBuilder({ page }).include('#selected-work').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
+      const result = await new AxeBuilder({ page }).include('body > header').include('body > main').include('body > footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(result.violations).toEqual([]);
       await page.screenshot({ path: `.context/company-logo-review/${locale}-home-${width}.png`, fullPage: true, style: 'astro-dev-toolbar { display:none !important; }' });
       await proof.screenshot({ path: `.context/company-logo-review/${locale}-logos-${width}.png`, style: 'astro-dev-toolbar { display:none !important; }' });
+      await about.screenshot({ path: `.context/company-logo-review/${locale}-about-${width}.png`, style: 'astro-dev-toolbar { display:none !important; }' });
       expect(external).toEqual([]);
       expect(errors).toEqual([]);
     });
@@ -90,14 +98,14 @@ for (const locale of ['es', 'en']) {
   });
 }
 
-test('company names remain visible and accessible when local artwork cannot load', async ({ page }) => {
+test('company names remain accessible without visible captions when local artwork cannot load', async ({ page }) => {
   await page.route('**/companies/*', route => route.abort());
   await page.setViewportSize({ width: 360, height: 900 });
   await page.goto('/es/');
   const proof = page.locator('#selected-work');
   await proof.scrollIntoViewIfNeeded();
   await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
-  for (const name of homeTrustCompanies) await expect(proof.getByText(name, { exact: true })).toBeVisible();
+  await expect(proof.locator('li > .sr-only')).toHaveText([...homeTrustCompanies]);
   await expect(proof.getByRole('img')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await proof.screenshot({ path: '.context/company-logo-review/es-logos-image-fallback.png', style: 'astro-dev-toolbar { display:none !important; }' });
