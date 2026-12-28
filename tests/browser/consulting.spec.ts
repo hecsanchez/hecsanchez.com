@@ -5,16 +5,18 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await page.goto('/es/');
   const main = page.locator('main');
   await expect(main.locator('h1')).toHaveText('¿Tu empresa creció, pero la operación sigue en Excel y WhatsApp?');
-  await expect(main.locator('h1 + p')).toHaveText('Reviso contigo y con tu equipo qué sirve, qué falta y qué hay que conectar. Ya con eso en orden, metemos IA donde de verdad les quite trabajo.');
-  await expect(main.getByText('Soy Hec Sánchez. Trabajo con empresas de Puebla y Querétaro como su director de tecnología externo.', { exact: true })).toBeVisible();
+  await expect(main.locator('h1 + p')).toHaveText('Ayudo a empresas de Puebla y Querétaro a ordenar su operación, conectar sus sistemas y automatizar el trabajo que les quita tiempo.');
+  await expect(main.locator('.hero-eyebrow')).toContainText('Hec Sánchez');
+  await expect(main.getByText('16 años desarrollando software · Atención presencial en Puebla y Querétaro', { exact: true })).toBeVisible();
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene.');
   await expect(main.getByRole('link', { name: 'Agendar una llamada' }).first()).toHaveAttribute('href', '/es/contacto');
   const proof = page.locator('#selected-work');
   await expect(proof.getByRole('heading')).toHaveText('Algunas empresas con las que he trabajado');
-  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
-  await expect(proof.locator('img')).toHaveCount(6);
-  await expect(proof.getByRole('link', { name: 'Ver todos los proyectos' })).toHaveAttribute('href', '/es/proyectos');
-  await expect(main.locator('a[href="/es/proyectos/lia/"],a[href="/es/proyectos/the-woods-crm/"],a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(0);
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News', 'MIT Sloan']);
+  await expect(proof.locator('.company-logos-original img')).toHaveCount(7);
+  await expect(page.locator('#the-woods').getByRole('link', { name: 'Ver todos los proyectos' })).toHaveAttribute('href', '/es/proyectos');
+  await expect(main.locator('a[href="/es/proyectos/lia/"],a[href="/es/proyectos/hubspot-lead-routing/"]')).toHaveCount(0);
+  await expect(main.locator('a[href="/es/proyectos/the-woods-crm/"]')).toHaveCount(1);
   await page.locator('footer').getByRole('link', { name: 'Automatización comercial' }).click();
   await expect(page).toHaveURL(/\/es\/automatizacion-comercial\/$/);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://www.hecsanchez.com/es/automatizacion-comercial/');
@@ -36,7 +38,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await expect(main.getByText("I'm Hec Sánchez. I work with companies in Puebla and Querétaro as their external CTO.", { exact: true })).toBeVisible();
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'I get your systems in order, connect them and put AI to work where it pays off.');
   await expect(proof.getByRole('heading')).toHaveText('Some companies I’ve worked with');
-  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News']);
+  await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News', 'MIT Sloan']);
   await expect(proof.getByRole('link', { name: 'See all work' })).toHaveAttribute('href', '/en/projects');
   await expect(main.getByRole('link', { name: 'Book a call' }).first()).toHaveAttribute('href', '/en/contact');
   await expect(main).not.toContainText('MX$');
@@ -47,6 +49,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
 for (const width of [320, 390, 768, 1440]) {
   test(`consulting pages reflow and remain accessible at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('https://app.cal.com/embed/embed.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
@@ -54,7 +57,7 @@ for (const width of [320, 390, 768, 1440]) {
       expect((await page.goto(route))?.status()).toBe(200);
       await expect(page.locator('main h1')).toBeVisible();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
-      for (const image of await page.locator('main img').all()) {
+      for (const image of await page.locator('main img:visible').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect(image).toHaveJSProperty('complete', true);
         expect(await image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);

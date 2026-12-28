@@ -46,15 +46,15 @@ for (const locale of ['es', 'en'] as const) {
       const layoutBefore = await reveals.evaluateAll(elements => elements.map(el => ({ top: (el as HTMLElement).offsetTop, height: (el as HTMLElement).offsetHeight })));
       await hero.evaluate(async el => { await Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)); });
       expect(await reveals.evaluateAll(elements => elements.map(el => ({ top: (el as HTMLElement).offsetTop, height: (el as HTMLElement).offsetHeight })))).toEqual(layoutBefore);
-      for (const element of [hero.locator('.home-hero'), hero.locator('h1'), hero.locator('.hero-intro'), hero.locator('.hero-identity'), booking]) {
+      for (const element of [hero.locator('.home-hero'), hero.locator('h1'), hero.locator('.hero-intro'), hero.locator('.hero-identity'), ...(locale === 'es' ? [hero.locator('.hero-actions')] : [booking])]) {
         const box = await element.boundingBox();
         expect(box).not.toBeNull();
         expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(1);
-        expect(box!.width).toBeLessThanOrEqual(768);
+        expect(box!.width).toBeLessThanOrEqual(locale === 'es' ? 976 : 768);
       }
       for (const paragraph of [hero.locator('.hero-intro'), hero.locator('.hero-identity')]) await expect(paragraph).toHaveCSS('text-align', 'center');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const containers = page.locator('main > section.max-w-5xl, main > section > div.max-w-5xl');
+      const containers = page.locator(locale === 'es' ? 'main .home-container, main > .company-trust' : 'main > section.max-w-5xl, main > section > div.max-w-5xl');
       await expect(containers).toHaveCount(9);
       const edges = await containers.evaluateAll(elements => elements.map(el => {
         const rect = el.getBoundingClientRect();

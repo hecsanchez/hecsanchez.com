@@ -15,4 +15,5 @@ export const homeCompanyLogos: Record<(typeof homeTrustCompanies)[number], Compa
   'Camino Real': { src: '/companies/camino-real.svg', width: 197, height: 61, displayWidth: 144 },
   'The Woods': { src: '/companies/the-woods.png', width: 627, height: 169, displayWidth: 152 },
   'Lomas News': { src: '/companies/lomas-news.webp', width: 860, height: 240, displayWidth: 144 },
+  'MIT Sloan': { src: '/companies/mit-sloan.svg', width: 433, height: 248, displayWidth: 112 },
 };

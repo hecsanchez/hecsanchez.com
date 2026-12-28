@@ -13,12 +13,12 @@ const href = altLocaleHref ?? fallback;
 ---
 
 <div class="flex items-center gap-1 text-sm uppercase tracking-wider text-[var(--color-fg-dim)]">
-  <span class={locale === 'es' ? 'text-[var(--color-fg)]' : ''}>
-    {locale === 'es' ? 'ES' : <a href={href} data-locale-switch>ES</a>}
+  <span class={locale === 'es' ? 'text-[var(--color-fg)]' : ''} aria-current={locale === 'es' ? 'true' : undefined}>
+    {locale === 'es' ? 'ES' : <a href={href} data-locale-switch class="inline-flex min-h-11 min-w-11 items-center justify-center">ES</a>}
   </span>
   <span aria-hidden="true">/</span>
-  <span class={locale === 'en' ? 'text-[var(--color-fg)]' : ''}>
-    {locale === 'en' ? 'EN' : <a href={href} data-locale-switch>EN</a>}
+  <span class={locale === 'en' ? 'text-[var(--color-fg)]' : ''} aria-current={locale === 'en' ? 'true' : undefined}>
+    {locale === 'en' ? 'EN' : <a href={href} data-locale-switch class="inline-flex min-h-11 min-w-11 items-center justify-center">EN</a>}
   </span>
 </div>
 
@@ -32,7 +32,8 @@ const href = altLocaleHref ?? fallback;
         const base = link.getAttribute('href').split('#')[0];
         const targetIsHome = /^\/(?:es|en)\/?$/.test(base);
         const pageIsHome = /^\/(?:es|en)\/?$/.test(window.location.pathname);
-        link.setAttribute('href', hash && (!targetIsHome || pageIsHome) ? base + hash : base);
+        const sharedHomeAnchor = ['#main', '#selected-work', '#about-hec'].includes(hash);
+        link.setAttribute('href', hash && (!targetIsHome || (pageIsHome && sharedHomeAnchor)) ? base + hash : base);
       }
     };
     sync();

@@ -7,6 +7,7 @@ for (const locale of ['es', 'en']) {
   for (const width of [360, 768, 1440]) {
     test(`${locale}: local company marks, accessible names, proportions and layout at ${width}px`, async ({ page, request }) => {
       await page.setViewportSize({ width, height: 900 });
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       const errors: string[] = [];
       const external: string[] = [];
       page.on('pageerror', error => errors.push(error.message));
@@ -22,11 +23,13 @@ for (const locale of ['es', 'en']) {
       await expect(proof.getByRole('heading')).toHaveText(locale === 'es' ? 'Algunas empresas con las que he trabajado' : 'Some companies I’ve worked with');
       await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
       await expect(proof.getByRole('img')).toHaveCount(0);
-      await expect(proof.getByRole('link')).toHaveCount(1);
+      await expect(proof.getByRole('link')).toHaveCount(locale === 'es' ? 0 : 1);
       await expect(proof.locator('[tabindex], button')).toHaveCount(0);
-      await expect(proof.locator('img')).toHaveCount(6);
+      await expect(proof.locator('.company-logos-original img')).toHaveCount(7);
+      await expect(proof.locator('.company-logos-repeat')).toHaveAttribute('aria-hidden', 'true');
+      await expect(proof.locator('.company-logos-repeat')).toBeHidden();
       await expect(proof.locator('.company-logo-name, .company-logo-fallback')).toHaveCount(0);
-      await expect(proof.locator('li > .sr-only')).toHaveCount(6);
+      await expect(proof.locator('li > .sr-only')).toHaveCount(7);
       for (const label of await proof.locator('li > .sr-only').all()) {
         await expect(label).toHaveCSS('width', '1px');
         await expect(label).toHaveCSS('overflow', 'hidden');
@@ -35,9 +38,9 @@ for (const locale of ['es', 'en']) {
       const about = page.locator('#about-hec');
       await expect(about.getByRole('heading')).toHaveText(locale === 'es' ? 'Hola, soy Hec' : 'Hi, I’m Hec');
       await expect(about.getByRole('img', { name: 'Hec Sánchez', exact: true })).toHaveCount(1);
-      await expect(page.locator('main img[src="/hecsanchez.png"]')).toHaveCount(1);
+      await expect(about.locator('img')).toHaveCount(1);
 
-      for (const image of await page.locator('main img').all()) {
+      for (const image of await page.locator('main img:visible').all()) {
         await image.scrollIntoViewIfNeeded();
         await expect(image).toHaveJSProperty('complete', true);
         const src = await image.getAttribute('src');
@@ -64,7 +67,7 @@ for (const locale of ['es', 'en']) {
         }
       }
       const columns = await proof.locator('ul').evaluate(el => getComputedStyle(el).gridTemplateColumns.split(' ').length);
-      expect(columns).toBe(width === 360 ? 2 : width === 768 ? 3 : 6);
+      expect(columns).toBe(width === 360 ? 2 : width === 768 ? 3 : 7);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       const result = await new AxeBuilder({ page }).include('body > header').include('body > main').include('body > footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
       expect(result.violations).toEqual([]);
@@ -85,7 +88,14 @@ for (const locale of ['es', 'en']) {
     const image = proof.locator('img').first();
     await expect(image).toHaveCSS('filter', 'grayscale(1)');
     await expect(image).toHaveCSS('transition-duration', '0s');
-    await proof.locator('xpath=preceding::a[1]').focus();
+    await (locale === 'es' ? page.locator('#the-woods a').first() : proof.locator('xpath=preceding::a[1]')).focus();
+    if (locale === 'es') {
+      // The compact strip adds no tab stops; work links sit with the case study.
+      await expect(proof.getByRole('link')).toHaveCount(0);
+      await page.keyboard.press('Enter');
+      await expect(page).toHaveURL(/\/es\/proyectos\/the-woods-crm\/$/);
+      return;
+    }
     await page.keyboard.press('Tab');
     const work = proof.getByRole('link');
     await expect(work).toBeFocused();
@@ -109,4 +119,93 @@ test('company names remain accessible without visible captions when local artwor
   await expect(proof.getByRole('img')).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await proof.screenshot({ path: '.context/company-logo-review/es-logos-image-fallback.png', style: 'astro-dev-toolbar { display:none !important; }' });
+});
+
+for (const locale of ['es', 'en']) for (const width of [390, 768, 1348]) {
+  test(`${locale}: seven-name marquee loops seamlessly, pauses and respects motion preference at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 926 });
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`/${locale}/`);
+    await page.evaluate(() => document.fonts.ready);
+    const proof = page.locator('#selected-work');
+    const track = proof.locator('.company-logo-track');
+    const window = proof.locator('.company-logo-window');
+    const repeat = proof.locator('.company-logos-repeat');
+    const pause = proof.getByRole('checkbox', { name: locale === 'es' ? 'Pausar movimiento' : 'Pause motion' });
+    await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
+    await expect(proof.getByRole('list')).toHaveCount(1);
+    expect((await proof.ariaSnapshot()).match(/MIT Sloan/g)).toHaveLength(1);
+    await expect(repeat).toHaveAttribute('aria-hidden', 'true');
+    await expect(repeat).toHaveJSProperty('inert', true);
+    await expect(repeat.locator('a,button,input,[tabindex]')).toHaveCount(0);
+    await expect(proof.locator('.company-logos-original img')).toHaveCount(7);
+    await expect(repeat.locator('img')).toHaveCount(7);
+    await expect(track).toHaveCSS('animation-duration', '48s');
+    await expect(track).toHaveCSS('animation-timing-function', 'linear');
+    await expect(track).toHaveCSS('animation-iteration-count', 'infinite');
+    await page.locator('main h1').click();
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    const originalHeight = (await window.boundingBox())!.height;
+    await pause.focus();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await expect(proof.locator('.motion-control')).toHaveCSS('outline-style', 'solid');
+    const control = (await proof.locator('.motion-control').boundingBox())!;
+    expect(control.width).toBeGreaterThanOrEqual(44); expect(control.height).toBeGreaterThanOrEqual(44);
+    await page.keyboard.press('Space');
+    await expect(pause).toBeChecked();
+    await page.locator('main h1').click();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await pause.uncheck();
+    await page.locator('main h1').click();
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    await window.hover();
+    await expect(track).toHaveCSS('animation-play-state', 'paused');
+    await page.locator('main h1').hover();
+    await expect(track).toHaveCSS('animation-play-state', 'running');
+    const seam = await track.evaluate(async element => {
+      const animation = element.getAnimations()[0];
+      animation.pause();
+      const first = element.querySelector('.company-logos-original .company-logo')!;
+      const next = element.querySelector('.company-logos-repeat .company-logo')!;
+      const frame = () => new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      animation.currentTime = 0; await frame();
+      const start = first.getBoundingClientRect().x;
+      animation.currentTime = 47999; await frame();
+      const before = next.getBoundingClientRect().x;
+      animation.currentTime = 48000; await frame();
+      const after = first.getBoundingClientRect().x;
+      animation.currentTime = 32000; await frame();
+      return { start, before, after };
+    });
+    expect(Math.abs(seam.start - seam.before)).toBeLessThan(.1);
+    expect(Math.abs(seam.start - seam.after)).toBeLessThan(.1);
+    expect((await window.boundingBox())!.height).toBe(originalHeight);
+    for (const image of await proof.locator('.company-logos-original img').all()) {
+      const stage = (await image.locator('..').boundingBox())!;
+      const box = (await image.boundingBox())!;
+      expect(box.height).toBeLessThanOrEqual(stage.height);
+      expect(box.width).toBeLessThanOrEqual(stage.width);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    expect((await new AxeBuilder({ page }).include('#selected-work').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze()).violations).toEqual([]);
+    await proof.screenshot({ path: `.context/company-logo-review/${locale}-marquee-${width}.png`, style: 'astro-dev-toolbar{display:none!important}' });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await expect(track).toHaveCSS('animation-name', 'none');
+    await expect(track).toHaveCSS('transform', 'none');
+    await expect(repeat).toBeHidden();
+    await expect(pause).toBeHidden();
+    await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
+    await proof.screenshot({ path: `.context/company-logo-review/${locale}-static-${width}.png`, style: 'astro-dev-toolbar{display:none!important}' });
+  });
+}
+
+test('native marquee pause works without JavaScript', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, reducedMotion: 'no-preference', viewport: { width: 390, height: 926 } });
+  const page = await context.newPage();
+  await page.goto('/es/');
+  const proof = page.locator('#selected-work');
+  await proof.getByRole('checkbox', { name: 'Pausar movimiento' }).check();
+  await expect(proof.locator('.company-logo-track')).toHaveCSS('animation-play-state', 'paused');
+  await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
+  await context.close();
 });

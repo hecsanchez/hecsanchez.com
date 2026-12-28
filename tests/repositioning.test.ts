@@ -59,7 +59,8 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
     for (const name of homeTrustCompanies) assert.equal(main.includes(name), commercial.homeClientNamesConfirmed);
     const projects = `/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}`;
     assert.ok(main.includes(`href="${projects}"`));
-    for (const project of ['lia', 'the-woods-crm', 'hubspot-lead-routing']) assert.ok(!main.includes(`href="${projects}/${project}/"`));
+    for (const project of ['lia', 'hubspot-lead-routing']) assert.ok(!main.includes(`href="${projects}/${project}/"`));
+    assert.equal(main.includes(`href="${projects}/the-woods-crm/"`), locale === 'es');
     assert.ok(main.includes(locale === 'es' ? 'Algunas empresas con las que he trabajado' : 'Some companies I’ve worked with'));
     for (const route of [locale, ...pairs.map(pair => pair[locale === 'es' ? 0 : 1])]) {
       const page = html(route);
@@ -76,15 +77,16 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
   assert.equal(existsSync('dist/en/ai-kit/index.html'), false);
 });
 
-test('both built homepages contain the six-name semantic trust list with measured local logo files', () => {
+test('both built homepages contain the seven-name semantic trust list and hidden visual repeat with measured local files', () => {
   for (const locale of ['es', 'en']) {
     const proof = html(locale).match(/<section id="selected-work"[^>]*>(.*?)<\/section>/s)?.[1];
     assert.ok(proof, locale);
     assert.match(proof, /<ul role="list"/);
-    assert.equal((proof.match(/<li\b/g) ?? []).length, 6);
+    assert.equal((proof.match(/<li\b/g) ?? []).length, 7);
     for (const name of homeTrustCompanies) assert.ok(proof.includes(`data-company="${name}"`), name);
     const images = [...proof.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
-    assert.equal(images.length, Object.keys(homeCompanyLogos).length);
+    assert.equal(images.length, Object.keys(homeCompanyLogos).length * 2);
+    assert.match(proof, /class="company-logos company-logos-repeat" aria-hidden="true" inert/);
     for (const image of images) {
       const src = image.match(/\bsrc="([^"]+)"/)?.[1];
       assert.ok(src && /^\/companies\/[a-z-]+\.(svg|png|webp)$/.test(src), image);
@@ -94,11 +96,11 @@ test('both built homepages contain the six-name semantic trust list with measure
       assert.ok(image.includes('alt=""'), 'Visually hidden list text supplies the accessible company name once');
       assert.doesNotMatch(image, /\b(?:srcset|onerror|onload)=|https?:\/\//);
     }
-    assert.equal((proof.match(/class="sr-only"/g) ?? []).length, 6, 'Company names remain available to assistive technology');
+    assert.equal((proof.match(/class="sr-only"/g) ?? []).length, 7, 'Company names remain available to assistive technology once');
     assert.doesNotMatch(proof, /company-logo-name|company-logo-fallback/, 'No visible captions or fallback wordmarks');
     const home = html(locale);
     assert.doesNotMatch(home.match(/<main\b[^>]*>.*?<section\b[^>]*>(.*?)<\/section>/s)![1], /<img\b/, 'Hero has no portrait');
-    assert.match(home.match(/<section id="about-hec"[^>]*>(.*?)<\/section>/s)![1], /<img[^>]+src="\/hecsanchez.png"[^>]+alt="Hec Sánchez"/, 'Portrait belongs to the about section');
+    assert.match(home.match(/<section id="about-hec"[^>]*>(.*?)<\/section>/s)![1], locale === 'es' ? /<img[^>]+src="\/images\/hec-portrait-640.webp"[^>]+alt="Hec Sánchez"/ : /<img[^>]+src="\/hecsanchez.png"[^>]+alt="Hec Sánchez"/, 'Portrait belongs to the about section');
   }
 });
 

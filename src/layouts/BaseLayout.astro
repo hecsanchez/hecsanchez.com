@@ -5,6 +5,10 @@ import Footer from '../components/Footer.astro';
 import StructuredData from '../components/StructuredData.astro';
 import SiteAnalytics from '../components/SiteAnalytics.astro';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import interCss from '@fontsource-variable/inter/index.css?inline';
+import homeFontCss from '../styles/home-font.css?inline';
+import instrumentLatin from '../assets/fonts/instrument-sans-latin-wght-normal.woff2?url';
+import instrumentExtra from '../assets/fonts/instrument-sans-extra-wght-normal.woff2?url';
 import { t, type Locale } from '../i18n';
 
 interface Props {
@@ -71,6 +75,7 @@ const {
 } = Astro.props;
 
 const dict = t(locale);
+const spanishHome = locale === 'es' && /^\/es\/?$/.test(Astro.url.pathname);
 // Review deployments keep their visits out of the existing production tracker.
 const shouldLoadAnalytics = analyticsEnabled && process.env.VERCEL_ENV !== 'preview';
 const canonical = new URL(`${Astro.url.pathname.replace(/\/$/, '')}/`, Astro.site);
@@ -104,8 +109,10 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
     <link rel="alternate" type="application/rss+xml" title={dict.siteName} href={dict.routes.rss} />
 
     <link rel="preconnect" href="https://use.typekit.net" crossorigin />
-    {(aiPage || preloadEditorialFonts) && <link rel="preload" href={interLatin} as="font" type="font/woff2" crossorigin />}
-    {(aiPage || preloadEditorialFonts) && <link rel="preload" href="https://use.typekit.net/af/c9b150/00000000000000007735d880/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3" as="font" type="font/woff2" crossorigin />}
+    <style is:inline set:html={spanishHome ? homeFontCss : interCss} />
+    {(aiPage || preloadEditorialFonts || spanishHome) && <link rel="preload" href={spanishHome ? instrumentLatin : interLatin} as="font" type="font/woff2" crossorigin />}
+    {spanishHome && <link rel="preload" href={instrumentExtra} as="font" type="font/woff2" crossorigin />}
+    {(aiPage || preloadEditorialFonts || spanishHome) && <link rel="preload" href="https://use.typekit.net/af/c9b150/00000000000000007735d880/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3" as="font" type="font/woff2" crossorigin />}
     <link rel="stylesheet" href="https://use.typekit.net/ujh3wif.css" />
 
     <meta property="og:type" content={type} />
@@ -147,7 +154,7 @@ const togglePath = altPath ?? withSlash(altLocaleFallbackHref);
 
     <SiteAnalytics enabled={shouldLoadAnalytics} aiPage={aiPage} />
   </head>
-  <body class:list={['flex min-h-dvh flex-col', { 'ai-body': aiPage }]}>
+  <body class:list={['flex min-h-dvh flex-col', { 'ai-body': aiPage, 'spanish-home': spanishHome }]}>
     <a
       href="#main"
       class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-[var(--color-bg)]"

@@ -4,75 +4,79 @@ import { companyCopy, homeTrustCompanies } from '../../data/company';
 import { homeCompanyLogos } from '../../data/company-logos';
 import ArrowLink from '../ArrowLink.astro';
 
-interface Props { locale: Locale }
-const { locale } = Astro.props;
+interface Props { locale: Locale; compact?: boolean }
+const { locale, compact = false } = Astro.props;
 const home = companyCopy[locale].home;
 ---
-<section id="selected-work" aria-labelledby="home-trust-title" class="company-trust mx-auto max-w-5xl scroll-mt-8 px-6 py-16">
-  <h2 id="home-trust-title" class="font-serif text-3xl md:text-4xl">{home.trustTitle}</h2>
-  <ul role="list" class="company-logos">
-    {homeTrustCompanies.map(name => {
-      const logo = homeCompanyLogos[name];
-      return <li class="company-logo" data-company={name}>
-        <div class="company-logo-stage" aria-hidden="true">
-          <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
-        </div>
-        <span class="sr-only">{name}</span>
-      </li>;
-    })}
-  </ul>
-  <p class="mt-8"><ArrowLink href={t(locale).routes.projects}>{home.allWork}</ArrowLink></p>
+<section id="selected-work" aria-labelledby="home-trust-title" class:list={['company-trust mx-auto max-w-5xl scroll-mt-8 px-6 py-16', { 'compact-trust': compact }]}>
+  <h2 id="home-trust-title" class={compact ? 'trust-caption' : 'font-serif text-3xl md:text-4xl'}>{home.trustTitle}</h2>
+  <label class="motion-control">
+    <input class="motion-toggle" type="checkbox" />
+    <span>{locale === 'es' ? 'Pausar movimiento' : 'Pause motion'}</span>
+  </label>
+  <div class="company-logo-window">
+    <div class="company-logo-track">
+      <ul role="list" class="company-logos company-logos-original">
+        {homeTrustCompanies.map(name => {
+          const logo = homeCompanyLogos[name];
+          return <li class="company-logo" data-company={name}>
+            <div class="company-logo-stage" aria-hidden="true">
+              <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
+            </div>
+            <span class="sr-only">{name}</span>
+          </li>;
+        })}
+      </ul>
+      <div class="company-logos company-logos-repeat" aria-hidden="true" inert>
+        {homeTrustCompanies.map(name => {
+          const logo = homeCompanyLogos[name];
+          return <div class="company-logo">
+            <div class="company-logo-stage">
+              <img src={logo.src} alt="" width={logo.width} height={logo.height} loading="lazy" decoding="async" style={`--mark-width: ${logo.displayWidth}px`} />
+            </div>
+          </div>;
+        })}
+      </div>
+    </div>
+  </div>
+  {!compact && <p class="mt-8"><ArrowLink href={t(locale).routes.projects}>{home.allWork}</ArrowLink></p>}
 </section>
 
 <style>
-  .company-logos {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: center;
-    gap: 1.5rem 1rem;
-    margin-top: 2.5rem;
-    padding-block: 1.5rem;
-  }
-  .company-logo {
-    display: grid;
-    grid-template-rows: 4.5rem;
-    min-width: 0;
-    min-height: 5.5rem;
-    align-items: center;
-    justify-items: center;
-    align-content: center;
-    padding: .5rem .25rem;
-    text-align: center;
-  }
-  .company-logo-stage {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 4.5rem;
-  }
-  .company-logo img {
-    width: auto;
-    height: auto;
-    max-width: min(100%, var(--mark-width));
-    max-height: 3.5rem;
-    object-fit: contain;
-    filter: grayscale(1);
-    opacity: .88;
-    transition: filter 160ms ease, opacity 160ms ease;
-  }
+  .compact-trust { padding-block: 1.5rem 3rem; }
+  .trust-caption { font-family: var(--font-sans); font-size: 1rem; font-weight: 400; letter-spacing: -.01em; text-align: center; color: var(--color-fg-muted); }
+  .motion-control { display: flex; align-items: center; justify-content: center; gap: .625rem; width: fit-content; min-height: 2.75rem; margin: .5rem auto 0; padding-inline: .5rem; color: var(--color-fg-muted); font-size: .875rem; cursor: pointer; }
+  .motion-toggle { width: 1rem; height: 1rem; accent-color: var(--color-accent); }
+  .motion-control:focus-within { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  .motion-toggle:focus-visible { outline: none; }
+  .company-logo-window { overflow: hidden; margin-top: 1rem; padding-block: .25rem; }
+  .company-logo-track { display: flex; width: max-content; animation: company-drift 48s linear infinite; }
+  .company-logos { display: flex; flex: 0 0 auto; align-items: center; gap: 2rem; padding: .75rem 1rem; }
+  .company-logo { display: grid; grid-template-rows: 4.5rem; flex: 0 0 10rem; width: 10rem; min-width: 0; min-height: 5.5rem; align-items: center; justify-items: center; align-content: center; padding: .5rem .25rem; text-align: center; }
+  .company-logo-stage { display: grid; place-items: center; width: 100%; height: 4.5rem; }
+  .company-logo img { width: auto; height: auto; max-width: min(100%, var(--mark-width)); max-height: 3.5rem; object-fit: contain; filter: grayscale(1); opacity: .88; transition: filter 160ms ease, opacity 160ms ease; }
   .company-logo img[src$="lomas-news.webp"] { filter: grayscale(1) brightness(.6); }
   .company-logo img[src$="lala.png"] { max-height: 4.5rem; }
+  .company-logo img[src$="mit-sloan.svg"] { max-height: 4rem; }
   .company-trust:focus-within img { filter: none; opacity: 1; }
+  .company-trust:focus-within .company-logo-track,
+  .company-trust:has(.motion-toggle:checked) .company-logo-track { animation-play-state: paused; }
+  @keyframes company-drift { to { transform: translateX(-50%); } }
   @media (hover: hover) {
+    .company-logo-window:hover .company-logo-track { animation-play-state: paused; }
     .company-logo:hover img { filter: none; opacity: 1; }
   }
-  @media (min-width: 640px) {
-    .company-logos { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
-  }
-  @media (min-width: 1024px) {
-    .company-logos { grid-template-columns: repeat(6, minmax(0, 1fr)); column-gap: 1rem; }
-  }
   @media (prefers-reduced-motion: reduce) {
+    .motion-control, .company-logos-repeat { display: none; }
+    .company-logo-track { display: block; width: 100%; animation: none; transform: none; }
+    .company-logos-original { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; gap: 1.5rem 1rem; padding: 1.5rem 0; }
+    .company-logo { width: auto; }
     .company-logo img { transition: none; }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 640px) {
+    .company-logos-original { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2rem; }
+  }
+  @media (prefers-reduced-motion: reduce) and (min-width: 1024px) {
+    .company-logos-original { grid-template-columns: repeat(7, minmax(0, 1fr)); column-gap: .75rem; }
   }
 </style>

@@ -2,7 +2,7 @@ import type { Locale } from '../i18n';
 
 export const companyProjectOrder = ['lia', 'the-woods-crm', 'hubspot-lead-routing', 'estateflow', 'beni', 'clarisse', 'yepkey'] as const;
 /** Owner-approved homepage names; asset provenance lives in docs/company-logo-provenance.md. */
-export const homeTrustCompanies = ['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News'] as const;
+export const homeTrustCompanies = ['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News', 'MIT Sloan'] as const;
 
 /** Candidate commercial inputs stay private to the build until Hec confirms them. */
 export const commercial = {
@@ -40,15 +40,15 @@ export const companyCopy = {
       title: 'Sistemas e IA para empresas en Puebla y Querétaro · Hec Sánchez',
       description: 'Ordeno tus sistemas, los conecto y pongo la IA a trabajar donde sí conviene.',
       h1: '¿Tu empresa creció, pero la operación sigue en Excel y WhatsApp?',
-      intro: 'Reviso contigo y con tu equipo qué sirve, qué falta y qué hay que conectar. Ya con eso en orden, metemos IA donde de verdad les quite trabajo.',
-      identity: 'Soy Hec Sánchez. Trabajo con empresas de Puebla y Querétaro como su director de tecnología externo.',
+      intro: 'Ayudo a empresas de Puebla y Querétaro a ordenar su operación, conectar sus sistemas y automatizar el trabajo que les quita tiempo.',
+      identity: '16 años desarrollando software · Atención presencial en Puebla y Querétaro',
       highlight: '¿Aún no tienes ERP o CRM? Lo construimos a tu medida, sin costo adicional.*',
       smallPrint: '*Incluido en el plan mensual con equipo. Ver condiciones.',
       stagesTitle: '¿Dónde estás hoy?',
       stages: [
-        { title: 'Sin sistemas', body: 'Todo vive en Excel, en WhatsApp y en la memoria de tu gente. Empezamos por el módulo que más te urge, como un CRM o el inventario.', label: 'Ver sistemas a la medida', href: '/es/sistemas-a-la-medida/' },
-        { title: 'Con sistemas que no se hablan', body: 'Tienes ERP o CRM, pero alguien pasa los datos de uno a otro a mano. Empezamos con un diagnóstico para decidir qué conectar primero.', label: 'Ver el diagnóstico', href: '/es/servicios/#diagnostic' },
-        { title: 'Listo para IA', body: 'Tus sistemas ya funcionan y tu información está en orden. Empezamos con un proceso y lo medimos antes y después.', label: 'Ver el primer proyecto', href: '/es/servicios/#first-project' },
+        { title: 'Todo está en Excel y WhatsApp', body: 'Tu equipo depende de archivos, conversaciones y de lo que recuerda cada persona.', label: 'Ver sistemas a la medida', href: '/es/sistemas-a-la-medida/' },
+        { title: 'Mis sistemas no se hablan', body: 'Tienes herramientas, pero alguien sigue pasando información de una a otra.', label: 'Ver diagnóstico', href: '/es/servicios/#diagnostic' },
+        { title: 'Quiero aprovechar la IA', body: 'Tu operación está en orden y quieres automatizar tareas específicas.', label: 'Ver primer proyecto', href: '/es/servicios/#first-project' },
       ],
       problemsTitle: '¿Te suena?',
       problems: ['Alguien captura el mismo pedido dos veces: en WhatsApp y en el sistema.', 'El reporte del lunes se arma a mano el domingo.', 'Ya probaron ChatGPT, pero nada cambió en la operación.', 'Cada proveedor te recomienda justo lo que él vende.'],

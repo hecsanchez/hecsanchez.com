@@ -77,9 +77,9 @@ for (const [locale, prefix, alternate] of [
       expect(response.ok(), href).toBe(true);
     }
     await page.goto(`/${locale}/`);
-    await expect(page.locator(`main a[href="${prefix}"]`)).toHaveCount(1);
+    await expect(page.locator(`main a[href="${prefix}"]`)).toHaveCount(locale === 'es' ? 2 : 1);
     await expect(page.locator(`main a[href="${prefix}/${slug}/"]`)).toHaveCount(0);
-    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(0);
+    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(locale === 'es' ? 1 : 0);
     await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing/"]`)).toHaveCount(0);
   });
 }

@@ -11,21 +11,30 @@ const c = companyRoutes[locale];
 const labels = locale === 'es'
   ? { services: 'Servicios', industries: 'Industrias', custom: 'Sistemas a la medida', work: 'Proyectos', about: 'Sobre mí', nav: 'Navegación principal' }
   : { services: 'Services', industries: 'Industries', custom: 'Custom systems', work: 'Work', about: 'About', nav: 'Main navigation' };
-const trailing = [{ href: c.customSystems, label: labels.custom }, { href: r.projects, label: labels.work }, { href: r.about, label: labels.about }];
-const linkClass = 'py-2 text-[var(--color-fg-muted)] transition hover:text-[var(--color-fg)]';
+const trailing = [{ href: r.projects, label: labels.work }, { href: r.about, label: labels.about }];
+const linkClass = 'inline-flex min-h-11 items-center py-2 text-[var(--color-fg-muted)] transition-colors duration-150 hover:text-[var(--color-fg)]';
 const industriesLabel = locale === 'es' ? 'Mostrar industrias' : 'Show industries';
+const servicesLabel = locale === 'es' ? 'Mostrar servicios' : 'Show services';
 const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, '') === href.replace(/\/$/, '');
 ---
 <header class="border-b border-[var(--color-border)]">
   <div class="mx-auto flex max-w-5xl items-center justify-between gap-5 px-6 py-5">
     <a href={r.home} class="block shrink-0" aria-label={locale === 'es' ? 'Hec Sánchez, inicio' : 'Hec Sánchez, home'}>
-      <img src="/logos/hecsanchez.svg" alt="Hec Sánchez" width="348" height="240" class="h-6 w-auto" />
+      <img src="/logos/hecsanchez.svg" alt="Hec Sánchez" width="348" height="240" class="h-7 w-auto" />
     </a>
-    <nav class="hidden items-center gap-5 text-sm lg:flex" aria-label={labels.nav}>
-      <a href={c.services} class={linkClass}>{labels.services}</a>
+    <nav class="desktop-nav hidden items-center gap-4 lg:flex" aria-label={labels.nav}>
+      <div class="relative flex items-center" data-disclosure>
+        <a id="services-link" href={c.services} class={linkClass} aria-current={isCurrent(c.services) ? 'page' : undefined}>{labels.services}</a>
+        <button type="button" id="services-button" aria-label={servicesLabel} aria-expanded="false" aria-controls="services-menu" class="inline-flex min-h-11 min-w-11 items-center justify-center text-[var(--color-fg-muted)]">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+        </button>
+        <div id="services-menu" hidden class="absolute left-0 top-full z-40 w-72 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-2 shadow-lg">
+          <ul><li><a href={c.customSystems} aria-current={isCurrent(c.customSystems) ? 'page' : undefined} class="block rounded-lg px-3 py-3 hover:bg-[var(--color-bg-soft)]">{labels.custom}</a></li></ul>
+        </div>
+      </div>
       <div class="relative flex items-center" data-disclosure>
         <a id="industries-link" href={c.industries} class={linkClass} aria-current={isCurrent(c.industries) ? 'page' : undefined}>{labels.industries}</a>
-        <button type="button" id="industries-button" aria-label={industriesLabel} aria-expanded="false" aria-controls="industries-menu" class="inline-flex min-h-11 min-w-6 items-center justify-center text-[var(--color-fg-muted)]">
+        <button type="button" id="industries-button" aria-label={industriesLabel} aria-expanded="false" aria-controls="industries-menu" class="inline-flex min-h-11 min-w-11 items-center justify-center text-[var(--color-fg-muted)]">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
         </button>
         <div id="industries-menu" hidden class="absolute left-0 top-full z-40 w-72 rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-elevated)] p-2 shadow-lg">
@@ -44,7 +53,15 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, '') === hr
   </div>
   <div id="mobile-nav" hidden class="border-t border-[var(--color-border)] lg:hidden">
     <nav class="mx-auto flex max-w-5xl flex-col px-6 py-4 text-base" aria-label={labels.nav}>
-      <a href={c.services} class="py-3">{labels.services}</a>
+      <div>
+        <div class="flex items-center justify-between">
+          <a href={c.services} class="py-3" aria-current={isCurrent(c.services) ? 'page' : undefined}>{labels.services}</a>
+          <button id="mobile-services-toggle" type="button" aria-label={servicesLabel} aria-expanded="false" aria-controls="mobile-services-menu" class="inline-flex min-h-11 min-w-11 items-center justify-center">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </button>
+        </div>
+        <ul id="mobile-services-menu" hidden class="mt-3 border-l border-[var(--color-border)] pl-5"><li><a href={c.customSystems} class="block py-3" aria-current={isCurrent(c.customSystems) ? 'page' : undefined}>{labels.custom}</a></li></ul>
+      </div>
       <div>
         <div class="flex items-center justify-between">
           <a href={c.industries} class="py-3" aria-current={isCurrent(c.industries) ? 'page' : undefined}>{labels.industries}</a>
@@ -64,46 +81,64 @@ const isCurrent = (href: string) => Astro.url.pathname.replace(/\/$/, '') === hr
 </header>
 <style>
   a[aria-current='page'] { color: var(--color-fg); font-weight: 500; }
+  header > div > a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+  .desktop-nav { font-size: .9375rem; font-weight: 500; letter-spacing: -.01em; }
+  a, button { transition: color 180ms ease, background-color 180ms ease; }
+  @media (prefers-reduced-motion: reduce) { a, button { transition: none; } }
 </style>
 <script is:inline define:vars={{ openLabel: dict.nav.openMenu, closeLabel: dict.nav.closeMenu }}>
   (() => {
-    const button = document.getElementById('industries-button');
-    const link = document.getElementById('industries-link');
-    const menu = document.getElementById('industries-menu');
-    if (button && link && menu) {
-      const disclosure = button.parentElement;
-      const setOpen = open => { menu.hidden = !open; button.setAttribute('aria-expanded', String(open)); };
+    for (const disclosure of document.querySelectorAll('[data-disclosure]')) {
+      const button = disclosure.querySelector('button');
+      const link = disclosure.querySelector('a');
+      const menu = document.getElementById(button?.getAttribute('aria-controls'));
+      if (!button || !link || !menu) continue;
+      const setOpen = open => {
+        if (open) for (const other of document.querySelectorAll('[data-disclosure]')) {
+          if (other === disclosure) continue;
+          const trigger = other.querySelector('button');
+          const panel = document.getElementById(trigger?.getAttribute('aria-controls'));
+          if (trigger && panel) { panel.hidden = true; trigger.setAttribute('aria-expanded', 'false'); }
+        }
+        menu.hidden = !open; button.setAttribute('aria-expanded', String(open));
+      };
       let returningFocus = false;
+      let pointerState = false;
       disclosure.addEventListener('pointerenter', event => { if (event.pointerType !== 'touch') setOpen(true); });
       disclosure.addEventListener('pointerleave', () => { if (!disclosure.contains(document.activeElement)) setOpen(false); });
-      disclosure.addEventListener('focusin', () => { if (!returningFocus) setOpen(true); });
-      button.addEventListener('click', () => setOpen(true));
+      disclosure.addEventListener('focusin', event => { if (!returningFocus && event.target !== button) setOpen(true); });
+      button.addEventListener('pointerdown', () => { pointerState = !menu.hidden; });
+      button.addEventListener('click', event => setOpen(event.detail ? !pointerState : menu.hidden));
       disclosure.addEventListener('keydown', event => {
         if (event.key !== 'ArrowDown') return;
         event.preventDefault(); setOpen(true); menu.querySelector('a')?.focus();
       });
       document.addEventListener('keydown', event => {
-        if (event.key === 'Escape' && !menu.hidden) { setOpen(false); returningFocus = true; link.focus(); returningFocus = false; }
+        if (event.key === 'Escape' && !menu.hidden) { setOpen(false); returningFocus = true; button.focus(); returningFocus = false; }
       });
       document.addEventListener('click', event => { if (!disclosure.contains(event.target)) setOpen(false); });
       disclosure.addEventListener('focusout', () => requestAnimationFrame(() => { if (!disclosure.contains(document.activeElement)) setOpen(false); }));
     }
     const mobileButton = document.getElementById('mobile-nav-toggle');
     const mobileMenu = document.getElementById('mobile-nav');
-    const mobileIndustriesButton = document.getElementById('mobile-industries-toggle');
-    const mobileIndustriesMenu = document.getElementById('mobile-industries-menu');
-    if (mobileIndustriesButton && mobileIndustriesMenu) {
-      mobileIndustriesButton.addEventListener('click', () => {
-        mobileIndustriesMenu.hidden = !mobileIndustriesMenu.hidden;
-        mobileIndustriesButton.setAttribute('aria-expanded', String(!mobileIndustriesMenu.hidden));
+    const mobileDisclosures = ['services', 'industries'].map(name => ({ button: document.getElementById(`mobile-${name}-toggle`), menu: document.getElementById(`mobile-${name}-menu`) }));
+    for (const { button, menu } of mobileDisclosures) {
+      if (!button || !menu) continue;
+      button.addEventListener('click', () => {
+        menu.hidden = !menu.hidden;
+        button.setAttribute('aria-expanded', String(!menu.hidden));
+      });
+      menu.parentElement.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !menu.hidden) {
+          event.stopPropagation(); menu.hidden = true; button.setAttribute('aria-expanded', 'false'); button.focus();
+        }
       });
     }
     if (mobileButton && mobileMenu) {
       const setOpen = open => {
         mobileMenu.hidden = !open; mobileButton.setAttribute('aria-expanded', String(open)); mobileButton.setAttribute('aria-label', open ? closeLabel : openLabel);
-        if (!open && mobileIndustriesMenu && mobileIndustriesButton) {
-          mobileIndustriesMenu.hidden = true;
-          mobileIndustriesButton.setAttribute('aria-expanded', 'false');
+        if (!open) for (const { button, menu } of mobileDisclosures) {
+          if (button && menu) { menu.hidden = true; button.setAttribute('aria-expanded', 'false'); }
         }
       };
       mobileButton.addEventListener('click', () => setOpen(mobileMenu.hidden));

@@ -1,0 +1,237 @@
+---
+import { t } from '../../i18n';
+import { companyCopy, companyRoutes, commercial } from '../../data/company';
+import { industries, industryHref } from '../../data/industries';
+import { existsSync } from 'node:fs';
+import ContactCta from '../ContactCta.astro';
+import CompanyTrust from '../company/CompanyTrust.astro';
+const home = companyCopy.es.home;
+const routes = companyRoutes.es;
+const dict = t('es');
+const deliveryImage = existsSync('public/images/the-woods-delivery.webp');
+const examples = [
+  'Preparación y revisión de reportes de producción.',
+  'Revisión de documentos y seguimiento de embarques.',
+  'Pedidos de WhatsApp al ERP sin doble captura.',
+  'Avisos de retrasos antes de que afecten al cliente.',
+];
+const workflow = ['Conversación', 'Cotización', 'Compras', 'Entrega'];
+---
+<section class="home-container home-hero-section" aria-labelledby="home-title">
+  <div class="home-hero">
+    <p class="hero-eyebrow"><span class="eyebrow-name">Hec Sánchez</span><span class="eyebrow-divider" aria-hidden="true"> · </span>Director de tecnología externo</p>
+    <h1 id="home-title" class="hero-reveal">{home.h1}</h1>
+    <p class="hero-reveal hero-intro">{home.intro}</p>
+    <div class="hero-reveal hero-actions">
+      <ContactCta locale="es" placement="home_hero" label="Agendar una llamada" />
+      <a href={dict.routes.projects} class="home-text-link">Ver proyectos <span aria-hidden="true">→</span></a>
+    </div>
+    <p class="hero-reveal hero-identity">{home.identity}</p>
+  </div>
+</section>
+{commercial.homeClientNamesConfirmed && <CompanyTrust locale="es" compact />}
+
+<section id="the-woods" class="home-feature home-dark" aria-labelledby="woods-title">
+  <div class:list={['home-container home-feature-grid', { 'without-product': !deliveryImage }]}>
+    <div class="feature-story">
+      <p class="home-label">Proyecto destacado · The Woods</p>
+      <h2 id="woods-title">De una conversación en WhatsApp hasta la entrega del pedido.</h2>
+      <p class="feature-intro">Un sistema que conecta conversaciones, inventario, cotizaciones, compras y entregas para que el equipo pueda trabajar sin capturar la misma información varias veces.</p>
+      <a href={`${dict.routes.projects}/the-woods-crm/`} class="home-text-link">Ver el proyecto completo <span aria-hidden="true">→</span></a>
+    </div>
+    {deliveryImage && <figure class="feature-product">
+      <img src="/images/the-woods-delivery.webp" alt="Panel real de The Woods: de la toma de medidas y cotización a la compra de material y entrega." width="309" height="385" loading="lazy" decoding="async" />
+      <figcaption>Del sistema de The Woods · seguimiento de entrega</figcaption>
+    </figure>}
+    <ol class="feature-workflow" aria-label="Proceso conectado en The Woods">
+      {workflow.map((step, index) => <li><span class="workflow-number" aria-hidden="true">0{index + 1}</span><span>{step}</span>{index < workflow.length - 1 && <span class="workflow-arrow" aria-hidden="true">→</span>}</li>)}
+    </ol>
+    <p class="feature-all-work"><a href={dict.routes.projects} class="home-text-link">{home.allWork} <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>
+
+<section id="your-start" class="home-container home-chapter" aria-labelledby="stages-title">
+  <h2 id="stages-title">{home.stagesTitle}</h2>
+  <div class="home-stages">
+    {home.stages.map((stage, index) => <article class="stage-card">
+      <span class="stage-number" aria-hidden="true">0{index + 1}</span>
+      <h3>{stage.title}</h3>
+      <p>{stage.body}</p>
+      <a href={stage.href} class="home-text-link"><span>{stage.label} <span aria-hidden="true">→</span></span><span class="sr-only">: {stage.title}</span></a>
+    </article>)}
+  </div>
+</section>
+
+<section id="home-industries" class="home-container home-chapter" aria-labelledby="industries-title">
+  <p class="home-label">Industrias</p>
+  <h2 id="industries-title" class="chapter-heading">Trabajo con empresas que mueven, fabrican y distribuyen.</h2>
+  <div class="industry-directory">
+    {industries.map((industry, index) => <article class="industry-row">
+      <h3><a href={industryHref(industry, 'es')}>{industry.es.label}<span class="industry-link">Ver industria <span aria-hidden="true">↗</span></span></a></h3>
+      <div><p>{examples[index]}</p>{index === 0 && <p class="industry-observation">Por ejemplo: el reporte del lunes se arma a mano el domingo.</p>}</div>
+    </article>)}
+  </div>
+</section>
+
+<section id="home-process" class="home-process" aria-labelledby="process-title">
+  <div class="home-container home-chapter">
+    <p class="home-label">Cómo trabajo</p>
+    <h2 id="process-title" class="chapter-heading">{home.offersTitle}</h2>
+    <p class="process-intro">{home.problemsClosing}</p>
+    <p class="process-intro">Si ya probaron herramientas de IA pero el trabajo manual sigue igual, empezamos por identificar una tarea concreta que sí valga la pena mejorar.</p>
+    <ol class="process-sequence">
+      {home.offers.map((offer, index) => <li>
+        <span class="process-number" aria-hidden="true">0{index + 1}</span>
+        <h3>{offer.title}</h3><p>{offer.body}</p>
+      </li>)}
+    </ol>
+    <a href={routes.services} class="home-text-link">{companyCopy.es.servicesLink} <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section id="about-hec" class="home-container home-chapter home-about" aria-labelledby="about-title">
+  <img src="/images/hec-portrait-640.webp" srcset="/images/hec-portrait-320.webp 320w, /images/hec-portrait-640.webp 640w" sizes="(min-width: 400px) 320px, calc(100vw - 48px)" alt="Hec Sánchez" width="640" height="800" loading="lazy" decoding="async" />
+  <div>
+    <p class="home-label">Sobre mí</p>
+    <h2 id="about-title">{home.aboutTitle}</h2>
+    <p>{home.about}</p>
+    <p>Te voy a decir cuándo la IA sí conviene, cuándo basta con ordenar lo que ya tienes y cuándo es mejor comprar que construir. Cada proveedor te recomienda lo que vende; mi trabajo es ayudarte a decidir qué necesita tu operación.</p>
+    <p class="onsite-promise">Y si tu planta está en Puebla o Querétaro, voy a verla.</p>
+    <a href={dict.routes.about} class="home-text-link">Más sobre mí <span aria-hidden="true">→</span></a>
+  </div>
+</section>
+
+<section id="home-faq" class="home-container home-chapter home-faq" aria-labelledby="faq-title">
+  <div class="faq-column">
+    <h2 id="faq-title">{home.faqTitle}</h2>
+    <div class="faq-answers">{home.faqs.map(faq => <div class="faq-answer"><h3>{faq.question}</h3><p>{faq.answer}</p></div>)}</div>
+  </div>
+</section>
+
+<section id="home-contact" class="home-closing home-dark" aria-labelledby="closing-title">
+  <div class="home-container">
+    <h2 id="closing-title">{home.closingTitle}</h2>
+    <p>{home.closing}</p>
+    <ContactCta locale="es" placement="home_closing" label="Agendar una llamada" />
+  </div>
+</section>
+
+<style>
+  .home-container { width: 100%; max-width: 64rem; margin-inline: auto; padding-inline: 1.5rem; }
+  .home-chapter { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  h2 { font-size: clamp(2.125rem, 4vw, 3rem); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+  h3 { font-size: clamp(1.5rem, 2.2vw, 1.75rem); line-height: 1.2; }
+  p { color: var(--color-fg-muted); font-size: 1.125rem; line-height: 1.6; letter-spacing: -.01em; }
+  .home-label { margin-bottom: 1rem; font-size: .875rem; font-weight: 600; line-height: 1.5; letter-spacing: .12em; text-transform: uppercase; color: var(--color-accent); }
+  .home-text-link { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.75rem; font-size: 1rem; font-weight: 500; letter-spacing: -.01em; text-decoration: underline; text-underline-offset: .3em; text-decoration-thickness: 1px; transition: color 180ms ease, text-decoration-color 180ms ease; }
+  .home-hero-section { padding-block: clamp(3.5rem, 7.5vw, 6.5rem) 2.5rem; }
+  .home-hero { text-align: center; }
+  .hero-eyebrow { margin-inline: auto; max-width: 35rem; font-size: .9375rem; font-weight: 500; color: var(--color-accent); }
+  h1 { max-width: 54rem; margin: 1.75rem auto 0; font-size: clamp(2.375rem, 4.2vw, 3.5rem); line-height: 1.08; letter-spacing: -.025em; text-wrap: balance; }
+  .hero-intro { max-width: 36.25rem; margin: 1.5rem auto 0; font-size: clamp(1.125rem, 2vw, 1.25rem); line-height: 1.55; letter-spacing: -.015em; }
+  .hero-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .5rem 1.75rem; margin-top: 1.75rem; }
+  .hero-identity { max-width: 40rem; margin: 1.5rem auto 0; font-size: 1rem; }
+  .home-dark { background: var(--color-home-deep); color: var(--color-bg); }
+  .home-dark h2, .home-dark p, .home-dark a { color: inherit; }
+  .home-dark .home-text-link:hover { color: #fff; text-decoration-color: #fff; }
+  .home-dark :global(:focus-visible) { outline-color: var(--color-bg); }
+  .home-feature { margin-top: 1rem; padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .home-feature-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 3rem 4rem; align-items: start; }
+  .without-product { grid-template-columns: minmax(0, 1fr); }
+  .without-product .feature-story { max-width: 44rem; }
+  .home-feature h2 { max-width: 22ch; font-size: clamp(2.125rem, 4vw, 3.25rem); }
+  .home-feature .home-label { font-size: .875rem; }
+  .feature-intro { margin-block: 1.5rem 1.25rem; max-width: 48ch; }
+  .feature-product { width: 100%; max-width: 19.3125rem; justify-self: end; margin-top: .25rem; }
+  .feature-product img { width: 100%; height: auto; background: #fff; border: 1px solid #fff; border-radius: .5rem; }
+  .feature-product figcaption { margin-top: .75rem; font-size: .875rem; line-height: 1.5; }
+  .feature-workflow { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; border-top: 1px solid #a2797c; padding-top: 1.5rem; }
+  .feature-workflow li { display: flex; align-items: center; gap: .75rem; font-size: 1.125rem; }
+  .workflow-number { font-size: .875rem; }
+  .workflow-arrow { margin-left: auto; }
+  .feature-all-work { grid-column: 1 / -1; margin-top: -.75rem; }
+  .home-stages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; margin-top: 2.5rem; }
+  .stage-card { position: relative; display: flex; flex-direction: column; padding: 2rem; background: var(--color-bg-soft); border: 1px solid var(--color-border); border-radius: .5rem; }
+  .stage-number { font-family: var(--font-serif); color: #a26770; font-size: 3.75rem; line-height: 1; margin-bottom: 1.5rem; }
+  .stage-card h3 { min-height: 3.6em; }
+  .stage-card p { margin-block: 1rem 1.5rem; }
+  .stage-card a { margin-top: auto; align-self: start; }
+  .stage-card a::after { content: ''; position: absolute; inset: 0; border-radius: .5rem; }
+  .stage-card:focus-within { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .stage-card:focus-within a { outline: none; }
+  .stage-card:hover { border-color: var(--color-accent); }
+  .chapter-heading { max-width: 29ch; }
+  #home-industries { padding-top: 1rem; }
+  .industry-directory { margin-top: 2.5rem; border-top: 1px solid var(--color-border); }
+  .industry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 4rem; padding-block: 2rem; border-bottom: 1px solid var(--color-border); }
+  .industry-row h3 { max-width: 21ch; }
+  .industry-row a { display: inline-flex; flex-direction: column; gap: .75rem; min-height: 2.75rem; }
+  .industry-link { font-family: var(--font-sans); font-size: 1rem; font-weight: 500; letter-spacing: -.01em; color: var(--color-accent); text-decoration: underline; text-underline-offset: .3em; }
+  .industry-row .industry-observation { font-size: 1rem; margin-top: .5rem; }
+  .home-process { background: var(--color-bg-soft); }
+  .process-intro { max-width: 65ch; margin-top: 1.5rem; }
+  .process-sequence { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; margin-block: 3rem 1.5rem; }
+  .process-sequence li { border-top: 1px solid var(--color-border); padding-top: 1rem; }
+  .process-number { display: block; font-size: .875rem; font-weight: 600; letter-spacing: .08em; color: var(--color-accent); margin-bottom: 1.25rem; }
+  .process-sequence h3 { max-width: 19ch; margin-bottom: 1rem; }
+  .home-about { display: grid; grid-template-columns: minmax(0, 20rem) minmax(0, 1fr); gap: 3rem 4rem; align-items: start; }
+  .home-about img { width: 100%; height: auto; border-radius: .5rem; }
+  .home-about h2 { margin-bottom: 1.5rem; }
+  .home-about p + p { margin-top: 1.25rem; }
+  .home-about .onsite-promise { font-family: var(--font-serif); font-size: 1.75rem; line-height: 1.25; letter-spacing: -.02em; color: var(--color-accent); margin-block: 1.75rem 1rem; max-width: 28ch; }
+  .home-faq { padding-top: 1rem; }
+  .faq-column { max-width: 44rem; margin-inline: auto; }
+  .faq-answers { margin-top: 2rem; }
+  .faq-answer { border-top: 1px solid var(--color-border); padding-block: 1.75rem; }
+  .faq-answer p { margin-top: .75rem; }
+  .faq-answer h3 { font-size: 1.5rem; line-height: 1.25; }
+  .home-closing { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .home-closing h2 { max-width: 23ch; font-size: clamp(2.25rem, 4vw, 3.25rem); }
+  .home-closing p { margin-block: 1.25rem 1.75rem; }
+  .home-closing :global(a[data-analytics-event]) { background: var(--color-bg); color: var(--color-home-deep); }
+  .home-closing :global(a[data-analytics-event]:hover) { background: #fff; color: var(--color-home-deep); }
+  @media (max-width: 767px) {
+    .home-feature-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .home-feature h2 { max-width: 24ch; }
+    .feature-product { justify-self: center; }
+    .feature-workflow { grid-template-columns: minmax(0, 1fr); gap: .875rem; }
+    .workflow-number { width: 1.5rem; }
+    .workflow-arrow { transform: rotate(90deg); }
+    .feature-all-work { margin-top: 0; }
+    .home-stages { grid-template-columns: minmax(0, 1fr); }
+    .stage-card { padding: 1.75rem; }
+    .stage-card h3 { min-height: 0; }
+    .stage-number { margin-bottom: 1rem; font-size: 3.25rem; }
+    .industry-row { grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-block: 1.75rem; }
+    .industry-row h3 { max-width: none; }
+    .process-sequence { grid-template-columns: minmax(0, 1fr); margin-top: 2rem; }
+    .process-sequence h3 { max-width: none; }
+    .home-about { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+    .home-about img { max-width: 20rem; }
+  }
+  @media (max-width: 479px) {
+    .hero-eyebrow { max-width: 20rem; }
+    .eyebrow-name { display: block; }
+    .eyebrow-divider { display: none; }
+    .hero-actions { flex-direction: column; gap: .5rem; }
+    .hero-identity { max-width: 30ch; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-reveal { animation: hero-enter 520ms cubic-bezier(.22, 1, .36, 1) backwards; }
+    .hero-intro { animation-delay: 80ms; }
+    .hero-actions { animation-delay: 160ms; }
+    .hero-identity { animation-delay: 240ms; }
+    .home-hero:focus-within .hero-reveal { animation: none; }
+    @keyframes hero-enter { from { opacity: .9; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  }
+  @media (prefers-reduced-motion: reduce) { .home-text-link { transition: none; } }
+</style>
+
+<style is:global>
+  .spanish-home { --color-bg: #f5efe5; --color-bg-soft: #faf7f1; --color-fg: #211c1d; --color-fg-muted: #494345; --color-accent: #801e2d; --color-accent-hover: #621724; --color-border: #ded5c9; --color-home-deep: #49131d; }
+  .spanish-home > footer { margin-top: 0; border-top: 0; }
+  .spanish-home > footer > div { font-size: .9375rem; }
+  .spanish-home > footer a { display: inline-flex; align-items: center; min-width: 2.75rem; min-height: 2.75rem; }
+  .spanish-home > footer ul { margin-top: .5rem; }
+  .spanish-home > footer li + li { margin-top: 0; }
+</style>

@@ -56,11 +56,12 @@ test('header and footer keep company navigation, reciprocal language paths and k
     await page.keyboard.press('Tab');
     await expect(page.locator('#industries-menu a').first()).toBeFocused();
     await page.keyboard.press('Escape');
-    await expect(industryLink).toBeFocused();
+    await expect(industryButton).toBeFocused();
     await expect(industryButton).toHaveAttribute('aria-expanded', 'false');
     await page.keyboard.press('ArrowDown');
     await expect(page.locator('#industries-menu a').first()).toBeFocused();
     await page.keyboard.press('Escape');
+    await industryLink.focus();
     await industryLink.click();
     await expect(page).toHaveURL(new RegExp(`${overview}$`));
     await expect(page.locator('#industries-link')).toHaveAttribute('aria-current', 'page');
@@ -76,6 +77,9 @@ test('header and footer keep company navigation, reciprocal language paths and k
     await expect(page.locator('#mobile-industries-menu a')).toHaveCount(4);
     await expect(page.locator('#mobile-industries-menu')).not.toContainText(/Ver industrias|View industries|All industries/);
     await expect(page.locator(`#mobile-nav a[href="${overview}"]`)).toHaveText(locale === 'es' ? 'Industrias' : 'Industries');
+    await page.keyboard.press('Escape');
+    await expect(mobileIndustry).toBeFocused();
+    await expect(mobileIndustry).toHaveAttribute('aria-expanded', 'false');
     await page.keyboard.press('Escape');
     await expect(mobile).toBeFocused();
     await expect(mobile).toHaveAttribute('aria-expanded', 'false');
@@ -110,11 +114,13 @@ test('language switches preserve shared anchors and send unmatched Spanish pages
   for (const [path, expected] of [
     ['/es/servicios/#diagnostic', '/en/services/#diagnostic'],
     ['/es/#selected-work', '/en/#selected-work'],
+    ['/es/#the-woods', '/en/'],
+    ['/es/#home-faq', '/en/'],
     ['/es/automatizacion-comercial/#diagnostico', '/en/'],
     ['/es/ia/#kit', '/en/'],
   ]) {
     await page.goto(path);
     await expect(page.locator('[data-locale-switch]').first()).toHaveAttribute('href', expected);
-    if (expected === '/en/') await expect(page.locator('link[hreflang="en"]')).toHaveCount(0);
+    if (expected === '/en/' && !path.startsWith('/es/#')) await expect(page.locator('link[hreflang="en"]')).toHaveCount(0);
   }
 });

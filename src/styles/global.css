@@ -1,5 +1,4 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
 /* Adobe Caslon Pro is loaded via Typekit in BaseLayout.astro */
 
 @theme {

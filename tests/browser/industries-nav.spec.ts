@@ -24,7 +24,8 @@ for (const locale of ['es', 'en'] as const) {
     await expect(menu.locator('a').first()).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(menu).toBeHidden();
-    await expect(link).toBeFocused();
+    await expect(page.locator('#industries-button')).toBeFocused();
+    await link.focus();
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(locale === 'es' ? /\/es\/industrias\/$/ : /\/en\/industries\/$/);
     await expect(page.locator('#industries-link')).toHaveAttribute('aria-current', 'page');
