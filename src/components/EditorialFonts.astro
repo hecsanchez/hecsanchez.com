@@ -1,0 +1,11 @@
+---
+import fontCss from '../styles/fonts.css?inline';
+import instrumentLatin from '../assets/fonts/instrument-sans-latin-wght-normal.woff2?url';
+interface Props { preloadCaslon?: boolean }
+const { preloadCaslon = false } = Astro.props;
+---
+<link rel="preconnect" href="https://use.typekit.net" crossorigin />
+<style is:inline set:html={fontCss} />
+<link rel="preload" href={instrumentLatin} as="font" type="font/woff2" crossorigin />
+{preloadCaslon && <link rel="preload" href="https://use.typekit.net/af/c9b150/00000000000000007735d880/31/l?primer=7cdcb44be4a7db8877ffa5c0007b8dd865b3bbc383831fe2ea177f62257a9191&fvd=n4&v=3" as="font" type="font/woff2" crossorigin />}
+<link rel="stylesheet" href="https://use.typekit.net/ujh3wif.css" />

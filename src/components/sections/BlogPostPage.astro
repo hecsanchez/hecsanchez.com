@@ -1,104 +1,57 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import { render } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import { t, type Locale } from '../../i18n';
 import SubscribeForm from '../SubscribeForm.astro';
-
-interface Props {
-  locale: Locale;
-  post: CollectionEntry<'blog'>;
-}
-
+interface Props { locale: Locale; post: CollectionEntry<'blog'> }
 const { locale, post } = Astro.props;
 const dict = t(locale);
-const { Content } = await render(post);
-
-const dateFmt = new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', {
-  year: 'numeric', month: 'long', day: 'numeric',
-  // Dates are authored as plain days; format them in UTC so the build
-  // machine's timezone cannot shift them to the day before.
-  timeZone: 'UTC',
-});
-
-const wordCount = post.body?.split(/\s+/).length ?? 0;
-const readingTime = Math.max(1, Math.round(wordCount / 220));
-
-const linkedinLabel = locale === 'es'
-  ? 'Continúa la conversación en LinkedIn'
-  : 'Continue the conversation on LinkedIn';
+const { Content, headings } = await render(post);
+const key = post.data.translationKey;
+const structured = ['mga-tech-stack', 'delivery-illusion', 'team-slowed-down'].includes(key ?? '');
+const sections = structured ? headings.filter(heading => heading.depth === 2) : [];
+const counterpart = structured
+  ? (await getCollection('blog', ({ data }) => data.locale !== locale && !data.draft && data.translationKey === key))[0]
+  : undefined;
+const translatedHeadings = counterpart ? (await render(counterpart)).headings : [];
+// These paired essays have matching source heading order and depth. Derive the
+// actual generated slugs from both documents; a changed structure drops hashes.
+const matchingStructure = headings.length > 0 && headings.length === translatedHeadings.length
+  && headings.every((heading, index) => heading.depth === translatedHeadings[index].depth);
+const localeAnchors = matchingStructure
+  ? Object.fromEntries(headings.map((heading, index) => [`#${heading.slug}`, `#${translatedHeadings[index].slug}`]))
+  : {};
+const dateFmt = new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+const readingTime = Math.max(1, Math.round((post.body?.split(/\s+/).length ?? 0) / 220));
+const linkedinLabel = locale === 'es' ? 'Continúa la conversación en LinkedIn' : 'Continue the conversation on LinkedIn';
+const titleParts = key === 'spreadsheet-competitor' ? post.data.title.split(/(una hoja de cálculo|a spreadsheet)/i) : [post.data.title];
 ---
-
-<!-- Post header — wider, centered -->
-<div class="mx-auto max-w-[1000px] px-6 pt-8 pb-0">
-  <a href={dict.routes.blog} class="inline-block text-sm text-[var(--color-fg-dim)] hover:text-[var(--color-fg)]">
-    ← {dict.nav.blog}
-  </a>
-
-  {post.data.draft && (
-    <div role="status" class="mt-6 flex justify-center">
-      <span class="inline-flex items-center gap-2 rounded-full border border-[var(--color-accent)] bg-[var(--color-bg-soft)] px-3 py-1 text-xs uppercase tracking-[0.18em] text-[var(--color-accent)]">
-        <span class="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-accent)]" />
-        {locale === 'es' ? 'Borrador — no listado' : 'Draft — unlisted'}
-      </span>
-    </div>
-  )}
-  <header class="mt-8 md:text-center">
-    <div class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
-      <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
-      {' · '}{readingTime} {dict.blog.readingTime} · {post.data.tags.join(', ')}
-    </div>
-    <h1 class="mt-6 font-serif text-4xl leading-tight md:text-5xl">{post.data.title}</h1>
-    {post.data.description && (
-      <p class="mx-auto mt-4 max-w-2xl font-serif text-[var(--color-fg-muted)]">{post.data.description}</p>
-    )}
+<div class="essay" data-essay={key} data-essay-length={structured ? 'long' : 'short'}>
+  <script is:inline type="application/json" id="article-locale-anchors" set:html={JSON.stringify(localeAnchors).replaceAll('<', '\\u003c')} />
+  <header class="site-frame essay-header">
+    <a href={dict.routes.blog} class="essay-back">← {dict.nav.blog}</a>
+    {post.data.draft && <p class="essay-draft" role="status">{locale === 'es' ? 'Borrador — no listado' : 'Draft — unlisted'}</p>}
+    <p class="essay-meta"><time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>{' · '}{readingTime} {dict.blog.readingTime} · {post.data.tags.join(', ')}</p>
+    <h1>{titleParts.map((part, index) => index % 2 === 1 ? <span class="essay-phrase">{part}</span> : part)}</h1>
   </header>
-</div>
-
-<!-- Divider + post body — narrower reading column -->
-<article class="mx-auto max-w-2xl px-6 pb-12">
-  <hr class="mt-10 border-t border-[var(--color-border)]" />
-
-  <div class="prose-post mt-10">
-    <Content />
-
-    <!-- Byline card — CSS order places it before the references -->
-    <div class="byline-card flex items-center gap-5 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6 my-10">
-      <img
-        src="/hecsanchez.png"
-        alt="Hec Sánchez"
-        width="64"
-        height="64"
-        loading="lazy"
-        decoding="async"
-        class="h-16 w-16 shrink-0 rounded-full object-cover"
-      />
-      <div>
-        <a href={dict.routes.about} class="byline-name text-sm font-medium">Hec Sánchez</a>
-        <p class="mt-1 text-sm text-[var(--color-fg-muted)]">{dict.author.bio}</p>
-        {/* One CTA: the article's own thread when it has one, otherwise About. */}
-        {post.data.linkedinUrl ? (
-          <a
-            href={post.data.linkedinUrl}
-            target="_blank"
-            rel="noopener"
-            class="mt-2 inline-block text-sm text-[var(--color-accent)] underline underline-offset-4"
-          >
-            {linkedinLabel} →
-          </a>
-        ) : (
-          <a
-            href={dict.routes.about}
-            class="mt-2 inline-block text-sm text-[var(--color-accent)] underline underline-offset-4"
-          >
-            {dict.author.linkLabel} →
-          </a>
-        )}
+  <article class="site-frame essay-article">
+    {sections.length > 0 && <nav class="essay-contents" aria-labelledby="essay-contents-title">
+      <h2 id="essay-contents-title">{locale === 'es' ? 'En este artículo' : 'In this article'}</h2>
+      <ol>{sections.map(heading => <li><a href={`#${heading.slug}`}>{heading.text}</a></li>)}</ol>
+    </nav>}
+    <div class="prose-post essay-body"><Content /></div>
+    <aside class="essay-author">
+      <img src="/hecsanchez.png" alt="Hec Sánchez" width="64" height="64" loading="lazy" decoding="async" />
+      <div><a href={dict.routes.about} class="byline-name">Hec Sánchez</a><p>{dict.author.bio}</p>
+        {post.data.linkedinUrl ? <a href={post.data.linkedinUrl} target="_blank" rel="noopener">{linkedinLabel} ↗</a> : <a href={dict.routes.about}>{dict.author.linkLabel} →</a>}
       </div>
-    </div>
-
-    <div class="subscribe-trigger" aria-hidden="true"></div>
-  </div>
-</article>
-
-<!-- Floating Shipping Notes signup — slides in once the byline is in view -->
-<SubscribeForm locale={locale} variant="floating" placement="writing_post" trigger=".subscribe-trigger" />
+    </aside>
+  </article>
+  <SubscribeForm locale={locale} placement="writing_post" quiet />
+</div>
+<script>
+  document.querySelectorAll<HTMLAnchorElement>('.essay-contents a').forEach(link => link.addEventListener('click', () => {
+    const target = document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    if (target) { target.tabIndex = -1; target.focus({ preventScroll: true }); }
+  }));
+</script>

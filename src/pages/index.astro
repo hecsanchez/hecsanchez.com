@@ -1,6 +1,8 @@
 ---
 // Keep an explicit language choice. Visitors decide which language to open.
 import '../styles/global.css';
+import EditorialFonts from '../components/EditorialFonts.astro';
+import SecondaryCta from '../components/SecondaryCta.astro';
 
 const site = Astro.site;
 const canonical = new URL('/', site).toString();
@@ -20,11 +22,11 @@ const canonical = new URL('/', site).toString();
     <link rel="alternate" hreflang="en" href={new URL('/en/', site).toString()} />
     <link rel="alternate" hreflang="x-default" href={canonical} />
     <link rel="icon" type="image/svg+xml" href="/logos/hecsanchez.svg" />
-    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
-    <link rel="stylesheet" href="https://use.typekit.net/ujh3wif.css" />
+    <EditorialFonts />
   </head>
-  <body class="flex min-h-dvh items-center justify-center px-6 py-20">
-    <main class="max-w-xl text-center">
+  <body class="site flex min-h-dvh items-center justify-center px-6 py-20" data-layout="utility">
+    <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4">Skip to content · Saltar al contenido</a>
+    <main id="main" tabindex="-1" class="language-choice max-w-xl text-center">
       <img
         src="/hecsanchez.png"
         alt="Hec Sánchez"
@@ -43,13 +45,7 @@ const canonical = new URL('/', site).toString();
         >
           Español
         </a>
-        <a
-          href="/en/"
-          lang="en"
-          class="inline-flex items-center gap-2 rounded-full border border-[var(--color-border)] px-6 py-3 font-medium text-[var(--color-fg)]"
-        >
-          English
-        </a>
+        <SecondaryCta href="/en/"><span lang="en">English</span></SecondaryCta>
       </p>
     </main>
   </body>

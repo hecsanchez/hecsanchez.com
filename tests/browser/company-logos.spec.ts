@@ -23,8 +23,11 @@ for (const locale of ['es', 'en']) {
       await expect(proof.getByRole('heading')).toHaveText(locale === 'es' ? 'Algunas empresas con las que he trabajado' : 'Some companies I’ve worked with');
       await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
       await expect(proof.getByRole('img')).toHaveCount(0);
-      await expect(proof.getByRole('link')).toHaveCount(locale === 'es' ? 0 : 1);
-      await expect(proof.locator('[tabindex], button')).toHaveCount(0);
+      await expect(proof.getByRole('link')).toHaveCount(0);
+      await expect(proof.locator('[tabindex]')).toHaveCount(1);
+      await expect(proof.locator('.company-logo-window')).toHaveAttribute('tabindex', '0');
+      await expect(proof.locator('input, button')).toHaveCount(0);
+      await expect(proof).not.toContainText(/Pausar movimiento|Pause motion/);
       await expect(proof.locator('.company-logos-original img')).toHaveCount(7);
       await expect(proof.locator('.company-logos-repeat')).toHaveAttribute('aria-hidden', 'true');
       await expect(proof.locator('.company-logos-repeat')).toBeHidden();
@@ -88,23 +91,19 @@ for (const locale of ['es', 'en']) {
     const image = proof.locator('img').first();
     await expect(image).toHaveCSS('filter', 'grayscale(1)');
     await expect(image).toHaveCSS('transition-duration', '0s');
-    await (locale === 'es' ? page.locator('#the-woods a').first() : proof.locator('xpath=preceding::a[1]')).focus();
-    if (locale === 'es') {
-      // The compact strip adds no tab stops; work links sit with the case study.
-      await expect(proof.getByRole('link')).toHaveCount(0);
-      await page.keyboard.press('Enter');
-      await expect(page).toHaveURL(/\/es\/proyectos\/the-woods-crm\/$/);
-      return;
-    }
+    await proof.locator('xpath=preceding::a[1]').focus();
     await page.keyboard.press('Tab');
-    const work = proof.getByRole('link');
-    await expect(work).toBeFocused();
-    await expect(work).toHaveCSS('outline-style', 'solid');
-    await expect(work).toHaveCSS('outline-width', '2px');
+    const viewport = proof.locator('.company-logo-window');
+    await expect(viewport).toBeFocused();
+    await expect(viewport).toHaveCSS('outline-style', 'solid');
+    await expect(viewport).toHaveCSS('outline-width', '2px');
     for (const mark of await proof.locator('img').all()) await expect(mark).toHaveCSS('filter', 'none');
     await proof.screenshot({ path: `.context/company-logo-review/${locale}-logos-keyboard.png`, style: 'astro-dev-toolbar { display:none !important; }' });
+    await page.keyboard.press('Tab');
+    const work = page.locator('#the-woods a').first();
+    await expect(work).toBeFocused();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(locale === 'es' ? /\/es\/proyectos\/?$/ : /\/en\/projects\/?$/);
+    await expect(page).toHaveURL(new RegExp(`/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}/the-woods-crm/$`));
   });
 }
 
@@ -131,7 +130,9 @@ for (const locale of ['es', 'en']) for (const width of [390, 768, 1348]) {
     const track = proof.locator('.company-logo-track');
     const window = proof.locator('.company-logo-window');
     const repeat = proof.locator('.company-logos-repeat');
-    const pause = proof.getByRole('checkbox', { name: locale === 'es' ? 'Pausar movimiento' : 'Pause motion' });
+    await expect(proof.getByRole('group', { name: locale === 'es' ? 'Empresas' : 'Companies', exact: true })).toHaveAttribute('tabindex', '0');
+    await expect(proof.locator('input, button')).toHaveCount(0);
+    await expect(proof).not.toContainText(/Pausar movimiento|Pause motion/);
     await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
     await expect(proof.getByRole('list')).toHaveCount(1);
     expect((await proof.ariaSnapshot()).match(/MIT Sloan/g)).toHaveLength(1);
@@ -146,16 +147,12 @@ for (const locale of ['es', 'en']) for (const width of [390, 768, 1348]) {
     await page.locator('main h1').click();
     await expect(track).toHaveCSS('animation-play-state', 'running');
     const originalHeight = (await window.boundingBox())!.height;
-    await pause.focus();
+    await proof.locator('xpath=preceding::a[1]').focus();
+    await page.keyboard.press('Tab');
+    await expect(window).toBeFocused();
     await expect(track).toHaveCSS('animation-play-state', 'paused');
-    await expect(proof.locator('.motion-control')).toHaveCSS('outline-style', 'solid');
-    const control = (await proof.locator('.motion-control').boundingBox())!;
-    expect(control.width).toBeGreaterThanOrEqual(44); expect(control.height).toBeGreaterThanOrEqual(44);
-    await page.keyboard.press('Space');
-    await expect(pause).toBeChecked();
-    await page.locator('main h1').click();
-    await expect(track).toHaveCSS('animation-play-state', 'paused');
-    await pause.uncheck();
+    await expect(window).toHaveCSS('outline-style', 'solid');
+    await expect(window).toHaveCSS('outline-width', '2px');
     await page.locator('main h1').click();
     await expect(track).toHaveCSS('animation-play-state', 'running');
     await window.hover();
@@ -193,19 +190,26 @@ for (const locale of ['es', 'en']) for (const width of [390, 768, 1348]) {
     await expect(track).toHaveCSS('animation-name', 'none');
     await expect(track).toHaveCSS('transform', 'none');
     await expect(repeat).toBeHidden();
-    await expect(pause).toBeHidden();
+    await expect(proof.locator('input, button')).toHaveCount(0);
     await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
     await proof.screenshot({ path: `.context/company-logo-review/${locale}-static-${width}.png`, style: 'astro-dev-toolbar{display:none!important}' });
   });
 }
 
-test('native marquee pause works without JavaScript', async ({ browser, baseURL }) => {
-  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, reducedMotion: 'no-preference', viewport: { width: 390, height: 926 } });
-  const page = await context.newPage();
-  await page.goto('/es/');
-  const proof = page.locator('#selected-work');
-  await proof.getByRole('checkbox', { name: 'Pausar movimiento' }).check();
-  await expect(proof.locator('.company-logo-track')).toHaveCSS('animation-play-state', 'paused');
-  await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
-  await context.close();
+test('marquee focus pause works without JavaScript or a manual control in either locale', async ({ browser, baseURL }) => {
+  for (const locale of ['es', 'en']) {
+    const context = await browser.newContext({ baseURL, javaScriptEnabled: false, reducedMotion: 'no-preference', viewport: { width: 390, height: 926 } });
+    const page = await context.newPage();
+    await page.goto(`/${locale}/`);
+    const proof = page.locator('#selected-work');
+    await expect(proof.locator('input, button')).toHaveCount(0);
+    await expect(proof).not.toContainText(/Pausar movimiento|Pause motion/);
+    await proof.locator('.company-logo-window').focus();
+    await page.mouse.move(0, 0);
+    await expect(proof.locator('.company-logo-track')).toHaveCSS('animation-play-state', 'paused');
+    await page.locator('main h1').click();
+    await expect(proof.locator('.company-logo-track')).toHaveCSS('animation-play-state', 'running');
+    await expect(proof.getByRole('listitem')).toHaveText([...homeTrustCompanies]);
+    await context.close();
+  }
 });

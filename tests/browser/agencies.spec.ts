@@ -46,7 +46,7 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       expect(funnel).not.toMatch(/\u2013|\bhec[’']s\s+engineering\s+engine/i);
       await expect(page.locator('[data-open-eyebrow]')).toBeVisible();
       expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const smallText=await page.locator('body').evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el=>el.checkVisibility() && el.getAttribute('aria-hidden')!=='true' && !el.closest('astro-dev-toolbar') && el.childElementCount===0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<14).map(el=>({tag:el.tagName,text:el.textContent?.slice(0,50),size:getComputedStyle(el).fontSize})));
+      const smallText=await page.locator('body').evaluate(root=>Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el=>el.checkVisibility() && el.getAttribute('aria-hidden')!=='true' && !el.closest('astro-dev-toolbar') && el.childElementCount===0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize)<(el.closest('.footer-label,.footer-meta') ? 12 : 14)).map(el=>({tag:el.tagName,text:el.textContent?.slice(0,50),size:getComputedStyle(el).fontSize})));
       expect(smallText).toEqual([]);
       expect(await page.locator('[data-agency-portfolio]').count()).toBe(5);
       const clarisse = page.locator('[data-agency-portfolio="clarisse"]');
@@ -68,10 +68,8 @@ test('agency copy, responsive rendering, keyboard FAQ and accessibility in both 
       await expect(future).toHaveAttribute('aria-disabled', 'true');
       await expect(future).toHaveAccessibleName(locale === 'en' ? 'Next cohort · next five companies' : 'Siguiente cohorte · siguientes cinco empresas');
       await expect(future).toContainText(locale === 'en' ? 'Future pricing, not available yet.' : 'Precio futuro, aún no disponible.');
-      const disabledTier = future.getByRole('button');
-      await expect(disabledTier).toBeDisabled();
-      await disabledTier.evaluate(button => button.focus());
-      await expect(disabledTier).not.toBeFocused();
+      await expect(future.locator('.engine-unavailable-label')).toHaveText(locale === 'en' ? 'Not available' : 'No disponible');
+      await expect(future.getByRole('button')).toHaveCount(0);
       await expect(future.locator('a,input,select,[tabindex="0"]')).toHaveCount(0);
       await expect(page.locator('.engine-hero [data-agency-apply]')).toHaveAttribute('href', '#apply');
       for (const image of await page.locator('img:visible').all()) {

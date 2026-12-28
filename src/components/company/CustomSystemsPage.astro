@@ -3,13 +3,18 @@ import type { Locale } from '../../i18n';
 import { commercial, companyCopy, companyRoutes, priceLabel } from '../../data/company';
 import ArrowLink from '../ArrowLink.astro';
 import CompanyActions from './CompanyActions.astro';
+import OperationalExample from './OperationalExample.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const copy = companyCopy[locale].custom;
 ---
-<section class="mx-auto max-w-5xl px-6 pt-20 pb-12 md:pt-28">
+<div class="remaining-page custom-systems">
+<section class="site-frame remaining-opening example-opening">
+  <div>
   <h1 class="max-w-[26ch] font-serif text-4xl leading-tight text-balance md:text-5xl">{copy.h1}</h1>
   <p class="mt-6 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.intro} {commercial.customSystemsConfirmed && copy.included}</p>
+  </div>
+  <OperationalExample locale={locale} kind="modules" />
 </section>
 {commercial.customSystemsConfirmed && <section class="mx-auto max-w-5xl px-6 py-12">
   <h2 class="font-serif text-3xl">{copy.freeTitle}</h2>
@@ -17,9 +22,10 @@ const copy = companyCopy[locale].custom;
 </section>}
 <section class="mx-auto max-w-5xl px-6 py-12">
   <h2 class="font-serif text-3xl">{copy.howTitle}</h2>
-  <ol class="mt-6 max-w-[65ch] list-decimal space-y-5 pl-6 text-lg text-[var(--color-fg-muted)]">{copy.steps.map(step => <li>{step}</li>)}</ol>
+  <ol class="numbered-sequence">{copy.steps.map((step, index) => <li><span aria-hidden="true">0{index + 1}</span><p>{step}</p></li>)}</ol>
 </section>
-<section id="terms" class="mx-auto max-w-5xl scroll-mt-8 px-6 py-12">
+<section id="terms" class="site-frame terms-section">
+  <div class="clear-terms">
   <h2 class="font-serif text-3xl">{copy.termsTitle}</h2>
   <ul class="mt-6 max-w-[65ch] list-disc space-y-4 pl-5 text-lg text-[var(--color-fg-muted)]">
     {commercial.customSystemsConfirmed && <>
@@ -29,9 +35,11 @@ const copy = companyCopy[locale].custom;
     <li>{copy.singleModule}</li>
   </ul>
   <p class="mt-6"><ArrowLink href={companyRoutes[locale].services}>{companyCopy[locale].servicesLink}</ArrowLink></p>
+  </div>
 </section>
-<section class="mx-auto max-w-5xl px-6 py-12">
+<section class="site-frame existing-system">
   <h2 class="font-serif text-3xl">{copy.existingTitle}</h2>
   <p class="mt-5 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.existing}</p>
   <CompanyActions locale={locale} label={copy.button} placement="custom_systems_closing" />
 </section>
+</div>

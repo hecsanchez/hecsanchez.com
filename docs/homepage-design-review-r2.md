@@ -1,6 +1,8 @@
 # Spanish homepage design review · revision 2
 
-Authoritative input: `Hec-Sanchez-Design-Review-and-Codex-Tickets (1).md`, followed by the user's explicit MIT Sloan/continuous-marquee requirement and exact AI sentence replacement. These later instructions supersede the brief's six-logo static/no-marquee direction. Work started from clean production/main commit `d8aaddc230e8953dd0b52744334c6cff967a3278`, after fetching origin and confirming its exact SHA. The existing feature worktree fast-forwarded cleanly from `50eab69`; there was no divergence. No production deployment is part of this change.
+Historical release record. The current shared typography, tokens, navigation, footer and integrated marquee follow-up are documented in [revision 3](sitewide-design-review-r3.md). The revision 2 measurements below describe its original release.
+
+Authoritative input: `Hec-Sanchez-Design-Review-and-Codex-Tickets (1).md`, followed by the user's explicit MIT Sloan/continuous-marquee requirement, exact AI sentence replacement, and subsequent removal of the visible marquee pause control. These later instructions supersede the brief's six-logo static/no-marquee direction. Work started from clean production/main commit `d8aaddc230e8953dd0b52744334c6cff967a3278`, after fetching origin and confirming its exact SHA. The existing feature worktree fast-forwarded cleanly from `50eab69`; there was no divergence. Revision 2 was then explicitly approved and deployed as `17dc586e8b716de11e1db339f9d843f865149ba9`; the focused control-removal follow-up starts from that exact production commit.
 
 ## HS-00 baseline and scope
 
@@ -60,7 +62,7 @@ Local Fontsource Instrument Sans 6.0.0 WOFF2 Latin and small extra-symbol subset
 | HS-00 | Complete: exact baseline, routes/fragments/events and asset inventory recorded. |
 | HS-12 | Complete: matched font study, Instrument Sans adopted locally on Spanish home only, OFL included. |
 | HS-01 | Complete: exact Spanish headline, eyebrow, supporting copy, both actions and experience line; centered 56 px maximum H1, natural mobile wrapping. |
-| HS-02 | Complete with explicit user override: single borderless seven-name marquee second in document order, adding official MIT Sloan; unique accessible list, hidden/inert visual repeat, native pause plus focus/hover pause, static wrapping grid for reduced motion. Projects index link accompanies the featured work. |
+| HS-02 | Complete with explicit user override: single borderless seven-name marquee second in document order, adding official MIT Sloan; unique accessible list, hidden/inert visual repeat, keyboard-focus/hover pause and static wrapping grid for reduced motion. The visible manual control is removed on the user's subsequent instruction. Projects index link accompanies the featured work. |
 | HS-03 | Complete with limited visual proof: real privacy-safe delivery-panel crop plus verified semantic workflow. Better sanitized WhatsApp/quotation capture remains pending. |
 | HS-04 | Complete: scoped hierarchy, fluid rem typography, burgundy chapters, warm palette and shared chapter spacing. Existing 14 px label minimum takes priority over the trial 12 px value. |
 | HS-05 | Complete: standalone repeated problem block removed; manufacturing report, distribution capture and independent vendor judgment integrated in context; start-one-process/stay-until-it-works retained. The user-approved exact replacement reads: “Si ya probaron herramientas de IA pero el trabajo manual sigue igual, empezamos por identificar una tarea concreta que sí valga la pena mejorar.” No ChatGPT wording remains on the Spanish homepage. |
@@ -73,7 +75,7 @@ Local Fontsource Instrument Sans 6.0.0 WOFF2 Latin and small extra-symbol subset
 
 ## Verification
 
-The final application source was frozen before this complete run. No test retries were needed:
+The revision 2 application source was frozen before this complete run. No test retries were needed. The table and loading measurements below describe the reviewed `17dc586` release; the subsequent focused control-removal verification is recorded separately at the end.
 
 | Command | Final result |
 | --- | --- |
@@ -87,13 +89,13 @@ There is no separate lint script. Exact logs are `.context/review/{check,unit,bu
 
 Browser coverage includes 320, 390, 640, 768, 900, 1024, 1180, 1348 and 1440 CSS px; no horizontal overflow; logical headings and landmarks; the skip link; full-card focus/hit areas; WCAG 2.2 AA axe checks; keyboard/touch disclosures and Escape focus restoration; 200% text sizing; optional image failures; local font loading and actual Spanish glyph rendering; project, industry and card destinations; language fragments; footer links; and one delegated event from each of the three call links. Booking destinations were stubbed; no live call or form was submitted. English home and Spanish/English interior pages also passed shared-navigation, responsive and metadata checks.
 
-The marquee tests cover both locales at 390, 768 and 1348 px with motion enabled, including matching geometry across the 48-second seam, stable reserved height, native persistent pause without JavaScript, hover/focus pause, the seven accessible company names once, the inert visual repeat, and a static grid with reduced motion. The sanitized MIT Sloan SVG and official source were also rendered and compared pixel for pixel; their RGBA pixels match. The delivery crop matches the exact original pixels and excludes all surrounding customer/account content.
+The current marquee tests cover both locales at 390, 768 and 1348 px with motion enabled, including matching geometry across the 48-second seam, stable reserved height, hover/focus pause and resume without JavaScript, absence of a manual control, the seven accessible company names once, the inert visual repeat, and a static grid with reduced motion. The sanitized MIT Sloan SVG and official source were also rendered and compared pixel for pixel; their RGBA pixels match. The delivery crop matches the exact original pixels and excludes all surrounding customer/account content.
 
 Measured contrast ratios include primary text 14.66:1, muted text 8.45:1 and burgundy actions 8.54:1 on cream; cream on deep burgundy is 13.17:1, and the hover burgundy is 11.03:1. Interactive controls use visible outlines and at least 44 px hit areas where applicable.
 
 ### Final visual evidence
 
-Review artifact: `r8ujlnolnxd2elwjk9hrgn2f`, version 1, 18 images. It contains the final full desktop/mobile pages with default motion, both reduced-motion layouts, original before captures, side-by-side matched font comparisons, desktop/touch disclosures, 200% browser-zoom-equivalent reflow, tablet/narrow views, English home and Spanish/English interior examples.
+Original revision 2 review artifact: `r8ujlnolnxd2elwjk9hrgn2f`, version 1, 18 images. It contains the full desktop/mobile pages before the later control-removal follow-up, both reduced-motion layouts, original before captures, side-by-side matched font comparisons, desktop/touch disclosures, 200% browser-zoom-equivalent reflow, tablet/narrow views, English home and Spanish/English interior examples.
 
 - Final full pages: `.context/review/after/es-{390,1348}-default-full.png` (marquee paused at its initial frame only to make the capture deterministic).
 - Reduced-motion pages: `.context/review/after/es-{320,390,768,1348,1440}-{viewport,full}.png`.
@@ -117,10 +119,16 @@ The LCP increase is a real tradeoff. On mobile, the original largest paint was t
 
 Chrome network events, rather than a cross-origin-incomplete ResourceTiming sum, show approximately 225 KB initially transferred for the baseline, 358 KB for the final mobile page and 387 KB for the final desktop page, including document and response headers. The baseline ResourceTiming sum omitted its 102 KB Adobe font; the final preload made that font visible to the sum, exaggerating the apparent increase. The actual increase mainly comes from the requested immediate company/product proof: about 124 KB of additional initial images on mobile and 153 KB on desktop, plus about 14 KB each of HTML and styles. The local sans font saves about 19 KB compared with Inter. These totals exclude inline data URLs, whose bytes are already in HTML, and blocked analytics.
 
-The browser makes one request per loaded logo URL despite the repeated visual set. Logos and product images remain lazy; the biography portrait is not requested during the initial view. No duplicate font download was observed. Controlled local experiments tested low image priority, explicit high font priority, omitting the existing serif preload, and omitting the inline symbol preload with/without a primary-sans priority hint. Removing the serif preload worsened LCP to about 2.03 s and CLS to 0.06074/0.04137. Explicit font priority did not raise Chrome's actual priority or improve LCP. Low image priority changed LCP by only +4/−16 ms; removing the inline symbol preload changed it by only 12–32 ms, with no consistent material gain from the combined hint. The passing configuration is retained to preserve typography and layout stability; no application changes followed the final 90-test run.
+The browser makes one request per loaded logo URL despite the repeated visual set. Logos and product images remain lazy; the biography portrait is not requested during the initial view. No duplicate font download was observed. Controlled local experiments tested low image priority, explicit high font priority, omitting the existing serif preload, and omitting the inline symbol preload with/without a primary-sans priority hint. Removing the serif preload worsened LCP to about 2.03 s and CLS to 0.06074/0.04137. Explicit font priority did not raise Chrome's actual priority or improve LCP. Low image priority changed LCP by only +4/−16 ms; removing the inline symbol preload changed it by only 12–32 ms, with no consistent material gain from the combined hint. The passing font configuration was retained for the original revision 2 release after its final 90-test run; the subsequent control removal does not change fonts or image loading.
 
 Raw evidence: `.context/review/home-performance.json`, `home-performance-diagnostic.json`, `home-preload-experiment.json`, and `home-preload-experiment-extra.json`. Pixel comparisons and exact derivative dimensions are in `.context/review/asset-audit.json`.
 
 Untested outside this scope: field Core Web Vitals/INP, real-user assistive-technology sessions, Safari/Firefox rendering, a real scheduler booking, a live contact submission, and the still-missing approved product/field photography. These require deployment, live use or new assets and are not claimed by the local checks.
 
 The dedicated preview-service runtime failed twice before startup with `startup_failed`; the authorized fallback is the repository's ephemeral Playwright test server. No shell process is exposed as a public preview. Review evidence remains local and in the review artifact.
+
+## Focused production follow-up: remove the visible marquee control
+
+The user explicitly requested removal of the visible checkbox in both locales after revision 2 reached production. The follow-up verifies `origin/main` is exactly `17dc586e8b716de11e1db339f9d843f865149ba9` before starting. It removes the checkbox, label and checked-state CSS without changing artwork, content, routes, timing or track geometry. The logo viewport becomes a named focusable group so keyboard focus can still pause the marquee in the compact Spanish strip. Hover/focus pause resumes on leaving; reduced motion remains static. There is no persistent manual pause state or visible control. The earlier full-review screenshots and loading numbers are historical evidence for the original release.
+
+This follow-up is integrated into the uncommitted revision 3 shared foundation. Its focused browser and production checks are recorded in the revision 3 review; it has not received a separate release. No form or booking submission is part of this follow-up.

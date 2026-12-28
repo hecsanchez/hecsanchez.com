@@ -1,7 +1,7 @@
 import { test, expect } from '@playwright/test';
 
 test('all newsletter placements send explicit source and locale, with no identity in URLs or retry storage', async ({ page }) => {
-  for (const [route, locale, placement, floating] of [
+  for (const [route, locale, placement] of [
     ['/es/escritos/', 'es', 'writing_index', false], ['/en/writing/', 'en', 'writing_index', false],
     ['/es/escritos/cuando-puedes-construir-casi-cualquier-cosa/', 'es', 'writing_post', true],
     ['/en/writing/when-you-can-build-almost-anything/', 'en', 'writing_post', true],
@@ -14,7 +14,8 @@ test('all newsletter placements send explicit source and locale, with no identit
     });
     await page.goto(route);
     const form = page.locator('form[data-newsletter]');
-    if (floating) await page.locator('.subscribe-trigger').scrollIntoViewIfNeeded();
+    await expect(page.locator('form[data-newsletter]')).toHaveCount(1);
+    await expect(page.locator('#subscribe-floating-container')).toHaveCount(0);
     await form.locator('[name="email"]').fill('fictional+browser@example.invalid');
     await form.locator('button[type="submit"]').click();
     await expect(form).toBeHidden();

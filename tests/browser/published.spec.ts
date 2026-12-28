@@ -2,6 +2,24 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { kitAsset } from '../../src/features/signups/kit.ts';
 
+for (const width of [390,1440]) test(`R3 kit fixture at ${width}: validation, opt-in, loading, failure and neutral recovery`, async ({ page }) => {
+  await page.setViewportSize({width,height:926});
+  let posts = 0, resolveRequest: (() => void) | undefined;
+  let hold = new Promise<void>(resolve => { resolveRequest = resolve; });
+  await page.route('**/api/ai-resource', async route => { posts++; await hold; await route.fulfill({ status:503, json:{ok:false} }); });
+  await page.route('**/api/ai-context', route => route.fulfill({status:401,json:{ok:false}}));
+  await page.goto('/es/ia/');
+  const form = page.locator('[data-resource-request]'), button = form.locator('button[type=submit]');
+  await expect(form.locator('label[for=ai-email]')).toBeVisible(); await expect(page.locator('#ai-consent')).not.toBeChecked();
+  await button.click(); await expect(page.locator('#ai-email')).toHaveAttribute('aria-invalid','true'); expect(posts).toBe(0);
+  await page.locator('#ai-email').fill('fictional+phase4@example.invalid'); await button.click(); await expect(button).toBeDisabled(); await expect(page.locator('#ai-request-status')).toHaveText('Preparando tu acceso…');
+  await form.evaluate((el: HTMLFormElement) => el.requestSubmit()); await expect.poll(() => posts).toBe(1);
+  resolveRequest!(); await expect(button).toBeEnabled(); await expect(page.locator('#ai-request-status')).toContainText('No pudimos completar');
+  await expect(page.locator('#ai-email')).toHaveValue('fictional+phase4@example.invalid');
+  await page.locator('.ai-closing a').click(); await expect(page.locator('#kit')).toBeFocused();
+  await page.goto('/es/ia/gracias/'); await expect(page.locator('#access-ready')).toBeHidden(); await expect(page.locator('#access-neutral a')).toHaveCount(1); await expect(page.locator('.ai-back')).toHaveCount(0);
+});
+
 for (const width of [320, 390, 768, 1440]) {
   test(`published kit at ${width}px: actual contents, acceptance, failed email and optional profile`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });

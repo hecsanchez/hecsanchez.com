@@ -9,7 +9,7 @@ const page = dict.contact;
 const whatsapp = whatsappHref(locale);
 ---
 
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
+<section class="contact-opening mx-auto max-w-3xl px-6 pt-20 pb-10">
   <h1 class="font-serif text-4xl md:text-5xl">{page.h1}</h1>
 
   <!--
@@ -19,6 +19,16 @@ const whatsapp = whatsappHref(locale);
   <p id="contact-intro-default" class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introDefault}</p>
   <p id="contact-intro-agency" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introAgency}</p>
   <p id="contact-intro-founder" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introFounder}</p>
+  <div class="contact-booking">
+    <a id="contact-calendar-link" href={`https://cal.com/${contactInfo.calLink}`} target="_blank" rel="noopener" aria-describedby="calendar-new-tab" class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 font-medium text-[var(--color-bg)] transition hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]">
+      {dict.cta.bookCall} <span aria-hidden="true">↗</span>
+    </a>
+    <span id="calendar-new-tab">{locale === 'es' ? 'El calendario abre en otra pestaña.' : 'The calendar opens in a new tab.'}</span>
+  </div>
+  <p class="contact-email">
+    {page.emailTitle}{' '}{page.emailBody}{' '}
+    <a href={`mailto:${contactInfo.email}`} class="text-[var(--color-accent)] underline underline-offset-4" id="contact-email-link" data-analytics-event="contact_email_click" data-analytics-props={JSON.stringify({ audience: 'none', locale })}>{contactInfo.email}</a>
+  </p>
   {whatsapp && <p class="mt-6"><a href={whatsapp} class="text-[var(--color-accent)] underline underline-offset-4">{locale === 'es' ? '¿Prefieres WhatsApp? Escríbeme.' : 'Prefer WhatsApp? Message me.'}</a></p>}
 </section>
 
@@ -31,8 +41,7 @@ const whatsapp = whatsappHref(locale);
 
 <section class="mx-auto max-w-4xl px-6 pb-12">
   <h2 class="font-serif text-2xl">{page.bookingLabel}</h2>
-  <p class="mt-4 text-sm"><a href={`https://cal.com/${contactInfo.calLink}`} target="_blank" rel="noopener" class="underline underline-offset-4">{locale === 'es' ? 'Abrir el calendario en otra pestaña' : 'Open the calendar in another tab'}</a></p>
-  <!-- Cal.com inline embed. Email below stays visible if the embed fails to load. -->
+  <!-- Both direct channels above remain visible if the inline scheduler fails. -->
   <div
     id="cal-inline"
     class="mt-6 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)]"
@@ -96,23 +105,12 @@ const whatsapp = whatsappHref(locale);
 <style>
   /* Cal inserts this element with inline flex; keep the embed in normal flow. */
   #cal-inline :global(cal-inline) { display: block !important; }
+  .contact-booking { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.75rem; }
+  .contact-booking a { min-height: 2.75rem; }
+  #calendar-new-tab { max-width: 26ch; color: var(--color-fg-dim); font-size: var(--type-metadata); line-height: 1.5; }
+  .contact-email { margin-top: 1.25rem; color: var(--color-fg-muted); }
+  .contact-email a { display: inline-block; padding-block: .5rem; overflow-wrap: anywhere; }
 </style>
-
-<section class="mx-auto max-w-3xl px-6 pb-20">
-  <h2 class="font-serif text-2xl">{page.emailTitle}</h2>
-  <p class="mt-4 text-[var(--color-fg-muted)]">
-    {page.emailBody}{' '}
-    <a
-      href={`mailto:${contactInfo.email}`}
-      class="text-[var(--color-accent)] underline underline-offset-4"
-      id="contact-email-link"
-      data-analytics-event="contact_email_click"
-      data-analytics-props={JSON.stringify({ audience: 'none', locale })}
-    >
-      {contactInfo.email}
-    </a>
-  </p>
-</section>
 
 <script is:inline>
   (function () {

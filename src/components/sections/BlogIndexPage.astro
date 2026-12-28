@@ -38,24 +38,28 @@ const dateFmt = new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', {
 });
 ---
 
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
+<section class="site-frame writing-opening">
+  <div class="writing-heading">
   <h1 class="font-serif text-4xl leading-tight text-balance md:text-5xl">{page.h1}</h1>
+  <a href={dict.routes.rss} class="writing-rss">RSS <span aria-hidden="true">↗</span></a>
+  </div>
   <div class="mt-6 space-y-4">
     {page.intro.map((paragraph) => (
       <p class="max-w-[62ch] text-[var(--color-fg-muted)]">{paragraph}</p>
     ))}
   </div>
+  <a href="#newsletter" class="newsletter-jump">Shipping Notes <span aria-hidden="true">↓</span></a>
 </section>
 
-<section class="mx-auto max-w-3xl px-6 pb-10">
+<section class="site-frame writing-list">
   <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.latestTitle}</h2>
   {entries.length > 0 ? (
     <ul class="mt-6 divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-      {entries.map(({ post, href, foreign }) => (
-        <li class="py-9">
+      {entries.map(({ post, href, foreign }, index) => (
+        <li class:list={['writing-entry', { 'writing-latest': index === 0 }]}>
           <a href={href} class="group block" hreflang={foreign ? otherLocale : undefined}>
             <div class="flex flex-wrap items-center gap-x-2 text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
-              <span>{dateFmt.format(post.data.date)}</span>
+              <time datetime={post.data.date.toISOString()}>{dateFmt.format(post.data.date)}</time>
               <span aria-hidden="true">·</span>
               <span>{post.data.tags.join(', ')}</span>
               {foreign && (
@@ -77,4 +81,7 @@ const dateFmt = new Intl.DateTimeFormat(locale === 'es' ? 'es-MX' : 'en-US', {
   )}
 </section>
 
-<SubscribeForm locale={locale} placement="writing_index" />
+<SubscribeForm locale={locale} placement="writing_index" quiet />
+<script>
+  document.querySelector<HTMLAnchorElement>('.newsletter-jump')?.addEventListener('click', () => document.getElementById('newsletter')?.focus({ preventScroll: true }));
+</script>

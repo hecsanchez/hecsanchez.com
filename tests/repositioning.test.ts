@@ -46,7 +46,9 @@ test('inventory URLs remain available and no baseline page, article, asset or pr
   const files = execFileSync('git', ['ls-tree', '-r', '--name-only', base], { encoding: 'utf8' }).trim().split('\n');
   for (const file of files.filter(file => file.startsWith('src/pages/') || file.startsWith('src/content/') || file.startsWith('public/'))) assert.ok(existsSync(file), file);
   const protectedFiles = files.filter(file => file.startsWith('src/content/') || file.startsWith('public/projects/') || /^src\/features\/agencies\//.test(file));
-  protectedFiles.push('src/data/projects.ts', 'src/components/sections/ProjectDetailPage.astro', 'src/components/sections/AgenciesPage.astro', 'src/components/agencies/AgencyApplication.astro', 'src/components/sections/FoundersPage.astro', 'src/components/sections/HowIWorkPage.astro', 'src/components/sections/BlogPostPage.astro', 'src/components/ai/AiLanding.astro', 'src/pages/en/for-agencies.astro', 'src/pages/es/para-agencias.astro');
+  // R3 authorizes the shared presentation templates. Facts, article bytes,
+  // application mechanics, provenance and localized agency metadata stay protected.
+  protectedFiles.push('src/data/projects.ts', 'src/components/agencies/AgencyApplication.astro', 'src/components/ai/AiLanding.astro', 'src/pages/en/for-agencies.astro', 'src/pages/es/para-agencias.astro');
   for (const file of protectedFiles) assert.deepEqual(readFileSync(file), execFileSync('git', ['show', `${base}:${file}`]), file);
 });
 
@@ -60,7 +62,7 @@ test('company home and commercial copy hide unconfirmed inputs, while the subscr
     const projects = `/${locale}/${locale === 'es' ? 'proyectos' : 'projects'}`;
     assert.ok(main.includes(`href="${projects}"`));
     for (const project of ['lia', 'hubspot-lead-routing']) assert.ok(!main.includes(`href="${projects}/${project}/"`));
-    assert.equal(main.includes(`href="${projects}/the-woods-crm/"`), locale === 'es');
+    assert.equal(main.includes(`href="${projects}/the-woods-crm/"`), true);
     assert.ok(main.includes(locale === 'es' ? 'Algunas empresas con las que he trabajado' : 'Some companies I’ve worked with'));
     for (const route of [locale, ...pairs.map(pair => pair[locale === 'es' ? 0 : 1])]) {
       const page = html(route);
@@ -100,7 +102,7 @@ test('both built homepages contain the seven-name semantic trust list and hidden
     assert.doesNotMatch(proof, /company-logo-name|company-logo-fallback/, 'No visible captions or fallback wordmarks');
     const home = html(locale);
     assert.doesNotMatch(home.match(/<main\b[^>]*>.*?<section\b[^>]*>(.*?)<\/section>/s)![1], /<img\b/, 'Hero has no portrait');
-    assert.match(home.match(/<section id="about-hec"[^>]*>(.*?)<\/section>/s)![1], locale === 'es' ? /<img[^>]+src="\/images\/hec-portrait-640.webp"[^>]+alt="Hec Sánchez"/ : /<img[^>]+src="\/hecsanchez.png"[^>]+alt="Hec Sánchez"/, 'Portrait belongs to the about section');
+    assert.match(home.match(/<section id="about-hec"[^>]*>(.*?)<\/section>/s)![1], /<img[^>]+src="\/images\/hec-portrait-640.webp"[^>]+alt="Hec Sánchez"/, 'Portrait belongs to the about section');
   }
 });
 

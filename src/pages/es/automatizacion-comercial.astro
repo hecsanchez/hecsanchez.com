@@ -19,20 +19,20 @@ const description = 'Diagnóstico e implementación para solicitudes sin respons
     <p class="mt-8"><ContactCta locale="es" label={consulting.cta} placement="consulting_hero" /></p>
   </section>
 
-  <section class="mx-auto max-w-5xl px-6 py-16">
+  <section class="mx-auto max-w-5xl px-6 py-16 sales-symptoms">
     <h2 class="font-serif text-3xl md:text-4xl">¿Dónde se está atorando tu operación?</h2>
-    <div class="mt-10 grid gap-8 md:grid-cols-3">
+    <div class="symptom-remedy-rows">
       <article>
         <h3 class="font-serif text-2xl">Solicitudes sin responsable</h3>
-        <p class="mt-4 text-[var(--color-fg-muted)]">Llega un mensaje o un formulario y nadie sabe a quién le toca. Revisamos cómo asignarlo a alguien que pueda atenderlo y cómo detectar lo que sigue pendiente.</p>
+        <p>Llega un mensaje o un formulario y nadie sabe a quién le toca.</p><p>Revisamos cómo asignarlo a alguien que pueda atenderlo y cómo detectar lo que sigue pendiente.</p>
       </article>
       <article>
         <h3 class="font-serif text-2xl">Cotizaciones sin seguimiento</h3>
-        <p class="mt-4 text-[var(--color-fg-muted)]">La cotización salió por WhatsApp y el siguiente paso quedó en la cabeza del vendedor. Conectamos la conversación, el registro del cliente y el trabajo que sigue.</p>
+        <p>La cotización salió por WhatsApp y el siguiente paso quedó en la cabeza del vendedor.</p><p>Conectamos la conversación, el registro del cliente y el trabajo que sigue.</p>
       </article>
       <article>
         <h3 class="font-serif text-2xl">Datos copiados entre sistemas</h3>
-        <p class="mt-4 text-[var(--color-fg-muted)]">El equipo vuelve a capturar lo mismo en el CRM, una hoja de cálculo y el sistema de pedidos. Identificamos qué información debe pasar de un lugar a otro y construimos esa conexión.</p>
+        <p>El equipo vuelve a capturar lo mismo en el CRM, una hoja de cálculo y el sistema de pedidos.</p><p>Identificamos qué información debe pasar de un lugar a otro y construimos esa conexión.</p>
       </article>
     </div>
   </section>
@@ -41,7 +41,7 @@ const description = 'Diagnóstico e implementación para solicitudes sin respons
     <div class="mx-auto max-w-5xl px-6 py-20">
       <h2 class="font-serif text-3xl md:text-4xl">Dos formas de empezar</h2>
       <ConsultingOffers detailed />
-      <div class="mt-12 border-t border-[var(--color-border)] pt-8">
+      <div class="sales-ongoing mt-12 border-t border-[var(--color-border)] pt-8">
         <h3 class="font-serif text-2xl">Acompañamiento técnico</h3>
         <p class="mt-3 font-medium text-[var(--color-accent)]">MX$20–50 mil al mes</p>
         <p class="mt-4 max-w-[70ch] text-[var(--color-fg-muted)]">Cuando necesitas a alguien que mantenga la responsabilidad técnica o trabaje sobre varios flujos, acordamos un acompañamiento continuo con prioridades y dedicación definidas.</p>
@@ -53,8 +53,8 @@ const description = 'Diagnóstico e implementación para solicitudes sin respons
   <section class="mx-auto max-w-5xl px-6 py-20">
     <h2 class="font-serif text-3xl md:text-4xl">Cómo lo he hecho</h2>
     <div class="mt-10 grid gap-6 md:grid-cols-2">
-      <ProjectCard locale="es" project={getProject('the-woods-crm')} />
-      <ProjectCard locale="es" project={getProject('hubspot-lead-routing')} />
+      <ProjectCard locale="es" project={getProject('the-woods-crm')} variant="proof" />
+      <ProjectCard locale="es" project={getProject('hubspot-lead-routing')} variant="proof" />
     </div>
     <p class="mt-8"><ArrowLink href="/es/como-trabajo/">Qué pasa antes, durante y después del trabajo</ArrowLink></p>
   </section>

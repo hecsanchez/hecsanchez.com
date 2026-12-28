@@ -2,6 +2,7 @@
 import type { Locale } from '../i18n';
 import type { ProjectImage } from '../data/projects';
 import { resolveProjectImage } from '../lib/projectImages';
+import { portfolioImage } from '../data/project-presentation';
 
 interface Props {
   locale: Locale;
@@ -10,34 +11,37 @@ interface Props {
   variant?: 'hero' | 'section';
 }
 
-const { locale, image, variant = 'section' } = Astro.props;
+const { locale, image: original, variant = 'section' } = Astro.props;
+const image = portfolioImage(original);
 
 // Renders nothing until a real file exists in public/projects/ — no placeholders.
 const resolved = resolveProjectImage(image?.file, image?.responsiveWidths);
 ---
 
 {resolved && image && (
-  <figure class={variant === 'hero' ? 'mt-10' : 'mt-8'}>
+  <figure class:list={['project-figure', { 'project-figure-hero': variant === 'hero', 'project-figure-portrait': resolved.portrait }]}>
     <img
       src={resolved.src}
       srcset={resolved.srcset}
-      sizes={resolved.srcset ? '(min-width: 768px) 720px, calc(100vw - 48px)' : undefined}
+      sizes={resolved.srcset ? '(min-width: 1120px) 1024px, (min-width: 1024px) calc(100vw - 96px), (min-width: 768px) calc(100vw - 64px), calc(100vw - 40px)' : undefined}
       alt={image.alt[locale]}
       width={resolved.width}
       height={resolved.height}
       loading={variant === 'hero' ? 'eager' : 'lazy'}
       decoding="async"
-      class:list={[
-        'rounded-xl border border-[var(--color-border)] bg-[var(--color-bg-soft)]',
-        // Portrait shots (mobile screens) get a height cap and centre instead of
-        // stretching across the column.
-        resolved.portrait ? 'mx-auto max-h-[70svh] w-auto' : 'w-full',
-      ]}
+      style={`--figure-native-width: ${resolved.width}px`}
     />
-    {image.caption && (
-      <figcaption class="mt-3 text-sm text-[var(--color-fg-dim)]">
-        {image.caption[locale]}
-      </figcaption>
-    )}
+    <figcaption>
+      <span>{image.caption?.[locale] ?? image.alt[locale]}</span>
+      <a href={resolved.src} class="figure-detail" aria-label={`${locale === 'es' ? 'Ver imagen completa' : 'View full-size image'}: ${image.alt[locale]}`}>{locale === 'es' ? 'Ver imagen completa' : 'View full-size image'} <span aria-hidden="true">↗</span></a>
+    </figcaption>
   </figure>
 )}
+<style>
+  .project-figure { min-width: 0; margin-block: 2rem 0; }
+  img { display: block; width: 100%; max-width: var(--figure-native-width); height: auto; margin-inline: auto; border: 1px solid var(--color-border); border-radius: .625rem; background: var(--color-bg-soft); }
+  .project-figure-portrait img { width: auto; max-width: min(100%, var(--figure-native-width)); }
+  figcaption { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: .5rem 1.5rem; margin-top: .75rem; color: var(--color-fg-dim); font-size: var(--type-metadata); line-height: 1.5; }
+  figcaption > span { max-width: 74ch; }
+  .figure-detail { display: inline-flex; align-items: center; gap: .35rem; min-height: 2.75rem; flex-shrink: 0; max-width: 100%; color: var(--color-accent); text-decoration: underline; text-underline-offset: .25em; }
+</style>

@@ -37,7 +37,7 @@ for (const [locale, prefix, alternate] of [
         await image.scrollIntoViewIfNeeded();
         await expect(image).toHaveAttribute('src', `/projects/clarisse/${files[index]}.webp`);
         await expect(image).toHaveAttribute('srcset', /640w.*960w.*1440w/);
-        await expect(image).toHaveAttribute('sizes', /720px/);
+        await expect(image).toHaveAttribute('sizes', /1024px/);
         await expect(image).toHaveAttribute('alt', /Clarisse/);
         await expect(image).toHaveAttribute('width', index === 2 ? '2048' : index === 3 ? '3120' : '2880');
         await expect(image).toHaveAttribute('height', index === 2 ? '1536' : index === 3 ? '2204' : '1800');
@@ -59,7 +59,8 @@ for (const [locale, prefix, alternate] of [
   test(`${locale}: Clarisse index entry, structured list and same-origin navigation resolve`, async ({ page, request }) => {
     await page.goto(`${prefix}/`);
     const entry = page.locator('#clarisse');
-    await expect(entry).toContainText(locale === 'en' ? 'Product · Live' : 'Producto · En producción');
+    await expect(entry.locator('.project-type')).toHaveText(locale === 'en' ? 'Product' : 'Producto');
+    await expect(entry.locator('.project-type')).not.toContainText(/Live|En producción/);
     expect(await entry.innerText()).not.toMatch(/\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
     await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/clarisse`);
     await expect(entry.locator('img')).toHaveAttribute('src', `/projects/clarisse/${files[0]}.webp`);

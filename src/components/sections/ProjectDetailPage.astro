@@ -1,120 +1,91 @@
 ---
 import { t, type Locale } from '../../i18n';
 import { getProject, projectHref, type Project } from '../../data/projects';
+import { caseGroups, projectRoles, woodsDelivery } from '../../data/project-presentation';
 import ProjectFigure from '../ProjectFigure.astro';
+import ProjectProcess from '../ProjectProcess.astro';
 import ArrowLink from '../ArrowLink.astro';
 import AudienceCta from '../AudienceCta.astro';
 import ContactCta from '../ContactCta.astro';
 import { consulting } from '../../data/consulting';
-
-interface Props {
-  locale: Locale;
-  project: Project;
-}
-
+interface Props { locale: Locale; project: Project }
 const { locale, project } = Astro.props;
-const dict = t(locale);
-const page = dict.projects;
-
+const dict = t(locale), page = dict.projects;
+const es = locale === 'es';
 const related = project.related.map(getProject);
-const consultingFit = locale === 'es' && ['the-woods-crm', 'hubspot-lead-routing', 'estateflow'].includes(project.id);
+const groups = caseGroups[project.id];
+const consultingFit = es && ['the-woods-crm', 'hubspot-lead-routing', 'estateflow'].includes(project.id);
 ---
-
-<article class="mx-auto max-w-3xl px-6 pt-10 pb-8">
-  <a
-    href={dict.routes.projects}
-    class="inline-block text-sm text-[var(--color-fg-dim)] transition hover:text-[var(--color-fg)]"
-  >
-    ← {page.backLabel}
-  </a>
-
-  <header class="mt-8">
-    <p class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
-      {project.category[locale]}
-    </p>
-    <h1 class="mt-3 font-serif text-4xl leading-tight text-balance md:text-5xl">
-      {project.title[locale]}
-    </h1>
+<article class="case-study" data-project={project.id}>
+  <header class="case-opening site-frame">
+    <div class="case-prose">
+      <a href={dict.routes.projects} class="case-back">← {page.backLabel}</a>
+      <p class="case-category">{project.category[locale]}</p>
+      <h1>{project.title[locale]}</h1>
+      <p class="case-role">{projectRoles[project.id][locale]}</p>
+      <div class="case-context">{project.intro.map(paragraph => <p>{paragraph[locale]}</p>)}</div>
+      {project.url && <p class="case-product"><a href={project.url} target="_blank" rel="noopener" class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 font-medium text-[var(--color-bg)] transition hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]" data-analytics-event="project_link_click" data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'product', locale })}>{project.urlLabel?.[locale] ?? project.url} <span aria-hidden="true">↗</span><span class="sr-only">{es ? 'Abre en otra pestaña' : 'Opens in a new tab'}</span></a></p>}
+      <nav class="case-jumps" aria-label={es ? 'En este proyecto' : 'In this project'}><ul>{groups.map(group => <li><a href={`#${group.id}`}>{group.title[locale]}</a></li>)}</ul></nav>
+    </div>
   </header>
-
-  <div class="mt-6 space-y-5">
-    {project.intro.map((paragraph) => (
-      <p class="font-serif text-[var(--color-fg-muted)]">{paragraph[locale]}</p>
-    ))}
-  </div>
-
-  <ProjectFigure locale={locale} image={project.hero} variant="hero" />
-
-  {project.url && (
-    <p class="mt-8">
-      <a
-        href={project.url}
-        target="_blank"
-        rel="noopener"
-        class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 font-medium text-[var(--color-bg)] transition hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-        data-analytics-event="project_link_click"
-        data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'product', locale })}
-      >
-        {project.urlLabel?.[locale] ?? project.url}
-        <span aria-hidden="true">→</span>
-      </a>
-    </p>
-  )}
+  {groups.map(group => <section id={group.id} class="case-chapter site-frame" tabindex="-1" aria-labelledby={`${group.id}-title`}>
+    <div class="case-prose"><h2 id={`${group.id}-title`}>{group.title[locale]}</h2></div>
+    {group.hero && !group.pair && <ProjectFigure locale={locale} image={project.hero} variant="hero" />}
+    {group.pair && <div class:list={['case-figure-pair', { 'case-device-pair': project.id === 'yepkey' }]}>
+      {project.id === 'beni' ? <><div><p class="case-audience">{es ? 'Para el cliente' : 'For the customer'}</p><ProjectFigure locale={locale} image={project.hero} variant="hero" /></div><div><p class="case-audience">{es ? 'Para el dueño del negocio' : 'For the business owner'}</p><ProjectFigure locale={locale} image={project.sections[1].image} variant="hero" /></div></> : project.id === 'yepkey' ? <><div><p class="case-audience">{es ? 'La persona que accede' : 'The person signing in'}</p><ProjectFigure locale={locale} image={project.sections[0].image} variant="hero" /></div><div><p class="case-audience">{es ? 'La aplicación que integra' : 'The integrating application'}</p><ProjectFigure locale={locale} image={project.hero} variant="hero" /></div></> : <><div><p class="case-audience">{es ? 'Consultar el turno' : 'Check the shift'}</p><ProjectFigure locale={locale} image={project.hero} variant="hero" /></div><div><p class="case-audience">{es ? 'Definir el horario' : 'Set the schedule'}</p><ProjectFigure locale={locale} image={project.sections[0].image} variant="hero" /></div></>}
+    </div>}
+    {group.diagram && <ProjectProcess locale={locale} kind={group.diagram} />}
+    {group.sections.map(index => {
+      const section = project.sections[index];
+      const pairedImage = group.pair && ((project.id === 'beni' && index === 1) || (project.id === 'yepkey' && index === 0) || (project.id === 'hubspot-lead-routing' && index === 0));
+      return <div class="case-section">
+        <div class="case-prose"><h3>{section.title[locale]}</h3>{section.body.map(paragraph => <p>{paragraph[locale]}</p>)}</div>
+        {!pairedImage && <ProjectFigure locale={locale} image={section.image} />}
+        {project.id === 'estateflow' && index === 1 && <ProjectProcess locale={locale} kind="pipeline" />}
+      </div>;
+    })}
+    {project.id === 'the-woods-crm' && group.id === 'purchasing-delivery' && <ProjectFigure locale={locale} image={woodsDelivery} />}
+  </section>)}
+  {project.stack.length > 0 && <section class="case-secondary site-frame"><div class="case-prose"><h2 class="case-meta-heading font-sans uppercase">{page.builtWith}</h2><ul class="case-stack">{project.stack.map(item => <li>{item}</li>)}</ul></div></section>}
+  {related.length > 0 && <section class="case-secondary site-frame"><div class="case-prose"><h2 class="case-meta-heading font-sans uppercase">{page.relatedTitle}</h2><ul class="case-related">{related.map(item => <li><a href={projectHref(dict.routes.projects, item.id)} data-analytics-event="project_link_click" data-analytics-props={JSON.stringify({ project: item.id, destination_type: 'detail', locale })}><span>{item.title[locale]}</span><p>{item.cardDescription[locale]}</p></a></li>)}</ul></div></section>}
+  <div class="case-return site-frame"><div class="case-prose"><ArrowLink href={dict.routes.projects}>{page.backLabel}</ArrowLink></div></div>
 </article>
-
-{project.sections.map((section) => (
-  <section class="mx-auto max-w-3xl px-6 py-8">
-    <h2 class="font-serif text-2xl md:text-3xl">{section.title[locale]}</h2>
-    {section.body.map((paragraph) => (
-      <p class="mt-4 text-[var(--color-fg-muted)]">{paragraph[locale]}</p>
-    ))}
-    <ProjectFigure locale={locale} image={section.image} />
-  </section>
-))}
-
-{project.stack.length > 0 && <section class="mx-auto max-w-3xl px-6 py-10">
-  <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.builtWith}</h2>
-  <ul class="mt-4 flex flex-wrap gap-2">
-    {project.stack.map((item) => (
-      <li class="rounded-full border border-[var(--color-border)] bg-[var(--color-bg-soft)] px-3 py-1 text-sm text-[var(--color-fg-muted)]">
-        {item}
-      </li>
-    ))}
-  </ul>
-</section>}
-
-{related.length > 0 && (
-  <section class="mx-auto max-w-3xl px-6 py-10">
-    <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.relatedTitle}</h2>
-    <ul class="mt-5 space-y-4">
-      {related.map((item) => (
-        <li>
-          <a
-            href={projectHref(dict.routes.projects, item.id)}
-            class="group block rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6 transition hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            data-analytics-event="project_link_click"
-            data-analytics-props={JSON.stringify({ project: item.id, destination_type: 'detail', locale })}
-          >
-            <h3 class="font-serif text-xl group-hover:text-[var(--color-accent)]">{item.title[locale]}</h3>
-            <p class="mt-2 text-base text-[var(--color-fg-muted)]">{item.cardDescription[locale]}</p>
-          </a>
-        </li>
-      ))}
-    </ul>
-  </section>
-)}
-
-<section class="mx-auto max-w-3xl px-6 pb-4">
-  <ArrowLink href={dict.routes.projects}>{page.backLabel}</ArrowLink>
-</section>
-
 <div class="border-t border-[var(--color-border)]">
-  {consultingFit ? (
-    <section class="mx-auto max-w-3xl px-6 py-16">
-      <h2 class="font-serif text-3xl">¿Tu equipo pierde el hilo entre solicitudes, cotizaciones y seguimiento?</h2>
-      <p class="mt-4 text-[var(--color-fg-muted)]">Puedo revisar un flujo de tu operación comercial y construir las integraciones o automatizaciones que necesita. Podemos empezar con un diagnóstico o con una implementación si el alcance ya está claro.</p>
-      <p class="mt-6"><ContactCta locale="es" label={consulting.cta} placement="project_detail" /></p>
-      <p class="mt-6"><ArrowLink href={consulting.href}>Conoce la oferta de automatización comercial</ArrowLink></p>
-    </section>
-  ) : <AudienceCta locale={locale} placement="project_detail" title={page.finalCtaTitle} body={page.finalCtaBody} />}
+  {consultingFit ? <section class="mx-auto max-w-3xl px-6 py-16"><h2 class="font-serif text-3xl">¿Tu equipo pierde el hilo entre solicitudes, cotizaciones y seguimiento?</h2><p class="mt-4 text-[var(--color-fg-muted)]">Puedo revisar un flujo de tu operación comercial y construir las integraciones o automatizaciones que necesita. Podemos empezar con un diagnóstico o con una implementación si el alcance ya está claro.</p><p class="mt-6"><ContactCta locale="es" label={consulting.cta} placement="project_detail" /></p><p class="mt-6"><ArrowLink href={consulting.href}>Conoce la oferta de automatización comercial</ArrowLink></p></section> : <><div class="case-invitation site-frame"><div class="case-prose"><ContactCta locale={locale} placement="project_detail" /></div></div><AudienceCta locale={locale} placement="project_detail" title={page.finalCtaTitle} body={page.finalCtaBody} /></>}
 </div>
+<style>
+  .case-opening { padding-block: 2rem 0; }
+  .case-prose { max-width: 65ch; margin-inline: auto; }
+  .case-back { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-fg-dim); font-size: var(--type-metadata); text-decoration: underline; text-underline-offset: .25em; }
+  .case-category { margin-top: 2.5rem; color: var(--color-fg-dim); font-size: var(--type-metadata); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+  h1 { margin-top: 1rem; }
+  .case-role { margin-top: 1.25rem; color: var(--color-accent); font-size: var(--type-metadata); line-height: 1.5; }
+  .case-context { margin-top: 1.5rem; }
+  .case-context p { color: var(--color-fg-muted); }
+  .case-context p:first-child { font-size: var(--type-intro); line-height: 1.5; }
+  .case-context p + p { margin-top: 1.25rem; }
+  .case-product { margin-top: 1.75rem; }
+  .case-jumps { margin-top: 2rem; padding-block: 1rem; border-block: 1px solid var(--color-border); }
+  .case-jumps ul { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; }
+  .case-jumps a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-accent); font-size: var(--type-metadata); text-decoration: underline; text-underline-offset: .25em; }
+  .case-chapter { padding-block: var(--space-chapter) 0; scroll-margin-top: 2rem; }
+  .case-chapter:target { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  .case-section { margin-top: 2.5rem; }
+  .case-section p { color: var(--color-fg-muted); margin-top: 1rem; }
+  .case-figure-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 2rem; margin-block: 2rem; }
+  .case-figure-pair > div { min-width: 0; }
+  .case-figure-pair :global(.project-figure) { margin-top: 1rem; }
+  .case-device-pair { grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .case-audience { color: var(--color-accent); font-size: var(--type-metadata); font-weight: 500; }
+  .case-secondary { padding-top: 3rem; }
+  .case-meta-heading { font-size: var(--type-metadata); letter-spacing: .1em; }
+  .case-stack { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; margin-top: 1rem; font-size: var(--type-metadata); color: var(--color-fg-dim); }
+  .case-stack li { padding-block: .25rem; }
+  .case-related { margin-top: 1rem; }
+  .case-related a { display: block; padding-block: 1rem; border-top: 1px solid var(--color-border); }
+  .case-related span { text-decoration: underline; text-underline-offset: .25em; color: var(--color-accent); }
+  .case-related p { margin-top: .5rem; font-size: var(--type-metadata); color: var(--color-fg-muted); }
+  .case-return { padding-block: 3rem; }
+  .case-invitation { padding-top: var(--space-chapter); }
+  @media (max-width: 47.99rem) { .case-figure-pair, .case-device-pair { grid-template-columns: minmax(0, 1fr); } }
+</style>

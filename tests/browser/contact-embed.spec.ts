@@ -29,13 +29,14 @@ for (const locale of ['es', 'en']) {
       await expect(wrapper).toHaveCSS('min-height', '0px');
       await expect(wrapper.locator('cal-inline')).toHaveCSS('display', 'block');
       await expect(wrapper.locator('cal-inline')).toHaveCSS('min-height', '0px');
-      await expect(wrapper).toHaveCSS('width', `${Math.min(width, 896) - 48}px`);
+      const gutter = width >= 1024 ? 48 : width >= 768 ? 32 : 20;
+      await expect(wrapper).toHaveCSS('width', `${Math.min(width, 896) - gutter * 2}px`);
       const hostBox = (await wrapper.boundingBox())!;
       const frameBox = (await frame.boundingBox())!;
       expect(frameBox.y - hostBox.y).toBe(1);
       expect(hostBox.y + hostBox.height - frameBox.y - frameBox.height).toBe(1);
       expect(hostBox.height).toBe((width < 600 ? 420 : 560) + 2);
-      await expect(page.locator('a[href^="https://cal.com/"]')).toBeVisible();
+      await expect(page.locator('main a[href^="https://cal.com/"]')).toBeVisible();
       await expect(page.locator('#contact-email-link')).toBeVisible();
       await wrapper.scrollIntoViewIfNeeded();
       await page.screenshot({ path: `.context/home-hero-review/${locale}-calendar-${width}.png`, fullPage: true, style: 'astro-dev-toolbar { display:none !important; }' });

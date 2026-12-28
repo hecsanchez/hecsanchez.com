@@ -12,7 +12,7 @@ const fallback = otherLocale === 'es' ? '/es/' : '/en/';
 const href = altLocaleHref ?? fallback;
 ---
 
-<div class="flex items-center gap-1 text-sm uppercase tracking-wider text-[var(--color-fg-dim)]">
+<div class="locale-switch flex items-center gap-1 text-sm uppercase tracking-wider text-[var(--color-fg-dim)]">
   <span class={locale === 'es' ? 'text-[var(--color-fg)]' : ''} aria-current={locale === 'es' ? 'true' : undefined}>
     {locale === 'es' ? 'ES' : <a href={href} data-locale-switch class="inline-flex min-h-11 min-w-11 items-center justify-center">ES</a>}
   </span>
@@ -28,15 +28,20 @@ const href = altLocaleHref ?? fallback;
   (function () {
     const sync = () => {
       const hash = window.location.hash;
+      const articleAnchors = document.getElementById('article-locale-anchors');
+      let articleHash = hash;
+      try { articleHash = decodeURIComponent(hash); } catch {}
+      const translatedHash = articleAnchors ? JSON.parse(articleAnchors.textContent)[articleHash] || '' : null;
       for (const link of document.querySelectorAll('a[data-locale-switch]')) {
         const base = link.getAttribute('href').split('#')[0];
         const targetIsHome = /^\/(?:es|en)\/?$/.test(base);
         const pageIsHome = /^\/(?:es|en)\/?$/.test(window.location.pathname);
         const sharedHomeAnchor = ['#main', '#selected-work', '#about-hec'].includes(hash);
-        link.setAttribute('href', hash && (!targetIsHome || (pageIsHome && sharedHomeAnchor)) ? base + hash : base);
+        link.setAttribute('href', translatedHash !== null ? base + translatedHash : hash && (!targetIsHome || (pageIsHome && sharedHomeAnchor)) ? base + hash : base);
       }
     };
     sync();
+    document.addEventListener('DOMContentLoaded', sync, { once: true });
     window.addEventListener('hashchange', sync);
   })();
 </script>

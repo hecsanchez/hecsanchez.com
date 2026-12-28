@@ -6,15 +6,21 @@ interface Props { locale: Locale }
 const { locale } = Astro.props;
 const dict = t(locale);
 const page = dict.about;
+const ventures = ['yepkey', 'estateflow', 'the-woods-crm', 'hubspot-lead-routing'];
+const ventureNames = ['Yepkey', 'Estateflow', 'The Woods CRM', 'HubSpot Lead Routing'];
 ---
 
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
+<div class="remaining-page about-page">
+<section class="site-frame remaining-opening about-opening">
+  <div>
   <h1 class="font-serif text-4xl md:text-5xl">{page.h1}</h1>
   <div class="mt-6 space-y-5">
     {page.intro.map((paragraph) => (
       <p class="font-serif leading-relaxed text-[var(--color-fg)]">{paragraph}</p>
     ))}
   </div>
+  </div>
+  <img class="about-portrait" src="/images/hec-portrait-640.webp" srcset="/images/hec-portrait-320.webp 320w, /images/hec-portrait-640.webp 640w" sizes="(min-width:1024px) 352px, (min-width:640px) 320px, calc(100vw - 40px)" width="640" height="800" alt="Hec Sánchez" decoding="async" fetchpriority="high" />
 </section>
 
 <section class="mx-auto max-w-3xl px-6 py-10">
@@ -22,6 +28,7 @@ const page = dict.about;
   {page.building.map((paragraph) => (
     <p class="mt-4 text-[var(--color-fg-muted)]">{paragraph}</p>
   ))}
+  <ul class="venture-lines">{ventures.map((id, index) => <li><a href={`${dict.routes.projects}/${id}/`}>{ventureNames[index]} <span aria-hidden="true">↗</span></a></li>)}</ul>
   <p class="mt-6">
     <ArrowLink href={dict.routes.projects}>{dict.cta.exploreMyProjects}</ArrowLink>
   </p>
@@ -48,7 +55,9 @@ const page = dict.about;
   <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.trajectoryTitle}</h2>
   <ol class="mt-8 divide-y divide-[var(--color-border)]">
     {careerTimeline.map((entry) => (
-      <li class="grid gap-3 py-6 md:grid-cols-[1fr_auto] md:items-center md:gap-8">
+      <li class="career-entry">
+        <div class="career-date">{entry.years[locale]}</div>
+        <div>
         <div class="flex items-center gap-4">
           {entry.logo && (
             <img
@@ -63,11 +72,9 @@ const page = dict.about;
           )}
           <span class="font-medium text-[var(--color-fg)]">{entry.company[locale]}</span>
         </div>
-        <div class="md:text-right">
+        <div>
           <div class="text-[var(--color-fg)]">{entry.role[locale]}</div>
-          <div class="mt-0.5 text-sm uppercase tracking-wider text-[var(--color-fg-dim)]">
-            {entry.years[locale]}
-          </div>
+        </div>
         </div>
       </li>
     ))}
@@ -93,3 +100,4 @@ const page = dict.about;
 </section>
 
 <p class="mx-auto max-w-3xl px-6 pb-10"><ArrowLink href={dict.routes.agencies}>{locale === 'es' ? 'También trabajo con agencias' : 'I also work with agencies'}</ArrowLink></p>
+</div>

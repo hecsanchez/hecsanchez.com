@@ -39,7 +39,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', 'I get your systems in order, connect them and put AI to work where it pays off.');
   await expect(proof.getByRole('heading')).toHaveText('Some companies I’ve worked with');
   await expect(proof.getByRole('listitem')).toHaveText(['Lala', 'Freightliner', 'Cabify', 'Camino Real', 'The Woods', 'Lomas News', 'MIT Sloan']);
-  await expect(proof.getByRole('link', { name: 'See all work' })).toHaveAttribute('href', '/en/projects');
+  await expect(page.locator('#the-woods').getByRole('link', { name: 'See all work' })).toHaveAttribute('href', '/en/projects');
   await expect(main.getByRole('link', { name: 'Book a call' }).first()).toHaveAttribute('href', '/en/contact');
   await expect(main).not.toContainText('MX$');
   await expect(main.locator('a[href="/es/ia/"]')).toHaveCount(0);

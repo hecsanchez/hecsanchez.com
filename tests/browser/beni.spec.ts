@@ -22,7 +22,8 @@ for (const [locale, prefix, alternate] of [['en', '/en/projects', '/es/proyectos
     }
     await page.goto(`${prefix}/`);
     const card = page.locator('#beni');
-    await expect(card).toContainText(locale === 'en' ? 'Product · Live' : 'Producto · En producción');
+    await expect(card.locator('.project-type')).toHaveText(locale === 'en' ? 'Product' : 'Producto');
+    await expect(card.locator('.project-type')).not.toContainText(/Live|En producción/);
     await expect(card).toContainText(locale === 'en' ? 'live loyalty platform' : 'plataforma de lealtad en producción');
     expect(await card.innerText()).not.toMatch(rejectedStatus);
     await card.locator('h2 a').click();

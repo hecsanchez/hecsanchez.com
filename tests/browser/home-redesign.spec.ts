@@ -37,9 +37,18 @@ for (const width of [320, 390, 640, 768, 900, 1024, 1180, 1348, 1440]) {
     for (const image of await page.locator('main img:visible').all()) {
       await image.scrollIntoViewIfNeeded();
       await image.evaluate(async img => { try { await (img as HTMLImageElement).decode(); } catch {} });
-      const dimensions = await image.evaluate((img: HTMLImageElement) => ({ width: img.width, natural: img.naturalWidth, complete: img.complete }));
+      const dimensions = await image.evaluate(async (img: HTMLImageElement) => {
+        // naturalWidth is density-corrected for srcset and can round down a CSS
+        // pixel. Compare the selected raster's physical pixels to its display.
+        let sourceWidth = img.naturalWidth;
+        if (!new URL(img.currentSrc).pathname.endsWith('.svg')) {
+          const bitmap = await createImageBitmap(await (await fetch(img.currentSrc)).blob());
+          sourceWidth = bitmap.width; bitmap.close();
+        }
+        return { width: img.width, sourceWidth, complete: img.complete };
+      });
       expect(dimensions.complete).toBe(true);
-      expect(dimensions.natural).toBeGreaterThanOrEqual(dimensions.width);
+      expect(dimensions.sourceWidth).toBeGreaterThanOrEqual(dimensions.width);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     const headingJumps = await page.locator('main h1,main h2,main h3').evaluateAll(elements => elements.slice(1).filter((el, i) => Number(el.tagName[1]) > Number(elements[i].tagName[1]) + 1).map(el => el.textContent));
@@ -55,7 +64,7 @@ for (const width of [320, 390, 640, 768, 900, 1024, 1180, 1348, 1440]) {
   });
 }
 
-test('home fonts are local, route-specific and actually render Spanish glyphs', async ({ page }) => {
+test('editorial fonts are local sitewide and actually render Spanish glyphs', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', request => { if (/\.woff2(?:\?|$)/.test(request.url())) requested.push(request.url()); });
   await page.goto('/es/');
@@ -73,9 +82,10 @@ test('home fonts are local, route-specific and actually render Spanish glyphs', 
     requested.length = 0;
     await page.goto(route);
     await page.evaluate(() => document.fonts.ready);
-    expect(await page.locator('html').evaluate(el => getComputedStyle(el).fontFamily)).toContain('Inter Variable');
-    expect(requested.some(url => /instrument-sans/.test(url))).toBe(false);
-    expect((await page.locator('style').allTextContents()).join('')).not.toContain('Instrument Sans Variable');
+    expect(await page.locator('html').evaluate(el => getComputedStyle(el).fontFamily)).toContain('Instrument Sans Variable');
+    expect(requested.some(url => /instrument-sans/.test(url))).toBe(true);
+    expect(requested.some(url => /\/inter-/.test(url))).toBe(false);
+    expect((await page.locator('style').allTextContents()).join('')).not.toContain('Inter Variable');
   }
 });
 

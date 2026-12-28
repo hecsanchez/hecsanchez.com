@@ -2,83 +2,56 @@
 import { t, type Locale } from '../../i18n';
 import { projectHref, publishedProjects } from '../../data/projects';
 import { resolveProjectImage } from '../../lib/projectImages';
+import { portfolioIndexImage, projectType, projectIndexCaptions } from '../../data/project-presentation';
 import { companyProjectOrder, companyCopy } from '../../data/company';
 import CompanyClosing from '../company/CompanyClosing.astro';
-
 interface Props { locale: Locale }
 const { locale } = Astro.props;
 const dict = t(locale);
 const page = dict.projects;
-
-// Each entry previews its hero. Projects without one render text-only.
-const entries = companyProjectOrder.map(id => publishedProjects.find(project => project.id === id)!).map((project) => ({
-  project,
-  preview: resolveProjectImage(project.hero?.file, project.hero?.responsiveWidths),
-}));
+const entries = companyProjectOrder.map(id => publishedProjects.find(project => project.id === id)!).map(project => {
+  const image = portfolioIndexImage(project.id, project.hero);
+  return { project, image, preview: resolveProjectImage(image?.file, image?.responsiveWidths) };
+});
 ---
-
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
-  <h1 class="font-serif text-4xl leading-tight text-balance md:text-5xl">{page.h1}</h1>
-  <p class="mt-5 text-[var(--color-fg-muted)]">{page.intro}</p>
+<section class="projects-opening site-frame">
+  <h1>{page.h1}</h1>
+  <p>{page.intro}</p>
 </section>
-
-<div class="mx-auto max-w-3xl px-6 pb-6">
-  {entries.map(({ project, preview }) => (
-    <article id={project.id} class="scroll-mt-16 border-t border-[var(--color-border)] py-10">
-      {project.id === 'yepkey' && <span id="zaplink" class="block scroll-mt-16" aria-hidden="true"></span>}
-      <div class="flex flex-col gap-6 sm:flex-row sm:gap-8">
-        {preview && project.hero && (
-          <a
-            href={projectHref(dict.routes.projects, project.id)}
-            class="block shrink-0 sm:w-56 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            tabindex="-1"
-            aria-hidden="true"
-            data-analytics-event="project_link_click"
-            data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'detail', locale })}
-          >
-            <img
-              src={preview.src}
-              srcset={preview.srcset}
-              sizes={preview.srcset ? '(min-width: 640px) 224px, calc(100vw - 48px)' : undefined}
-              alt=""
-              width={preview.width}
-              height={preview.height}
-              loading="lazy"
-              decoding="async"
-              class="aspect-[16/10] w-full rounded-lg border border-[var(--color-border)] object-cover object-top transition hover:border-[var(--color-accent)]"
-            />
-          </a>
-        )}
-
-        <div class="min-w-0 flex-1">
-          <div class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
-            {project.category[locale]}
-          </div>
-          <h2 class="mt-2 font-serif text-2xl">
-            <a
-              href={projectHref(dict.routes.projects, project.id)}
-              class="transition hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-            >
-              {project.title[locale]}
-            </a>
-          </h2>
-          <p class="mt-3 text-[var(--color-fg-muted)]">{project.body[locale]}</p>
-          <p class="mt-4">
-            <a
-              href={projectHref(dict.routes.projects, project.id)}
-              class="text-sm text-[var(--color-fg-muted)] underline underline-offset-4 transition hover:text-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
-              data-analytics-event="project_link_click"
-              data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'detail', locale })}
-            >
-              {page.readMore}<span aria-hidden="true"> →</span>
-            </a>
-          </p>
-        </div>
-      </div>
-    </article>
-  ))}
+<div class="project-directory site-frame">
+  {entries.map(({ project, preview, image }, index) => <article id={project.id} class:list={['project-entry', { 'project-entry-featured': index === 0 }]}>
+    {project.id === 'yepkey' && <span id="zaplink" class="legacy-project-anchor" aria-hidden="true"></span>}
+    {preview && image && <figure>
+      <img src={preview.src} srcset={preview.srcset} sizes={preview.srcset ? '(min-width: 1120px) 512px, (min-width: 768px) 45vw, calc(100vw - 40px)' : undefined} alt={image.alt[locale]} width={preview.width} height={preview.height} loading={index === 0 ? 'eager' : 'lazy'} decoding="async" style={`--preview-native-width: ${preview.width}px`} />
+      <figcaption>{projectIndexCaptions[project.id][locale]}</figcaption>
+    </figure>}
+    <div class="project-entry-copy">
+      <p class="project-type">{projectType(project.category[locale])}</p>
+      <h2><a href={projectHref(dict.routes.projects, project.id)} data-analytics-event="project_link_click" data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'detail', locale })}>{project.title[locale]}</a></h2>
+      <p>{project.body[locale]}</p>
+    </div>
+  </article>)}
 </div>
-
 <div class="border-t border-[var(--color-border)]">
   <CompanyClosing locale={locale} title={companyCopy[locale].home.closingTitle} body={companyCopy[locale].home.closing} placement="projects" />
 </div>
+<style>
+  .projects-opening { padding-block: var(--space-chapter) 2rem; }
+  .projects-opening p { max-width: 60ch; margin-top: 1.5rem; font-size: var(--type-intro); }
+  .project-directory { padding-bottom: var(--space-chapter); }
+  .project-entry { position: relative; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; gap: 2rem 3rem; padding-block: 3rem; border-top: 1px solid var(--color-border); scroll-margin-top: 2rem; }
+  .project-entry-featured { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .project-entry figure { min-width: 0; }
+  .project-entry img { display: block; width: 100%; max-width: var(--preview-native-width); height: auto; max-height: 31rem; margin-inline: auto; object-fit: contain; border: 1px solid var(--color-border); border-radius: .625rem; background: var(--color-bg-soft); }
+  .project-entry-featured img { max-height: none; }
+  figcaption { margin-top: .75rem; color: var(--color-fg-dim); font-size: var(--type-metadata); line-height: 1.5; }
+  .project-type { color: var(--color-fg-dim); font-size: var(--type-metadata); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+  .project-entry h2 { margin-top: .75rem; font-size: clamp(1.75rem, 1.4rem + 1vw, 2.125rem); }
+  .project-entry h2 a { text-decoration: underline; text-underline-offset: .2em; text-decoration-thickness: 1px; }
+  .project-entry h2 a::after { content: ''; position: absolute; inset: 0; border-radius: .5rem; }
+  .project-entry:focus-within { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .project-entry:focus-within a { outline: none; }
+  .project-entry-copy > p:last-child { margin-top: 1.25rem; color: var(--color-fg-muted); }
+  .legacy-project-anchor { position: absolute; inset: 0 auto auto 0; scroll-margin-top: 2rem; }
+  @media (max-width: 47.99rem) { .project-entry, .project-entry-featured { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; } }
+</style>

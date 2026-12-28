@@ -4,6 +4,23 @@ import { existsSync, readFileSync } from 'node:fs';
 import { aiConfig } from '../src/features/ai/config.ts';
 import { readdirSync } from 'node:fs';
 import { resolveProjectImage } from '../src/lib/projectImages.ts';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+
+test('every delivered page uses the licensed Instrument pipeline without Inter, while Caslon loading stays available', () => {
+  const files = readdirSync('dist', { recursive: true }).map(String);
+  const fontFiles = files.filter(file => /\.(?:woff2?|ttf|otf)$/.test(file));
+  assert.ok(fontFiles.some(file => /instrument-sans-latin.*\.woff2$/.test(file)));
+  assert.equal(fontFiles.some(file => /(?:^|\/)inter[-.]/i.test(file)), false);
+  for (const file of files.filter(file => /\.(?:html|css)$/.test(file))) {
+    const source = readFileSync(`dist/${file}`, 'utf8');
+    assert.doesNotMatch(source, /Inter Variable|@fontsource-variable\/inter|inter-(?:latin|cyrillic|greek|vietnamese|wght)/i, file);
+    if (!file.endsWith('.html') || /http-equiv="refresh"/i.test(source)) continue;
+    assert.match(source, /font-family:\s*["']?Instrument Sans Variable["']?;/, file);
+    assert.match(source, /font-display:\s*swap/, file);
+    assert.ok(source.includes('https://use.typekit.net/ujh3wif.css'), file);
+  }
+});
 
 test('production preserves existing professional pages, feeds and newsletter form', () => {
   for (const route of ['es', 'en', 'es/automatizacion-comercial', 'es/contacto', 'en/contact', 'es/privacidad', 'en/privacy', 'es/como-trabajo', 'en/how-i-work', 'es/proyectos/the-woods-crm', 'en/projects/the-woods-crm', 'es/escritos', 'en/writing']) {
@@ -35,13 +52,40 @@ test('agency pages preserve commercial invariants, approved proof and reciprocal
     const service = graph.find((node: Record<string, unknown>) => node['@type'] === 'WebPage').mainEntity;
     assert.equal(service.name, 'Engineering Engine');
     assert.ok(html.includes('class="engine-price-card engine-future" aria-disabled="true"'));
-    assert.ok(html.includes('class="engine-unavailable-button" disabled'));
+    assert.ok(html.includes('class="engine-unavailable-label"'));
     assert.equal((html.match(/class="engine-project-image"/g) ?? []).length, 5);
-    for (const path of ['the-woods-crm/hero.png', 'lia/02-configuracion-proyecto.webp', 'beni/hero.jpg', 'estateflow/hero.png', 'clarisse/01-mesas-overview-iniciales-1440.webp']) {
+    for (const path of ['the-woods-crm/hero-public.webp', 'lia/claims-detail.webp', 'beni/wallet-public.webp', 'estateflow/hero-public.webp', 'clarisse/01-mesas-overview-iniciales-1440.webp']) {
       assert.ok(html.includes(`/projects/${path}`), path);
     }
     assert.equal(/first.milestone guarantee|cancel anytime|only 5 left|cal\.com/i.test(html.match(/<main\b[^>]*>(.*?)<\/main>/s)![1]),false);
     assert.ok(readFileSync('dist/sitemap-0.xml','utf8').includes(`/${route}/`));
+  }
+});
+
+test('R3 preserves every MDX byte, legal literal, provider implementation and feed source', () => {
+  const base = '17dc586e8b716de11e1db339f9d843f865149ba9';
+  const files = execFileSync('git', ['ls-tree', '-r', '--name-only', base], { encoding: 'utf8' }).trim().split('\n');
+  const protectedFiles = files.filter(file => /^src\/(?:content\/|features\/|data\/(?!project-presentation)|lib\/)/.test(file) || /rss\.xml\.ts$/.test(file) || /^(?:api|workers)\//.test(file));
+  const hash = (value: string | Buffer) => createHash('sha256').update(value).digest('hex');
+  for (const file of protectedFiles) assert.equal(hash(readFileSync(file)), hash(execFileSync('git', ['show', `${base}:${file}`])), file);
+  const legalFile = 'src/components/sections/PrivacyPage.astro';
+  const before = execFileSync('git', ['show', `${base}:${legalFile}`], { encoding: 'utf8' });
+  const after = readFileSync(legalFile, 'utf8');
+  const legal = (source: string) => [source.match(/const sections:[\s\S]*?\n\];/)![0], ...[...source.matchAll(/<p class="mt-4 text-(?:sm text-)?\[var\(--color-fg-muted\)\]">([\s\S]*?)<\/p>/g)].map(match => match[1]), source.match(/<p class="mt-10"><a href="mailto:[\s\S]*?<\/p>/)![0]];
+  assert.equal(legal(before).length, 6);
+  assert.equal(hash(JSON.stringify(legal(after))), hash(JSON.stringify(legal(before))), 'All policy text, dates, contact and Engineering Engine paragraphs remain exact');
+});
+
+test('R3 article navigation is limited to structured essays and all writing forms remain in normal flow', () => {
+  const files = readdirSync('dist', { recursive: true }).map(String).filter(file => /\/(?:writing|escritos)\/[^/]+\/index\.html$/.test(file));
+  assert.equal(files.length, 20);
+  for (const file of files) {
+    const page = readFileSync(`dist/${file}`, 'utf8');
+    const structured = /data-essay="(?:mga-tech-stack|delivery-illusion|team-slowed-down)"/.test(page);
+    assert.equal(page.includes('class="essay-contents"'), structured, file);
+    assert.equal((page.match(/data-newsletter=/g) ?? []).length, 1, file);
+    assert.doesNotMatch(page, /subscribe-floating|subscribe-trigger/, file);
+    assert.ok(page.includes('class="essay-author"'), file);
   }
 });
 
@@ -180,7 +224,7 @@ test('Clarisse builds bilingual case studies with approved proof, responsive ass
     const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
     assert.ok(index.includes('id="clarisse"') && index.includes(`href="/${prefix}/clarisse"`));
     const agency = readFileSync(`dist/${locale}/${locale === 'en' ? 'for-agencies' : 'para-agencias'}/index.html`, 'utf8');
-    for (const surface of [index, agency]) {
+    for (const surface of [page, agency]) {
       assert.ok(surface.includes(locale === 'en' ? 'Product · Live' : 'Producto · En producción'));
       assert.doesNotMatch(surface, /\bbeta\b|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|\bpilot(?:o|a)?\b/i);
     }
@@ -199,7 +243,8 @@ test('Beni builds live production copy in both languages across pages, cards and
     const indexCard = index.match(/<article id="beni"[^>]*>.*?<\/article>/s)?.[0];
     const agencyCard = agency.match(/<a[^>]*data-agency-portfolio="beni"[^>]*>.*?<\/a>/s)?.[0];
     assert.ok(indexCard && agencyCard);
-    for (const surface of [page, indexCard, agencyCard]) {
+    assert.doesNotMatch(indexCard, locale === 'en' ? /Product · Live/ : /Producto · En producción/);
+    for (const surface of [page, agencyCard]) {
       assert.match(surface, locale === 'en' ? /Product · Live/ : /Producto · En producción/);
       assert.match(surface, locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
       assert.doesNotMatch(surface, /in development|under development|en desarrollo|\bbeta\b|prototyp[eo]|prototipo|unlaunched|not yet launched|early[ -]access|acceso anticipado|pre[ -]?launch|prelanzamiento|I'm building|Estoy desarrollando/i);
@@ -209,6 +254,29 @@ test('Beni builds live production copy in both languages across pages, cards and
     assert.equal(webPage.url, `https://www.hecsanchez.com/${prefix}/beni/`);
     assert.match(webPage.description, locale === 'en' ? /live loyalty platform/ : /plataforma de lealtad en producción/);
     assert.ok(readFileSync('dist/sitemap-0.xml', 'utf8').includes(`<loc>https://www.hecsanchez.com/${prefix}/beni/</loc>`));
+  }
+});
+
+test('project lists remove only maturity labels and case figures expose reviewed complete images', () => {
+  const ids = ['lia', 'the-woods-crm', 'hubspot-lead-routing', 'estateflow', 'beni', 'clarisse', 'yepkey'];
+  for (const [locale, prefix] of [['es', 'es/proyectos'], ['en', 'en/projects']]) {
+    const index = readFileSync(`dist/${prefix}/index.html`, 'utf8');
+    for (const id of ids) {
+      const entry = index.match(new RegExp(`<article id="${id}"[^>]*>.*?<\\/article>`, 's'))?.[0];
+      assert.ok(entry, `${prefix} ${id}`);
+      assert.equal((entry.match(/<a\s/g) ?? []).length, 1, `${id} has one descriptive index link`);
+      const category = entry.match(/<p class="project-type"[^>]*>(.*?)<\/p>/s)?.[1];
+      assert.ok(category);
+      assert.doesNotMatch(category, /En desarrollo|En producción|In development|In production|Live|·\s*$/i);
+      const detail = readFileSync(`dist/${prefix}/${id}/index.html`, 'utf8');
+      const figures = [...detail.matchAll(/<a[^>]+href="([^"]+)"[^>]+class="figure-detail"/g)].map(match => match[1]);
+      assert.ok(figures.length, `${id} complete figures`);
+      for (const image of figures) {
+        assert.ok(existsSync(`dist${image}`), image);
+        assert.doesNotMatch(image, /(?:the-woods-crm\/hero\.png|hubspot-lead-routing\/(?:hero|schedule)\.png|estateflow\/hero\.png|beni\/(?:hero\.jpg|dashboard\.png))$/);
+      }
+      if (id === 'estateflow') assert.ok(detail.includes(locale === 'es' ? 'En desarrollo' : 'In development'));
+    }
   }
 });
 

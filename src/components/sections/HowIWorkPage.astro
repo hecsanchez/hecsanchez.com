@@ -11,25 +11,26 @@ const dict = t(locale);
 const page = dict.howIWork;
 ---
 
-<section class="mx-auto max-w-3xl px-6 pt-20 pb-10">
+<div class="remaining-page how-work">
+<section class="site-frame remaining-opening">
   <h1 class="font-serif text-4xl leading-tight text-balance md:text-5xl">{page.h1}</h1>
   <p class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.intro}</p>
 </section>
 
-<section class="mx-auto max-w-3xl px-6 py-8">
-  <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-7">
+<aside class="site-frame agency-aside">
+  <div>
     <h2 class="font-serif text-3xl">{locale === 'en' ? 'Engineering Engine for agencies' : 'Engineering Engine para agencias'}</h2>
     <p class="mt-4 text-[var(--color-fg-muted)]">{dict.home.agenciesBody}</p>
     <p class="mt-4 text-[var(--color-fg-muted)]">{locale === 'en' ? 'I handle onboarding in writing and send weekly updates. You prioritize requests in the shared backlog. The subscription does not include client-facing calls, recurring meetings or reserved personal hours. The process below applies to separately scoped engagements.' : 'La incorporación es por escrito y envío actualizaciones semanales. Tú priorizas las solicitudes en la lista compartida. La suscripción no incluye llamadas con clientes, reuniones recurrentes ni horas personales reservadas. El proceso a continuación corresponde a colaboraciones con alcance independiente.'}</p>
     <p class="mt-5"><ArrowLink href={dict.routes.agencies}>{dict.cta.exploreAgencySupport}</ArrowLink></p>
   </div>
-</section>
+</aside>
 
-<section class="mx-auto max-w-3xl px-6 py-10">
+<section class="site-frame responsibility-models">
   <h2 class="font-serif text-3xl">{page.waysTitle}</h2>
-  <div class="mt-8 space-y-6">
+  <div class="responsibility-columns">
     {page.ways.map((way) => (
-      <article class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-7">
+      <article>
         <h3 class="font-serif text-xl">{way.title}</h3>
         <p class="mt-3 text-[var(--color-fg-muted)]">{way.body}</p>
       </article>
@@ -40,16 +41,17 @@ const page = dict.howIWork;
   </p>
 </section>
 
-<section class="mx-auto max-w-3xl px-6 py-10">
+<section class="site-frame work-phases">
   <h2 class="font-serif text-3xl">{page.processTitle}</h2>
-  <ol class="mt-8 space-y-8 border-l border-[var(--color-border)] pl-6">
+  <ol class="numbered-sequence">
     {page.process.map((item) => (
-      <li class="relative">
-        <span class="absolute -left-[31px] top-1 inline-flex h-4 w-4 rounded-full border-2 border-[var(--color-accent)] bg-[var(--color-bg)]" aria-hidden="true" />
-        <div class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{item.step}</div>
+      <li>
+        <span aria-hidden="true">0{item.step}</span>
+        <div>
         <p class="mt-1 text-[var(--color-fg-muted)]">
           <span class="font-medium text-[var(--color-fg)]">{item.label}</span>{' '}{item.body}
         </p>
+        </div>
       </li>
     ))}
   </ol>
@@ -64,4 +66,5 @@ const page = dict.howIWork;
       <p class="mt-6"><ArrowLink href={consulting.href}>Ver alcances y precios de automatización comercial</ArrowLink></p>
     </section>
   ) : <AudienceCta locale={locale} placement="how_i_work" title={page.routeTitle} body={page.routeBody} />}
+</div>
 </div>

@@ -1,23 +1,55 @@
 ---
-import type { Locale } from '../../i18n';
+import { t, type Locale } from '../../i18n';
 import { commercial, companyCopy, companyRoutes, priceLabel } from '../../data/company';
 import ArrowLink from '../ArrowLink.astro';
+import ContactCta from '../ContactCta.astro';
 import CompanyClosing from './CompanyClosing.astro';
 interface Props { locale: Locale }
 const { locale } = Astro.props;
+const es = locale === 'es';
 const copy = companyCopy[locale].services;
+const timing = es ? ['Dos semanas', '4 a 6 semanas', 'Cada mes', 'Cada mes'] : ['Two weeks', '4 to 6 weeks', 'Each month', 'Each month'];
 ---
-<section class="mx-auto max-w-5xl px-6 pt-20 pb-12 md:pt-28">
-  <h1 class="max-w-[24ch] font-serif text-4xl leading-tight text-balance md:text-5xl">{copy.h1}</h1>
-  <p class="mt-6 max-w-[65ch] text-[var(--color-fg-muted)]">{copy.intro}</p>
+<section class="service-opening site-frame">
+  <h1>{copy.h1}</h1>
+  <p>{copy.intro}</p>
 </section>
-<div class="mx-auto grid max-w-5xl gap-6 px-6 py-8 md:grid-cols-2">
-  {copy.offers.map(offer => <section id={offer.id} class="scroll-mt-8 rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-6 md:p-8">
-    <h2 class="font-serif text-3xl">{offer.title}</h2>
-    {priceLabel(offer.price, locale) && <p class="mt-4 font-medium text-[var(--color-accent)]">{priceLabel(offer.price, locale)}</p>}
-    <p class="mt-5 text-[var(--color-fg-muted)]">{commercial.customSystemsConfirmed && 'confirmedBody' in offer ? offer.confirmedBody : offer.body}</p>
-    {offer.id === 'diagnostic' && commercial.diagnosticCreditConfirmed && <p class="mt-4 text-[var(--color-fg-muted)]">{copy.credit}</p>}
-    {offer.id === 'build-team' && <p class="mt-6"><ArrowLink href={companyRoutes[locale].customSystems}>{locale === 'es' ? 'Ver sistemas a la medida' : 'See custom systems'}</ArrowLink></p>}
-  </section>)}
-</div>
+{[0, 1].map(group => <section class:list={['service-group site-frame', { 'service-ongoing': group === 1 }]} aria-labelledby={`service-group-${group}`}>
+  <h2 id={`service-group-${group}`}>{group === 0 ? (es ? 'Para empezar' : 'Where to start') : (es ? 'Para seguir construyendo' : 'Ongoing support')}</h2>
+  <div class="service-comparison">
+    {copy.offers.slice(group * 2, group * 2 + 2).map((offer, index) => <article id={offer.id} tabindex="-1" class="service-choice">
+      <h3>{offer.title}</h3>
+      <dl>
+        <div class="service-scope"><dt>{es ? 'Alcance' : 'Scope'}</dt><dd>{commercial.customSystemsConfirmed && 'confirmedBody' in offer ? offer.confirmedBody : offer.body}</dd></div>
+        <div><dt>{es ? 'Tiempo' : 'Timing'}</dt><dd>{timing[group * 2 + index]}</dd></div>
+        {priceLabel(offer.price, locale) && <div><dt>{es ? 'Precio' : 'Price'}</dt><dd class="service-price">{priceLabel(offer.price, locale)}</dd></div>}
+      </dl>
+      {offer.id === 'diagnostic' && commercial.diagnosticCreditConfirmed && <p>{copy.credit}</p>}
+      <div class="service-next">
+        {group === 0 ? <ContactCta locale={locale} placement={`service_${offer.id}`} label={es ? `Hablar del ${offer.id === 'diagnostic' ? 'diagnóstico' : 'primer proyecto'}` : `Discuss the ${offer.id === 'diagnostic' ? 'diagnostic' : 'first project'}`} /> : <ArrowLink href={t(locale).routes.contact} event="service_cta_click" analyticsProps={{ locale, audience: 'none', placement: `service_${offer.id}` }}>{es ? 'Hablemos de tu equipo' : 'Let’s talk about your team'}</ArrowLink>}
+        {offer.id === 'build-team' && <ArrowLink href={companyRoutes[locale].customSystems}>{es ? 'Ver sistemas a la medida' : 'See custom systems'}</ArrowLink>}
+      </div>
+    </article>)}
+  </div>
+</section>)}
 <CompanyClosing locale={locale} title={copy.closingTitle} body={copy.closing} placement="services_closing" />
+<style>
+  .service-opening { padding-block: var(--space-chapter) 2rem; }
+  .service-opening h1 { max-width: 24ch; }
+  .service-opening p { margin-top: 1.5rem; font-size: var(--type-intro); }
+  .service-group { padding-block: 2rem; }
+  .service-group > h2 { margin-bottom: 1.5rem; }
+  .service-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  .service-choice { min-width: 0; display: flex; flex-direction: column; padding: 2rem; border: 1px solid var(--color-border); border-radius: .625rem; background: var(--color-bg-soft); scroll-margin-top: 2rem; }
+  .service-choice:target { outline: 2px solid var(--color-accent); outline-offset: 4px; }
+  .service-choice h3 { min-height: 2.5em; }
+  dl { display: grid; grid-template-rows: 1fr auto auto; flex: 1; gap: 1.25rem; margin-top: 1.5rem; }
+  dt { color: var(--color-fg-dim); font-size: var(--type-metadata); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+  dd { margin-top: .5rem; color: var(--color-fg-muted); font-size: var(--type-body); line-height: 1.58; }
+  .service-price { color: var(--color-accent); font-weight: 500; }
+  .service-next { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin-top: 1.75rem; }
+  .service-next :global(a) { min-height: 2.75rem; display: inline-flex; align-items: center; }
+  .service-ongoing { padding-bottom: var(--space-chapter); }
+  .service-ongoing .service-choice { border-width: 1px 0 0; border-radius: 0; background: transparent; padding-inline: 0; }
+  @media (max-width: 47.99rem) { .service-comparison { grid-template-columns: minmax(0, 1fr); } .service-choice { padding: 1.5rem; } .service-choice h3 { min-height: 0; } }
+</style>

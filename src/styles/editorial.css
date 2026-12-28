@@ -1,0 +1,81 @@
+/* Shared roles for the existing page families. Content and section order stay in
+   their templates; these tokens also support the later comparison/case variants. */
+:root {
+  --site-frame: 70rem;
+  --site-prose-frame: 40.5rem;
+  --site-gutter: 1.25rem;
+  --space-chapter: clamp(3rem, 7vw, 6rem);
+  --space-group: 1.5rem;
+  --type-home: clamp(2.375rem, 1.75rem + 2.2vw, 3.625rem);
+  --type-campaign: clamp(2.5rem, 1.75rem + 3vw, 4.25rem);
+  --type-title: clamp(2.25rem, 1.75rem + 1.4vw, 3.125rem);
+  --type-reading-title: clamp(2.125rem, 1.75rem + 1.2vw, 3rem);
+  --type-section: clamp(1.875rem, 1.5rem + 1.25vw, 2.625rem);
+  --type-item: clamp(1.375rem, 1.25rem + .55vw, 1.75rem);
+  --type-intro: clamp(1.125rem, 1.05rem + .3vw, 1.25rem);
+  --type-body: clamp(1.0625rem, 1rem + .18vw, 1.125rem);
+  --type-article: clamp(1.125rem, 1.05rem + .25vw, 1.1875rem);
+  --type-control: 1rem;
+  --type-metadata: .875rem;
+  --type-label: .8125rem;
+}
+@media (min-width: 48rem) { :root { --site-gutter: 2rem; } }
+@media (min-width: 64rem) { :root { --site-gutter: 3rem; --space-chapter: clamp(5rem, 7vw, 6.5rem); } }
+
+.site-frame { width: 100%; max-width: var(--site-frame); margin-inline: auto; padding-inline: var(--site-gutter); }
+.site-prose { max-width: 65ch; margin-inline: auto; }
+.site-chapter { padding-block: var(--space-chapter); }
+.site-group { display: grid; gap: var(--space-group); }
+.site :where(.mx-auto.px-6) { padding-inline: var(--site-gutter); }
+.site main h1 { font-size: var(--type-title); line-height: 1.12; font-weight: 400; text-wrap: balance; }
+.site main h2 { font-size: var(--type-section); line-height: 1.18; font-weight: 400; text-wrap: balance; }
+.site main h3 { font-size: var(--type-item); line-height: 1.24; font-weight: 400; }
+.site main :is(h2, h3):is(.font-sans, .uppercase) { font-family: var(--font-sans); font-size: var(--type-metadata); font-weight: 500; line-height: 1.5; }
+.site[data-layout='home'] .home-hero { max-width: 64rem; }
+.site[data-layout='home'] main h1 { max-width: 51.25rem; margin-inline: auto; font-size: var(--type-home); line-height: 1.08; }
+.site[data-layout='home'] .hero-intro { max-width: 36.25rem; margin-inline: auto; font-size: var(--type-intro); line-height: 1.5; }
+.site[data-layout='campaign'] main h1 { font-size: var(--type-campaign); line-height: 1.06; }
+.site:is([data-layout='article'], [data-layout='case']) main h1 { font-size: var(--type-reading-title); line-height: 1.14; }
+.site main > section:first-child > p:first-of-type { font-size: var(--type-intro); line-height: 1.5; }
+.site[data-layout='article'] main > div:first-child { max-width: var(--site-frame); }
+.site main > :is(section.mx-auto, section > .mx-auto, div > section.mx-auto):not(.company-trust) { padding-block: var(--space-chapter); }
+.site:not([data-layout='home']) main > section:first-child { padding-bottom: calc(var(--space-chapter) * .6); }
+.site main :where([id]) { scroll-margin-top: 2rem; }
+.site main :where(input, select, textarea) { accent-color: var(--color-accent); }
+/* Existing media/text rows need an intrinsic text basis when users enlarge
+   text independently of the viewport. It lets the row wrap before words clip. */
+@media (min-width: 40rem) {
+  .site main :where(.flex.sm\:flex-row) { flex-wrap: wrap; }
+  .site main :where(.flex.sm\:flex-row > .flex-1) { flex-basis: 16rem; }
+}
+
+/* These two existing classes are semantic secondary actions, so they share the
+   same treatment as the component without changing their copy or integrations. */
+.site :is(.secondary-cta, .ai-secondary, .engine-actions .engine-text-link) {
+  --secondary-ink: var(--color-accent);
+  --secondary-hover: var(--color-accent-hover);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: .6875rem 1.375rem;
+  border: 1px solid var(--secondary-ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--secondary-ink);
+  font-family: var(--font-sans);
+  font-size: var(--type-control);
+  font-weight: 500;
+  line-height: 1.5;
+  text-align: center;
+  text-decoration: none;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+.site .secondary-cta[data-surface='dark'] { --secondary-ink: var(--color-bg); --secondary-hover: #fff; }
+.site :is(.secondary-cta, .ai-secondary, .engine-actions .engine-text-link):is(:hover, :active) { color: var(--secondary-hover); border-color: var(--secondary-hover); background: transparent; }
+.site :is(.secondary-cta, .ai-secondary, .engine-actions .engine-text-link):focus-visible { outline: 2px solid var(--secondary-ink); outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .site :is(.secondary-cta, .ai-secondary, .engine-actions .engine-text-link) { transition: none; }
+}

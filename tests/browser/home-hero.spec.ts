@@ -46,22 +46,23 @@ for (const locale of ['es', 'en'] as const) {
       const layoutBefore = await reveals.evaluateAll(elements => elements.map(el => ({ top: (el as HTMLElement).offsetTop, height: (el as HTMLElement).offsetHeight })));
       await hero.evaluate(async el => { await Promise.all(el.getAnimations({ subtree: true }).map(animation => animation.finished)); });
       expect(await reveals.evaluateAll(elements => elements.map(el => ({ top: (el as HTMLElement).offsetTop, height: (el as HTMLElement).offsetHeight })))).toEqual(layoutBefore);
-      for (const element of [hero.locator('.home-hero'), hero.locator('h1'), hero.locator('.hero-intro'), hero.locator('.hero-identity'), ...(locale === 'es' ? [hero.locator('.hero-actions')] : [booking])]) {
+      for (const element of [hero.locator('.home-hero'), hero.locator('h1'), hero.locator('.hero-intro'), hero.locator('.hero-identity'), hero.locator('.hero-actions')]) {
         const box = await element.boundingBox();
         expect(box).not.toBeNull();
         expect(Math.abs(box!.x + box!.width / 2 - width / 2)).toBeLessThan(1);
-        expect(box!.width).toBeLessThanOrEqual(locale === 'es' ? 976 : 768);
+        expect(box!.width).toBeLessThanOrEqual(1024);
       }
       for (const paragraph of [hero.locator('.hero-intro'), hero.locator('.hero-identity')]) await expect(paragraph).toHaveCSS('text-align', 'center');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-      const containers = page.locator(locale === 'es' ? 'main .home-container, main > .company-trust' : 'main > section.max-w-5xl, main > section > div.max-w-5xl');
+      const containers = page.locator('main .home-container, main > .company-trust');
       await expect(containers).toHaveCount(9);
       const edges = await containers.evaluateAll(elements => elements.map(el => {
         const rect = el.getBoundingClientRect();
         const style = getComputedStyle(el);
         return { left: rect.left, right: rect.right, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight };
       }));
-      for (const edge of edges) expect(edge).toEqual({ left: Math.max(0, (width - 1024) / 2), right: Math.min(width, (width + 1024) / 2), paddingLeft: '24px', paddingRight: '24px' });
+      const gutter = width >= 1024 ? '48px' : width >= 768 ? '32px' : '20px';
+      for (const edge of edges) expect(edge).toEqual({ left: Math.max(0, (width - 1120) / 2), right: Math.min(width, (width + 1120) / 2), paddingLeft: gutter, paddingRight: gutter });
       for (const element of [page.locator('#selected-work'), page.locator('#selected-work ul')]) {
         await expect(element).toHaveCSS('border-top-width', '0px');
         await expect(element).toHaveCSS('border-bottom-width', '0px');

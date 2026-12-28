@@ -19,10 +19,10 @@ const draft = aiConfig.journey === 'draft';
   ogImage="/og/ia.png"
   ogImageAlt="IA para negocios con Hec Sánchez: una tarea concreta y un resultado revisable."
 >
-  <div class="ai" data-ai-published={String(!draft)} data-resource-id={aiConfig.kit.state === 'available' ? aiConfig.kit.asset.id : undefined}>
+  <div class:list={['ai', { 'ai-utility': success }]} data-ai-published={String(!draft)} data-resource-id={aiConfig.kit.state === 'available' ? aiConfig.kit.asset.id : undefined}>
     {draft && <div class="ai-draft"><strong>Vista previa · IA para negocios</strong><span>El kit aún no está disponible.</span></div>}
     {success ? <ResourceSuccess /> : <AiLanding />}
-    <div class="ai-section ai-back"><a href="/es/">Volver al sitio profesional de Hec Sánchez</a>{aiConfig.privacyHref && <a href={aiConfig.privacyHref}>Aviso de privacidad</a>}<a href="/es/contacto/">Contacto</a></div>
+    {!success && <div class="ai-section ai-back"><a href="/es/">Volver al sitio profesional de Hec Sánchez</a>{aiConfig.privacyHref && <a href={aiConfig.privacyHref}>Aviso de privacidad</a>}<a href="/es/contacto/">Contacto</a></div>}
   </div>
 </BaseLayout>
 

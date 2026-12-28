@@ -1,0 +1,9 @@
+---
+interface Props {
+  href: string;
+  surface?: 'light' | 'dark';
+  class?: string;
+}
+const { href, surface = 'light', class: className } = Astro.props;
+---
+<a href={href} class:list={['secondary-cta', className]} data-surface={surface}><slot /></a>

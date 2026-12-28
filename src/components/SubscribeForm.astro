@@ -9,9 +9,10 @@ interface Props {
   placement: string;
   /** Floating only: CSS selector whose visibility reveals the widget. */
   trigger?: string;
+  quiet?: boolean;
 }
 
-const { locale, variant = 'block', placement, trigger } = Astro.props;
+const { locale, variant = 'block', placement, trigger, quiet = false } = Astro.props;
 const dict = t(locale);
 const n = dict.newsletter;
 const id = `subscribe-${variant}`;
@@ -22,7 +23,7 @@ const formConfig = JSON.stringify({ id, variant, locale, placement, messages: {
 ---
 
 {variant === 'block' ? (
-  <section class="mx-auto max-w-3xl px-6 py-16">
+  <section id="newsletter" class:list={['newsletter-section mx-auto max-w-3xl px-6 py-16', { 'newsletter-quiet': quiet }]} tabindex="-1">
     <div class="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-8">
       <h2 class="font-serif text-3xl">{n.title}</h2>
       <p class="mt-3 text-[var(--color-fg-muted)]">{n.body}</p>
@@ -41,7 +42,7 @@ const formConfig = JSON.stringify({ id, variant, locale, placement, messages: {
             autocomplete="email"
             placeholder={n.placeholder}
             aria-describedby={`${id}-status`}
-            class="min-w-0 flex-1 rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-4 py-2.5 text-[var(--color-fg)] placeholder:text-[var(--color-fg-dim)] focus:border-[var(--color-accent)] focus:outline-none aria-[invalid=true]:border-[var(--color-accent)]"
+            class="min-w-0 flex-1 rounded-lg border border-[var(--color-control-border)] bg-[var(--color-bg)] px-4 py-2.5 text-[var(--color-fg)] placeholder:text-[var(--color-fg-dim)] focus:border-[var(--color-accent)] focus:outline-none aria-[invalid=true]:border-[var(--color-accent)]"
           />
           <button
             type="submit"
@@ -88,7 +89,7 @@ const formConfig = JSON.stringify({ id, variant, locale, placement, messages: {
           autocomplete="email"
           placeholder={n.placeholder}
           aria-describedby={`${id}-status`}
-          class="mt-2 w-full rounded-lg border border-[var(--color-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-dim)] focus:border-[var(--color-accent)] focus:outline-none aria-[invalid=true]:border-[var(--color-accent)]"
+          class="mt-2 w-full rounded-lg border border-[var(--color-control-border)] bg-[var(--color-bg)] px-3 py-2 text-sm text-[var(--color-fg)] placeholder:text-[var(--color-fg-dim)] focus:border-[var(--color-accent)] focus:outline-none aria-[invalid=true]:border-[var(--color-accent)]"
         />
         <button
           type="submit"

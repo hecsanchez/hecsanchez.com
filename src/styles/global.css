@@ -1,22 +1,28 @@
 @import 'tailwindcss';
+@import './editorial.css';
+@import './remaining.css';
 /* Adobe Caslon Pro is loaded via Typekit in BaseLayout.astro */
 
 @theme {
-  --color-bg: #f5efe6;
-  --color-bg-soft: #fbf6ed;
-  --color-bg-elevated: #ffffff;
-  --color-fg: #2a1f26;
-  --color-fg-muted: #5b4f57;
-  --color-fg-dim: #746971;
-  --color-border: #d9cfc0;
-  --color-accent: #7a1f2b;
-  --color-accent-hover: #5e1620;
+  --color-bg: #f5efe5;
+  --color-bg-soft: #faf7f1;
+  --color-bg-elevated: #faf7f1;
+  --color-fg: #211c1d;
+  --color-fg-muted: #494345;
+  --color-fg-dim: #575052;
+  --color-border: #ded5c9;
+  --color-control-border: #857277;
+  --color-accent: #801e2d;
+  --color-accent-hover: #621724;
+  --color-home-deep: #49131d;
 
   --font-serif: 'adobe-caslon-pro', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter Variable', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Instrument Sans Variable', system-ui, -apple-system, sans-serif;
   --text-xs: 0.875rem;
 
-  --container-prose: 758px;
+  --container-5xl: 70rem;
+  --container-3xl: calc(var(--site-prose-frame) + 2 * var(--site-gutter));
+  --container-prose: 65ch;
 }
 
 @layer base {
@@ -24,6 +30,7 @@
     background-color: var(--color-bg);
     color: var(--color-fg);
     font-family: var(--font-sans);
+    font-synthesis: none;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -37,7 +44,7 @@
     outline-offset: 4px;
   }
 
-  /* Keep every visible label at the site's 14px minimum. */
+  /* Metadata stays readable; tracked footer group labels have their own role. */
   .text-xs {
     font-size: 14px;
     line-height: 1.5;
@@ -62,22 +69,23 @@
 
   h1, h2, h3, h4 {
     font-family: var(--font-serif);
-    font-weight: 500;
+    font-weight: 400;
     letter-spacing: -0.02em;
     color: var(--color-fg);
   }
 
-  /* Sans-serif paragraphs default to 18px.
+  /* Sans-serif paragraphs use the shared fluid body role.
      :where() keeps specificity at 0 so Tailwind text-* utilities can still override. */
   :where(p) {
-    font-size: 18px;
-    line-height: 1.6;
+    font-size: var(--type-body);
+    line-height: 1.58;
+    max-inline-size: 65ch;
   }
 
-  /* Serif paragraphs read at a larger 22px for editorial feel. */
+  /* Existing serif introductions keep Caslon and use the shared intro role. */
   :where(p.font-serif) {
-    font-size: 22px;
-    line-height: 1.65;
+    font-size: var(--type-intro);
+    line-height: 1.5;
   }
 
   a {
@@ -92,10 +100,11 @@
 
 @utility prose-post {
   font-family: var(--font-serif);
-  font-size: 22px;
+  font-size: var(--type-article);
   line-height: 1.7;
   color: var(--color-fg);
   max-width: var(--container-prose);
+  margin-inline: auto;
   -webkit-font-smoothing: subpixel-antialiased;
   -moz-osx-font-smoothing: auto;
   display: flex;
@@ -104,7 +113,7 @@
   & h1 { font-size: 2.4rem; margin-top: 2rem; margin-bottom: 1rem; }
   & h2 { font-size: 1.8rem; margin-top: 2.5rem; margin-bottom: 1rem; }
   & h3 { font-size: 1.35rem; margin-top: 2rem; margin-bottom: 0.75rem; }
-  & p { font-size: 22px; line-height: 1.7; margin-bottom: 1.25rem; }
+  & p { font-size: var(--type-article); line-height: 1.7; margin-bottom: 1.25rem; }
   & ul, & ol { margin-bottom: 1.25rem; padding-left: 1.5rem; }
   & ul { list-style: disc; }
   & ol { list-style: decimal; }

@@ -1,0 +1,38 @@
+---
+import type { Locale } from '../../i18n';
+interface Props { locale: Locale; kind: 'modules' | 'manufacturing' | 'logistics' | 'distribution' | 'textiles' }
+const { locale, kind } = Astro.props;
+const es = locale === 'es';
+const label = es ? 'Ilustrativo · datos ficticios' : 'Illustrative · fictional data';
+---
+<figure class="operational-example" data-example={kind}>
+  <figcaption>{label}</figcaption>
+  {kind === 'modules' && <>
+    <ol class="module-sequence">
+      <li><p class="example-label">{es ? '01 · Primer módulo' : '01 · First module'}</p><h2>{es ? 'Registro del cliente' : 'Customer record'}</h2><dl><div><dt>{es ? 'Cliente' : 'Customer'}</dt><dd>{es ? 'Cliente de ejemplo' : 'Example customer'}</dd></div><div><dt>{es ? 'Contacto' : 'Contact'}</dt><dd>{es ? 'Una sola ficha' : 'One shared record'}</dd></div></dl></li>
+      <li><p class="example-label">{es ? '02 · Ampliación posterior' : '02 · Later addition'}</p><h2>{es ? 'Pedido conectado' : 'Connected order'}</h2><dl><div><dt>{es ? 'Cliente' : 'Customer'}</dt><dd>{es ? 'La misma ficha' : 'The same record'}</dd></div><div><dt>{es ? 'Seguimiento' : 'Follow-up'}</dt><dd>{es ? 'Estado del pedido' : 'Order status'}</dd></div></dl></li>
+    </ol>
+    <p class="example-note">{es ? 'El primer módulo funciona por sí solo. Los siguientes se acuerdan según la operación.' : 'The first module works on its own. Further modules are agreed around the operation.'}</p>
+  </>}
+  {kind === 'manufacturing' && <>
+    <h2>{es ? 'Del lote al reporte de calidad' : 'From lot to quality report'}</h2>
+    <div class="example-pair"><div><h3>{es ? 'Campos de origen' : 'Source fields'}</h3><dl><div><dt>{es ? 'Lote' : 'Lot'}</dt><dd>LOTE-A</dd></div><div><dt>{es ? 'Inspección' : 'Inspection'}</dt><dd>{es ? 'Registro adjunto' : 'Record attached'}</dd></div></dl></div><div><h3>{es ? 'Reporte preparado' : 'Prepared report'}</h3><p>{es ? 'Lote e inspección reunidos en un borrador.' : 'Lot and inspection gathered in a draft.'}</p></div></div>
+    <p class="example-warning"><span aria-hidden="true">○</span> {es ? 'Pendiente: revisión y firma de una persona de calidad.' : 'Pending: review and signature by a quality-team member.'}</p>
+  </>}
+  {kind === 'logistics' && <>
+    <h2>{es ? 'La misma referencia, dos documentos' : 'One reference, two documents'}</h2>
+    <div class="example-pair"><div><h3>{es ? 'Factura · origen A' : 'Invoice · source A'}</h3><dl><div><dt>{es ? 'Referencia' : 'Reference'}</dt><dd>ENV-A</dd></div></dl></div><div><h3>{es ? 'Documento de transporte · origen B' : 'Transport document · source B'}</h3><dl><div><dt>{es ? 'Referencia' : 'Reference'}</dt><dd>ENV-B</dd></div></dl></div></div>
+    <p class="example-warning"><span aria-hidden="true">!</span> {es ? 'Discrepancia: ENV-A no coincide con ENV-B. Confirmar antes de registrar.' : 'Discrepancy: ENV-A does not match ENV-B. Confirm before recording.'}</p>
+  </>}
+  {kind === 'distribution' && <>
+    <h2>{es ? 'Del mensaje a un pedido por confirmar' : 'From message to an order for confirmation'}</h2>
+    <div class="example-pair"><div><h3>{es ? 'Solicitud por WhatsApp' : 'WhatsApp request'}</h3><blockquote>{es ? '“Necesito 4 cajas del SKU-A.”' : '“I need 4 boxes of SKU-A.”'}</blockquote></div><div><h3>{es ? 'Borrador para el ERP' : 'Draft for the ERP'}</h3><dl><div><dt>SKU</dt><dd>SKU-A</dd></div><div><dt>{es ? 'Cantidad' : 'Quantity'}</dt><dd>4</dd></div><div><dt>{es ? 'Unidad' : 'Unit'}</dt><dd>{es ? 'Cajas' : 'Boxes'}</dd></div></dl></div></div>
+    <p class="example-warning"><span aria-hidden="true">○</span> {es ? 'Tu equipo confirma producto, cantidad y unidad antes de guardar.' : 'Your team confirms product, quantity and unit before saving.'}</p>
+  </>}
+  {kind === 'textiles' && <>
+    <h2>{es ? 'Una orden, de corte a acabado' : 'One order, from cutting to finishing'}</h2>
+    <p class="example-label">{es ? 'Orden de ejemplo · fecha esperada: 15 de enero' : 'Example order · expected date: 15 January'}</p>
+    <ol class="production-sequence">{(es ? [['Corte','Completado'],['Confección','En proceso'],['Lavado','Pendiente'],['Acabado','Pendiente']] : [['Cutting','Complete'],['Sewing','In progress'],['Washing','Pending'],['Finishing','Pending']]).map(([stage,status], index) => <li><span aria-hidden="true">0{index + 1}</span><div><h3>{stage}</h3><p>{status}</p></div></li>)}</ol>
+    <p class="example-warning"><span aria-hidden="true">!</span> {es ? 'Aviso de retraso: confirmar la fecha de confección antes de prometer la entrega.' : 'Delay warning: confirm the sewing date before promising delivery.'}</p>
+  </>}
+</figure>

@@ -68,7 +68,7 @@ for (const [locale, prefix, alternate] of [
     await expect(entry.locator('h2 a')).toHaveText('LÍA');
     await expect(entry).toContainText(locale === 'en' ? 'in production, serving real clients' : 'en producción y atiende a clientes reales');
     await expect(entry.locator('h2 a')).toHaveAttribute('href', `${prefix}/${slug}`);
-    await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/${imageFiles[0]}`);
+    await expect(entry.locator('img')).toHaveAttribute('src', `/projects/${slug}/claims-detail.webp`);
     await entry.locator('h2 a').click();
     await expect(page.locator('main h1')).toHaveText('LÍA');
     const hrefs = await page.locator('a[href^="/"]').evaluateAll(links => [...new Set(links.map(link => link.getAttribute('href')!))]);
@@ -77,9 +77,9 @@ for (const [locale, prefix, alternate] of [
       expect(response.ok(), href).toBe(true);
     }
     await page.goto(`/${locale}/`);
-    await expect(page.locator(`main a[href="${prefix}"]`)).toHaveCount(locale === 'es' ? 2 : 1);
+    await expect(page.locator(`main a[href="${prefix}"]`)).toHaveCount(2);
     await expect(page.locator(`main a[href="${prefix}/${slug}/"]`)).toHaveCount(0);
-    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(locale === 'es' ? 1 : 0);
+    await expect(page.locator(`main a[href="${prefix}/the-woods-crm/"]`)).toHaveCount(1);
     await expect(page.locator(`main a[href="${prefix}/hubspot-lead-routing/"]`)).toHaveCount(0);
   });
 }

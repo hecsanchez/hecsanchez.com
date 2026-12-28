@@ -1,0 +1,43 @@
+---
+import type { Locale } from '../i18n';
+interface Props { locale: Locale; kind: 'lia' | 'woods' | 'routing' | 'handoff' | 'pipeline' | 'reporting' | 'operations' }
+const { locale, kind } = Astro.props;
+const es = locale === 'es';
+const flows = {
+  lia: es ? [['WhatsApp', 'El prospecto conversa con el agente.'], ['Calificación', 'Se aplican los criterios del proyecto.'], ['Visita', 'La cita se registra tras la confirmación del calendario.'], ['Asesor y CRM', 'La información llega al equipo y una persona interviene cuando corresponde.']] : [['WhatsApp', 'The prospect talks with the agent.'], ['Qualification', 'The project’s criteria apply.'], ['Visit', 'A booking is recorded after calendar confirmation.'], ['Advisor and CRM', 'Information reaches the team, with human intervention when appropriate.']],
+  woods: es ? [['Bandeja compartida', 'La conversación queda ligada al cliente; una persona revisa los borradores de IA.'], ['Cotización', 'Las medidas se convierten en partidas y la propuesta enviada se conserva como PDF.'], ['Compras', 'La cotización pagada da lugar a la orden de compra.'], ['Entrega', 'El pedido continúa por requisiciones, documentación y seguimiento de entrega.']] : [['Shared inbox', 'The conversation stays with the customer; a person reviews AI drafts.'], ['Quote', 'Measurements become line items, and the sent proposal is preserved as a PDF.'], ['Purchasing', 'The paid quote leads to a purchase order.'], ['Delivery', 'The order continues through requisitions, paperwork and delivery tracking.']],
+  handoff: es ? [['CRM existente', 'El registro sigue en HubSpot.'], ['Reglas y turno', 'El router determina el grupo y quién está trabajando.'], ['Asesor', 'El prospecto llega a una persona que puede responder.']] : [['Existing CRM', 'The record stays in HubSpot.'], ['Rules and shift', 'The router determines the pool and who is working.'], ['Advisor', 'The lead reaches someone who can respond.']],
+  pipeline: es ? [['Etapa del negocio', 'Se contrasta con el pipeline definido.'], ['Estándar acordado', 'Se revisan tiempos de respuesta y ritmo de seguimiento.'], ['Hallazgo', 'La desviación queda visible para el equipo.']] : [['Deal stage', 'Checked against the defined pipeline.'], ['Agreed standard', 'Response times and follow-through are reviewed.'], ['Finding', 'The deviation is visible to the team.']],
+  reporting: es ? [['Distribución por etapa', 'Qué pasa en la operación.'], ['Tiempos de respuesta', 'Cómo fue el seguimiento.'], ['Registros detrás del número', 'Del reporte al detalle que lo explica.']] : [['Stage distribution', 'What is happening in the operation.'], ['Response times', 'How follow-through went.'], ['Underlying records', 'From a report to the detail that explains it.']],
+  operations: es ? [['Proyecto de la agencia', 'Personas, intake y estado del trabajo.'], ['Tareas y materiales', 'La ejecución cotidiana de la campaña.'], ['Trabajo fuera del escritorio', 'El cliente móvil acompaña esa operación.']] : [['Agency project', 'People, intake and work state.'], ['Work and assets', 'Everyday campaign delivery.'], ['Away from the desk', 'The mobile client supports that operation.']],
+};
+const steps = kind === 'routing' ? [] : flows[kind];
+---
+<figure class:list={['project-process', { 'routing-process': kind === 'routing' }]} data-process={kind}>
+  <figcaption>{es ? 'Esquema ilustrativo del proceso · no es una captura de interfaz' : 'Illustrated process · this is not an interface screenshot'}</figcaption>
+  {kind === 'routing' ? <div class="routing-tree">
+    <p class="routing-entry">{es ? 'Llega un prospecto' : 'A lead arrives'} <span aria-hidden="true">↓</span></p>
+    <p class="routing-question">{es ? '¿Ya tiene responsable?' : 'Does it already have an owner?'}</p>
+    <ul>
+      <li><strong>{es ? 'Sí · excepción explícita' : 'Yes · explicit exception'}</strong><p>{es ? 'Aplicar la política configurada para registros con dueño. La reasignación no ocurre en silencio.' : 'Apply the configured policy for owned records. Reassignment does not happen silently.'}</p></li>
+      <li><strong>{es ? 'No · asignación por turno' : 'No · route by shift'}</strong><ol><li>{es ? 'Reglas del registro → grupo' : 'Record rules → pool'}</li><li>{es ? 'Asesores en turno' : 'Agents on shift'}</li><li>{es ? 'Rotación entre candidatos disponibles' : 'Rotation among available candidates'}</li></ol></li>
+    </ul>
+  </div> : <ol class="process-steps">{steps.map(([title, body], index) => <li><span class="process-index" aria-hidden="true">0{index + 1}</span><strong>{title}</strong><p>{body}</p></li>)}</ol>}
+</figure>
+<style>
+  .project-process { margin-block: 2rem; padding: 1.5rem 0; border-block: 1px solid var(--color-border); }
+  figcaption { margin-bottom: 1.5rem; color: var(--color-fg-dim); font-size: var(--type-metadata); line-height: 1.5; }
+  .process-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr)); gap: 1.5rem; }
+  .process-steps li { min-width: 0; }
+  .process-index { display: block; color: var(--color-accent); font-size: var(--type-label); margin-bottom: .75rem; }
+  strong { font-size: var(--type-body); font-weight: 500; }
+  p, .routing-tree li { color: var(--color-fg-muted); font-size: var(--type-body); line-height: 1.58; }
+  .process-steps p { margin-top: .75rem; }
+  .routing-entry { display: flex; flex-direction: column; align-items: center; gap: .5rem; }
+  .routing-question { text-align: center; font-weight: 500; margin-block: .5rem 1.5rem; }
+  .routing-tree > ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.5rem; }
+  .routing-tree > ul > li { padding: 1.5rem; border: 1px solid var(--color-border); border-radius: .5rem; }
+  .routing-tree strong { color: var(--color-accent); }
+  .routing-tree li p, .routing-tree ol { margin-top: .75rem; }
+  .routing-tree ol { list-style: decimal; padding-left: 1.25rem; }
+</style>

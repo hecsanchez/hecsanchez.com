@@ -2,38 +2,48 @@
 import { t, type Locale } from '../i18n';
 import { projectHref, type Project } from '../data/projects';
 import { resolveProjectImage } from '../lib/projectImages';
+import { portfolioImage, projectRoles } from '../data/project-presentation';
 
 interface Props {
   locale: Locale;
   project: Project;
   /** Overrides the card description — audience pages use their own wording. */
   description?: string;
+  variant?: 'card' | 'proof' | 'founder';
 }
 
-const { locale, project, description } = Astro.props;
+const { locale, project, description, variant = 'card' } = Astro.props;
 const dict = t(locale);
 const href = projectHref(dict.routes.projects, project.id);
 
 // Cards preview the hero. Missing file, no image — the card still works.
-const preview = resolveProjectImage(project.hero?.file);
+const image = variant === 'card' ? project.hero : portfolioImage(project.hero);
+const preview = resolveProjectImage(image?.file, image?.responsiveWidths);
 ---
 
 <a
   href={href}
   class="group flex flex-col rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)] p-7 transition hover:border-[var(--color-accent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]"
   data-analytics-event="project_link_click"
+  data-card-variant={variant}
   data-analytics-props={JSON.stringify({ project: project.id, destination_type: 'detail', locale })}
 >
-  {preview && project.hero && (
+  {preview && image && (
+    <figure>
     <img
       src={preview.src}
-      alt={project.hero.alt[locale]}
+      srcset={preview.srcset}
+      sizes={preview.srcset ? '(min-width:1120px) 480px, (min-width:768px) 42vw, calc(100vw - 96px)' : undefined}
+      alt={image.alt[locale]}
       width={preview.width}
       height={preview.height}
       loading="lazy"
       decoding="async"
       class="mb-5 aspect-[16/10] w-full rounded-lg border border-[var(--color-border)] object-cover object-top"
+      style={`--preview-native: ${preview.width}px`}
     />
+    {variant !== 'card' && <figcaption>{variant === 'founder' ? projectRoles[project.id]?.[locale] : image.caption?.[locale] ?? image.alt[locale]}</figcaption>}
+    </figure>
   )}
   <div class="text-xs uppercase tracking-[0.15em] text-[var(--color-fg-dim)]">
     {project.category[locale]}

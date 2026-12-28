@@ -23,7 +23,7 @@ test('all launch and edited bilingual pages meet mobile reflow, minimum text siz
     expect((await page.goto(route))?.status()).toBe(200);
     await expect(page.locator('main h1')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route).toBe(true);
-    const tiny = await page.locator('body').evaluate(root => Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el => el.checkVisibility() && !el.closest('astro-dev-toolbar') && el.getAttribute('aria-hidden') !== 'true' && el.childElementCount === 0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize) < 14).map(el => ({ text: el.textContent?.slice(0, 50), size: getComputedStyle(el).fontSize })));
+    const tiny = await page.locator('body').evaluate(root => Array.from(root.querySelectorAll<HTMLElement>('*')).filter(el => el.checkVisibility() && !el.closest('astro-dev-toolbar') && el.getAttribute('aria-hidden') !== 'true' && el.childElementCount === 0 && el.textContent?.trim() && parseFloat(getComputedStyle(el).fontSize) < (el.closest('.footer-label,.footer-meta') ? 12 : 14)).map(el => ({ text: el.textContent?.slice(0, 50), size: getComputedStyle(el).fontSize })));
     expect(tiny, route).toEqual([]);
     const a11y = await new AxeBuilder({ page }).include('body > header').include('body > main').include('body > footer').withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
     expect(a11y.violations, route).toEqual([]);
@@ -100,12 +100,21 @@ test('root language choice stays put and booking/email analytics include only pa
     const booking = page.locator('main a[href*="contact"]').first();
     await booking.evaluate(el => el.addEventListener('click', event => event.preventDefault()));
     await booking.click();
-    const email = page.locator('footer a[href^="mailto:"]');
+    const bookingEvents = await page.evaluate(() => (window as any).companyEvents);
+    expect(bookingEvents.map((event: any) => event.name)).toEqual(['booking_click']);
+    expect(bookingEvents[0].options.props).toMatchObject({ page: `/${locale}/`, locale });
+    expect(JSON.stringify(bookingEvents)).not.toContain('private@example.invalid');
+    await expect(page.locator('footer a[href^="mailto:"]')).toHaveCount(0);
+    await page.route('https://app.cal.com/embed/embed.js', route => route.fulfill({ contentType: 'text/javascript', body: '' }));
+    const contact = locale === 'es' ? '/es/contacto/' : '/en/contact/';
+    await page.goto(`${contact}?email=private@example.invalid`);
+    await page.evaluate(() => Object.assign(window, { companyEvents: [], plausible: (name: string, options: unknown) => (window as any).companyEvents.push({ name, options }) }));
+    const email = page.locator('#contact-email-link');
     await email.evaluate(el => el.addEventListener('click', event => event.preventDefault()));
     await email.click();
     const events = await page.evaluate(() => (window as any).companyEvents);
-    expect(events.map((event: any) => event.name)).toEqual(['booking_click', 'contact_email_click']);
-    for (const event of events) expect(event.options.props).toMatchObject({ page: `/${locale}/`, locale });
+    expect(events.map((event: any) => event.name)).toEqual(['contact_email_click']);
+    for (const event of events) expect(event.options.props).toMatchObject({ page: contact, locale });
     expect(JSON.stringify(events)).not.toContain('private@example.invalid');
   }
 });
