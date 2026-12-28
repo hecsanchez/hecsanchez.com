@@ -25,7 +25,7 @@ test('company buyer paths and existing Spanish consulting and project links reac
   await expect(main).toContainText('No es obligatorio contratar un diagnóstico antes.');
   await main.getByRole('link', { name: 'Platiquemos de tu proceso' }).first().click();
   await expect(page).toHaveURL(/\/es\/contacto\/?$/);
-  await expect(main).toContainText('No necesitas un brief');
+  await expect(main.getByRole('heading', { name: 'Para la conversación', exact: true })).toBeVisible();
   await expect(page.locator('#cal-inline')).toHaveCount(1);
   for (const project of ['the-woods-crm', 'hubspot-lead-routing', 'estateflow']) {
     await page.goto(`/es/proyectos/${project}/`);

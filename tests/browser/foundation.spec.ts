@@ -129,9 +129,9 @@ for (const locale of ['es', 'en'] as const) {
     await page.keyboard.press('Escape'); await expect(page.locator('#mobile-nav-toggle')).toBeFocused();
     await page.goto(locale === 'es' ? '/es/contacto/' : '/en/contact/');
     await page.locator('#mobile-nav-toggle').click();
-    const booking = page.locator('#mobile-nav a[href^="https://cal.com/"]');
-    await expect(booking).toHaveAttribute('href', `https://cal.com/${contactInfo.calLink}`);
-    await expect(booking).toHaveAttribute('target', '_blank');
+    await expect(page.locator('header a[href^="https://cal.com/"]')).toHaveCount(0);
+    await expect(page.locator('#contact-calendar-link')).toHaveAttribute('href', '#contact-calendar');
+    await expect(page.locator('#contact-calendar-link')).not.toHaveAttribute('target', '_blank');
     await expect(page.locator('#contact-email-link')).toHaveAttribute('href', `mailto:${contactInfo.email}`);
   });
 

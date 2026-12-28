@@ -89,7 +89,7 @@ test('header and footer keep company navigation, reciprocal language paths and k
   }
 });
 
-test('root language choice stays put and booking/email analytics include only page and language context', async ({ page }) => {
+test('static root fallback remains usable and booking/email analytics include only page and language context', async ({ page }) => {
   await page.goto('/');
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole('link', { name: 'Español' })).toHaveAttribute('href', '/es/');

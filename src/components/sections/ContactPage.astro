@@ -20,33 +20,25 @@ const whatsapp = whatsappHref(locale);
   <p id="contact-intro-agency" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introAgency}</p>
   <p id="contact-intro-founder" hidden class="mt-6 font-serif text-[var(--color-fg-muted)]">{page.introFounder}</p>
   <div class="contact-booking">
-    <a id="contact-calendar-link" href={`https://cal.com/${contactInfo.calLink}`} target="_blank" rel="noopener" aria-describedby="calendar-new-tab" class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 font-medium text-[var(--color-bg)] transition hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]">
-      {dict.cta.bookCall} <span aria-hidden="true">↗</span>
+    <a id="contact-calendar-link" href="#contact-calendar" class="inline-flex items-center gap-2 rounded-full bg-[var(--color-accent)] px-6 py-3 font-medium text-[var(--color-bg)] transition hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]">
+      {dict.cta.bookCall} <span aria-hidden="true">↓</span>
     </a>
-    <span id="calendar-new-tab">{locale === 'es' ? 'El calendario abre en otra pestaña.' : 'The calendar opens in a new tab.'}</span>
   </div>
-  <p class="contact-email">
-    {page.emailTitle}{' '}{page.emailBody}{' '}
-    <a href={`mailto:${contactInfo.email}`} class="text-[var(--color-accent)] underline underline-offset-4" id="contact-email-link" data-analytics-event="contact_email_click" data-analytics-props={JSON.stringify({ audience: 'none', locale })}>{contactInfo.email}</a>
-  </p>
-  {whatsapp && <p class="mt-6"><a href={whatsapp} class="text-[var(--color-accent)] underline underline-offset-4">{locale === 'es' ? '¿Prefieres WhatsApp? Escríbeme.' : 'Prefer WhatsApp? Message me.'}</a></p>}
 </section>
 
-<section class="mx-auto max-w-3xl px-6 pb-10">
-  <h2 class="font-serif text-2xl">{page.contextTitle}</h2>
-  {page.context.map((paragraph) => (
-    <p class="mt-4 text-[var(--color-fg-muted)]">{paragraph}</p>
-  ))}
-</section>
-
-<section class="mx-auto max-w-4xl px-6 pb-12">
-  <h2 class="font-serif text-2xl">{page.bookingLabel}</h2>
-  <!-- Both direct channels above remain visible if the inline scheduler fails. -->
+<section id="contact-calendar" tabindex="-1" aria-labelledby="contact-calendar-title" class="contact-calendar mx-auto max-w-4xl px-6 pb-12">
+  <h2 id="contact-calendar-title" class="font-serif text-2xl">{page.bookingLabel}</h2>
   <div
     id="cal-inline"
     class="mt-6 overflow-hidden rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-soft)]"
     style="min-width:0;width:100%;"
   ></div>
+  <noscript><p class="mt-4 text-[var(--color-fg-muted)]">{locale === 'es' ? 'El calendario necesita JavaScript para mostrarse.' : 'The calendar needs JavaScript to display.'}</p></noscript>
+  <p class="contact-email">
+    {locale === 'es' ? 'Si prefieres escribir o el calendario no carga:' : 'If you prefer writing or the calendar does not load:'}{' '}
+    <a href={`mailto:${contactInfo.email}`} class="text-[var(--color-accent)] underline underline-offset-4" id="contact-email-link" data-analytics-event="contact_email_click" data-analytics-props={JSON.stringify({ audience: 'none', locale })}>{contactInfo.email}</a>
+    {whatsapp && <>{' · '}<a href={whatsapp} class="text-[var(--color-accent)] underline underline-offset-4">WhatsApp</a></>}
+  </p>
   <script type="text/javascript" is:inline define:vars={{ calLink: contactInfo.calLink }}>
     (function (C, A, L) {
       let p = function (a, ar) { a.q.push(ar); };
@@ -102,18 +94,31 @@ const whatsapp = whatsappHref(locale);
   </script>
 </section>
 
+<section class="contact-preparation mx-auto max-w-3xl px-6 pb-10">
+  <h2 class="font-serif text-2xl">{locale === 'es' ? 'Para la conversación' : page.contextTitle}</h2>
+  {page.context.map((paragraph, index) => (
+    <p class="mt-4 text-[var(--color-fg-muted)]">{locale === 'es' && index === 0 ? paragraph.replace('No hace falta ordenar todo antes de hablar. ', '') : paragraph}</p>
+  ))}
+</section>
+
 <style>
   /* Cal inserts this element with inline flex; keep the embed in normal flow. */
   #cal-inline :global(cal-inline) { display: block !important; }
   .contact-booking { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.75rem; }
   .contact-booking a { min-height: 2.75rem; }
-  #calendar-new-tab { max-width: 26ch; color: var(--color-fg-dim); font-size: var(--type-metadata); line-height: 1.5; }
+  :global(.site main) > .contact-opening { padding-bottom: 1.5rem; }
+  :global(.site main) > .contact-calendar { padding-block: 1rem 2rem; }
+  .contact-calendar:target { outline: 2px solid var(--color-accent); outline-offset: -2px; }
+  :global(.site main) > .contact-preparation { padding-block: 1rem 0; }
   .contact-email { margin-top: 1.25rem; color: var(--color-fg-muted); }
   .contact-email a { display: inline-block; padding-block: .5rem; overflow-wrap: anywhere; }
 </style>
 
 <script is:inline>
   (function () {
+    document.getElementById('contact-calendar-link')?.addEventListener('click', () => {
+      document.getElementById('contact-calendar')?.focus({ preventScroll: true });
+    });
     // Only these two values select a contextual intro; anything else falls through.
     const AUDIENCES = ['agency', 'founder'];
     const audience = new URLSearchParams(window.location.search).get('audience');

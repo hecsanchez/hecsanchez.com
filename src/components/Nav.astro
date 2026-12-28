@@ -1,5 +1,5 @@
 ---
-import { t, type Locale, contactInfo } from '../i18n';
+import { t, type Locale } from '../i18n';
 import LanguageToggle from './LanguageToggle.astro';
 import { companyRoutes, companyCopy } from '../data/company';
 import { industries, industryHref } from '../data/industries';
@@ -24,8 +24,6 @@ const currentSection = (href: string): 'page' | 'location' | undefined => {
   return href === c.services && servicePages.some(isCurrent) ? 'location' : undefined;
 };
 const onContact = isCurrent(r.contact);
-const bookingHref = onContact ? `https://cal.com/${contactInfo.calLink}` : r.contact;
-const newTab = locale === 'es' ? 'abre en otra pestaña' : 'opens in a new tab';
 ---
 <header class="border-b border-[var(--color-border)]">
   <div class="site-frame flex items-center justify-between gap-5 py-5">
@@ -54,7 +52,7 @@ const newTab = locale === 'es' ? 'abre en otra pestaña' : 'opens in a new tab';
         </div>
       </div>
       {trailing.map(link => <a href={link.href} class={linkClass} aria-current={currentSection(link.href)}>{link.label}</a>)}
-      <a href={bookingHref} target={onContact ? '_blank' : undefined} rel={onContact ? 'noopener' : undefined} class="rounded-full bg-[var(--color-accent)] px-4 py-3 font-medium text-[var(--color-bg)] hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]">{companyCopy[locale].booking}{onContact && <><span aria-hidden="true"> ↗</span><span class="sr-only"> ({newTab})</span></>}</a>
+      {!onContact && <a href={r.contact} class="rounded-full bg-[var(--color-accent)] px-4 py-3 font-medium text-[var(--color-bg)] hover:bg-[var(--color-accent-hover)] hover:text-[var(--color-bg)]">{companyCopy[locale].booking}</a>}
       <LanguageToggle locale={locale} altLocaleHref={altLocaleHref} />
     </nav>
     <div class="flex items-center gap-2 min-[1120px]:hidden">
@@ -87,7 +85,7 @@ const newTab = locale === 'es' ? 'abre en otra pestaña' : 'opens in a new tab';
         </ul>
       </div>
       {trailing.map(link => <a href={link.href} class="nav-section-link py-3" aria-current={currentSection(link.href)}>{link.label}</a>)}
-      <a href={bookingHref} target={onContact ? '_blank' : undefined} rel={onContact ? 'noopener' : undefined} class="mt-3 self-start rounded-full bg-[var(--color-accent)] px-6 py-3 text-[var(--color-bg)] hover:text-[var(--color-bg)]">{companyCopy[locale].booking}{onContact && <><span aria-hidden="true"> ↗</span><span class="sr-only"> ({newTab})</span></>}</a>
+      {!onContact && <a href={r.contact} class="mt-3 self-start rounded-full bg-[var(--color-accent)] px-6 py-3 text-[var(--color-bg)] hover:text-[var(--color-bg)]">{companyCopy[locale].booking}</a>}
     </nav>
   </div>
 </header>

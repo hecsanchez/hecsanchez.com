@@ -51,14 +51,13 @@ const ventureNames = ['Yepkey', 'Estateflow', 'The Woods CRM', 'HubSpot Lead Rou
   </p>
 </section>
 
-<section class="mx-auto max-w-3xl px-6 py-10">
-  <h2 class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.trajectoryTitle}</h2>
+<section id="trajectory" aria-labelledby="trajectory-title" class="mx-auto max-w-3xl px-6 py-10">
+  <h2 id="trajectory-title" class="text-xs uppercase tracking-[0.18em] text-[var(--color-fg-dim)]">{page.trajectoryTitle}</h2>
   <ol class="mt-8 divide-y divide-[var(--color-border)]">
     {careerTimeline.map((entry) => (
       <li class="career-entry">
         <div class="career-date">{entry.years[locale]}</div>
-        <div>
-        <div class="flex items-center gap-4">
+        <div class="career-content">
           {entry.logo && (
             <img
               src={`/logos/companies/${entry.logo}`}
@@ -70,11 +69,10 @@ const ventureNames = ['Yepkey', 'Estateflow', 'The Woods CRM', 'HubSpot Lead Rou
               class="h-10 w-10 shrink-0 rounded object-contain"
             />
           )}
-          <span class="font-medium text-[var(--color-fg)]">{entry.company[locale]}</span>
-        </div>
-        <div>
-          <div class="text-[var(--color-fg)]">{entry.role[locale]}</div>
-        </div>
+          <div class="career-copy">
+            <div class="career-company font-medium text-[var(--color-fg)]">{entry.company[locale]}</div>
+            <p class="career-role">{entry.role[locale]}</p>
+          </div>
         </div>
       </li>
     ))}

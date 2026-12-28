@@ -6,6 +6,41 @@ import { readdirSync } from 'node:fs';
 import { resolveProjectImage } from '../src/lib/projectImages.ts';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { companyCopy } from '../src/data/company.ts';
+
+test('Contact has one in-page calendar path, persistent fallback and no external booking anchors', () => {
+  for (const path of ['es/contacto', 'en/contact']) {
+    const html = readFileSync(`dist/${path}/index.html`, 'utf8');
+    assert.doesNotMatch(html, /<a\b[^>]+href="https:\/\/cal\.com\//);
+    assert.match(html, /id="contact-calendar-link" href="#contact-calendar"/);
+    assert.match(html, /id="contact-calendar" tabindex="-1" aria-labelledby="contact-calendar-title"/);
+    assert.equal((html.match(/id="cal-inline"/g) ?? []).length, 1);
+    assert.equal((html.match(/id="contact-email-link"/g) ?? []).length, 1);
+    assert.equal(html.includes('calendar-new-tab'), false);
+    assert.ok(html.includes("'https://app.cal.com/embed/embed.js'"));
+    assert.ok(html.includes("Cal.ns.booking('inline'"));
+    assert.ok(html.includes('<noscript>'));
+    const main = html.match(/<main\b[^>]*>(.*?)<\/main>/s)![1];
+    assert.ok(main.indexOf('id="contact-calendar"') < main.indexOf('contact-preparation'));
+  }
+});
+
+test('Services remains a truthful localized decision page with distinct paths and preserved metadata', () => {
+  for (const locale of ['es', 'en'] as const) {
+    const html = readFileSync(`dist/${locale}/${locale === 'es' ? 'servicios' : 'services'}/index.html`, 'utf8');
+    const copy = companyCopy[locale].services;
+    assert.ok(html.includes(copy.h1)); assert.ok(html.includes(copy.intro));
+    for (const id of ['diagnostic', 'first-project', 'fractional-cto', 'build-team']) assert.equal((html.match(new RegExp(`id="${id}"`, 'g')) ?? []).length, 1);
+    assert.ok(html.includes(locale === 'es' ? '90 días' : '90-day plan'));
+    assert.ok(html.includes(locale === 'es' ? 'precio fijo acordado antes de empezar' : 'fixed price agreed before we start'));
+    assert.ok(html.includes(locale === 'es' ? 'No incluye desarrollo.' : 'Development is not included.'));
+    assert.ok(html.includes(locale === 'es' ? 'href="/es/cto-fraccionario"' : 'href="/en/fractional-cto"'));
+    assert.ok(html.includes(locale === 'es' ? '/es/sistemas-a-la-medida/' : '/en/custom-systems/'));
+    const graph = JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)![1])['@graph'];
+    const entity = graph.find((item: { '@type': string }) => item['@type'] === 'WebPage').mainEntity;
+    assert.equal(entity.name, copy.h1); assert.equal(entity.description, copy.intro);
+  }
+});
 
 test('every delivered page uses the licensed Instrument pipeline without Inter, while Caslon loading stays available', () => {
   const files = readdirSync('dist', { recursive: true }).map(String);

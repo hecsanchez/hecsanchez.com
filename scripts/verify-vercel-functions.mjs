@@ -39,3 +39,20 @@ for (const name of ['subscribe', 'ai-resource', 'ai-context', 'ai-profile', 'age
   }
 }
 assert.equal(failures, 0, `${failures} packaged Vercel startup checks failed.`);
+
+// Package Routing Middleware using the builder's actual middleware path so its
+// emitted matcher and Web API runtime are verified alongside the API functions.
+const entrypoint = 'middleware.ts';
+const { output, routes } = await builder.build({
+  files: { [entrypoint]: new FileFsRef({ fsPath: path.join(root, entrypoint) }) },
+  entrypoint, workPath: root, repoRootPath: root, meta: { skipDownload: true },
+  config: { middleware: true, zeroConfig: true, nodeVersion: '24.x', projectSettings: { installCommand: '', buildCommand: 'node --version' } },
+  considerBuildCommand: true,
+});
+assert.equal(output.runtime, 'nodejs24.x');
+assert.equal(output.useWebApi, true);
+assert.deepEqual(routes[0].middlewareRawSrc, ['/']);
+const directory = path.join(outputRoot, 'middleware');
+for (const [filename, file] of Object.entries(output.files)) await downloadFile(file, path.join(directory, filename));
+const result = spawnSync(process.execPath, ['--no-experimental-strip-types', 'tests/fixtures/middleware-startup.mjs', path.join(directory, output.handler), routes[0].src], { cwd: root, stdio: 'inherit', env: { ...process.env, NODE_OPTIONS: '' } });
+assert.equal(result.status, 0, 'Packaged root Routing Middleware failed.');

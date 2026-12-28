@@ -70,10 +70,11 @@ for (const locale of ['es', 'en'] as const) {
           }
         }
         if (route.id === 'contact') {
-          const positions = await page.locator('#contact-calendar-link, #contact-email-link, main section:nth-child(2) h2').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().top + scrollY));
-          expect(positions[0]).toBeLessThan(positions[1]); expect(positions[1]).toBeLessThan(positions[2]);
-          await expect(page.locator('#contact-calendar-link')).toHaveAttribute('target', '_blank');
-          await expect(page.locator('#calendar-new-tab')).toBeVisible();
+          const positions = await page.locator('#contact-calendar-link, #contact-calendar-title, #contact-email-link, .contact-preparation h2').evaluateAll(elements => elements.map(el => el.getBoundingClientRect().top + scrollY));
+          for (let i = 1; i < positions.length; i++) expect(positions[i - 1]).toBeLessThan(positions[i]);
+          await expect(page.locator('#contact-calendar-link')).toHaveAttribute('href', '#contact-calendar');
+          await expect(page.locator('a[href^="https://cal.com/"]')).toHaveCount(0);
+          await expect(page.locator('#calendar-new-tab')).toHaveCount(0);
           await expect(page.locator('#contact-email-link')).toHaveAttribute('href', `mailto:${contactInfo.email}`);
           await expect(page.locator('#cal-inline iframe')).toBeVisible();
         }
@@ -81,7 +82,10 @@ for (const locale of ['es', 'en'] as const) {
           await expect(page.locator('.service-group')).toHaveCount(2);
           await expect(page.locator('.service-choice')).toHaveCount(4);
           await expect(page.locator('.service-group').first().locator('article')).toHaveCount(2);
-          for (const offer of companyCopy[locale].services.offers) await expect(page.locator(`#${offer.id}`)).toContainText(offer.body);
+          for (const offer of companyCopy[locale].services.offers) await expect(page.locator(`#${offer.id} h3`)).toHaveText(offer.title);
+          for (const offer of companyCopy[locale].services.offers.slice(2)) await expect(page.locator(`#${offer.id}`)).toContainText(offer.body);
+          await expect(page.locator('#diagnostic')).toContainText(locale === 'es' ? '90 días' : '90-day plan');
+          await expect(page.locator('#first-project')).toContainText(locale === 'es' ? 'precio fijo acordado antes de empezar' : 'fixed price agreed before we start');
           await expect(page.locator('.service-price')).toHaveCount(0);
         }
         if (route.id === 'projects') {
@@ -129,17 +133,19 @@ for (const locale of ['es', 'en'] as const) {
     const events: string[] = [];
     await page.exposeFunction('recordJourneyEvent', (event: string) => events.push(event));
     await page.evaluate(() => Object.assign(window, { plausible: (event: string) => (window as any).recordJourneyEvent(event) }));
-    const [calendar] = await Promise.all([page.waitForEvent('popup'), page.locator('#contact-calendar-link').click()]);
-    await calendar.waitForLoadState(); await expect(calendar).toHaveURL(`https://cal.com/${contactInfo.calLink}`); await calendar.close();
-    await expect.poll(() => events).toEqual(['booking_click']);
+    await page.locator('#contact-calendar-link').click();
+    await expect(page.locator('#contact-calendar')).toBeFocused();
+    await expect(page.locator('#cal-inline iframe')).toBeVisible();
+    expect(events).toEqual([]);
     await page.goto(locale === 'es' ? '/es/servicios/#first-project' : '/en/services/#first-project');
     await expect(page.locator('#first-project')).toBeFocused();
     const top = (await page.locator('#first-project').boundingBox())!.y; expect(top).toBeGreaterThanOrEqual(16);
     await expect(page.locator('#first-project')).toHaveCSS('outline-style', 'solid');
     await page.locator('#first-project a').first().click();
     await expect(page.locator('#contact-calendar-link')).toBeVisible();
-    const [nextCalendar] = await Promise.all([page.waitForEvent('popup'), page.locator('#contact-calendar-link').click()]);
-    await nextCalendar.waitForLoadState(); await expect(nextCalendar).toHaveURL(`https://cal.com/${contactInfo.calLink}`); await nextCalendar.close();
+    await page.locator('#contact-calendar-link').click();
+    await expect(page.locator('#contact-calendar')).toBeFocused();
+    await expect(page.locator('#cal-inline iframe')).toBeVisible();
   });
 
   test(`${locale}: complete project images open from the keyboard without JavaScript or a focus trap`, async ({ browser, baseURL }) => {
